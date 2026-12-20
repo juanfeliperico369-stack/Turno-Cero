@@ -41,6 +41,12 @@ El autor (20‑dic): «haz lo que mejor convenga». Las propuestas quedan **adop
 | **T1.7 · La música** | Una emisora de 10 canciones y 3 temas del festival, por Web Audio en Opus; el reproductor por emisoras va al motor | Espera al autor (las canciones; el reproductor se hace igual) |
 | **T1.8 · Web y APK** | La página en `gh-pages` y el APK por la CI, con la versión, la bitácora y el informe | No completado |
 
+## 3b. Lo que suma el plan del Claude del motor (20‑dic, PR #1)
+- **Música de respaldo:** mientras lleguen las canciones del autor, la emisora suena con música procedural propia; el motor suena por rpm, el derrape y la interfaz (T1.7).
+- **Los ganchos del motor:** mientras la sección del motor no tenga las cuatro vistas, el grabado, la moto, el vuelo y las emisoras, Turno Cero los arma en `src/` y luego los sube a `motorcity/motor-v6/` por PR.
+- **El minimapa** plano al estilo EnCicla va desde la primera entrega jugable (T1.6 lo pule).
+- **La prueba completa** (web, APK, documentos y links) va al cierre de la T1, como pidió el autor.
+
 ## 4. Lo que queda pendiente fuera de la T1
 | Qué | Estado |
 |---|---|

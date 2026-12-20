@@ -7,6 +7,8 @@
 > 4. **Cómo se trabaja (el autor, 19 y 20‑dic):** versiones profesionales y completas, nunca demos a medias; diseño original (las referencias inspiran, nada ajeno entra al juego); divertido, atractivo, intuitivo y profundo. Se verifica con la sintaxis y la conexión de los archivos (`node herramientas/revisar.mjs`); las pruebas largas, solo cuando el autor lo pida o en la auditoría final. Poco chat y nada de capturas. Cada pedido se anota en `docs/PLAN-T1.md` con su estado (Completado · En proceso · No completado · Espera al autor).
 > 5. **Reglas que no se negocian:** de los juegos de referencia solo se toman mecánicas (ningún nombre, arte, música, logo ni nivel); ninguna marca real, ninguna persona real, nada de narcotráfico, armas ni drogas; español de Colombia (las letras, en spanglish); el guardado `turnocero.v1` no se rompe; 30 fps en un Android de gama media; no se recogen datos personales; nunca se suben llaves; nadie sube directo a `main` (rama + PR); nunca `push --force`.
 
+> 6. **Copias de origen:** los documentos de `docs/` vienen de `motorcity/docs/turno-cero/` (15 y 20‑dic) y desde hoy se mantienen aquí.
+
 ## Comandos
 - `node herramientas/revisar.mjs`: la revisión rápida (sintaxis, imports, ids, copias exactas). La corre la CI.
 - `node herramientas/traer-motor.mjs [--desde ../motorcity]`: trae el motor (`--comprobar` lo verifica). `motor/` nunca se edita a mano.
