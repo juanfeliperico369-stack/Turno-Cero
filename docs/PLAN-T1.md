@@ -41,9 +41,10 @@ El autor (20‑dic): «haz lo que mejor convenga». Las propuestas quedan **adop
 | **T1.7 · La música** | Una emisora de 10 canciones y 3 temas del festival, por Web Audio en Opus; el reproductor por emisoras va al motor | Espera al autor (las canciones; el reproductor se hace igual) |
 | **T1.8 · Web y APK** | La página en `gh-pages` y el APK por la CI, con la versión, la bitácora y el informe | No completado |
 
-## 3b. Lo que suma el plan del Claude del motor (20‑dic, PR #1)
-- **Música de respaldo:** mientras lleguen las canciones del autor, la emisora suena con música procedural propia; el motor suena por rpm, el derrape y la interfaz (T1.7).
-- **Los ganchos del motor:** mientras la sección del motor no tenga las cuatro vistas, el grabado, la moto, el vuelo y las emisoras, Turno Cero los arma en `src/` y luego los sube a `motorcity/motor-v6/` por PR.
+## 3b. El plan único con el motor (acuerdo del 20‑dic, `motorcity/docs/PLAN-FASES.md` § «Plan único»)
+- **Turno Cero hace:** la T1 en este repositorio y las cuatro vistas (T1.2) como perfiles nuevos en `motorcity/motor-v6/src/camara/perfiles-*.js`, por PR, sin tocar la cámara única de Run City.
+- **La sección del motor hace:** su versión y entrada estable (`motor-v6/src/index.js`), el grabado (T1.4), la moto (T1.5), el vuelo y las emisoras (T1.7). Mientras no estén, Turno Cero los arma en `src/` y luego los sube al motor.
+- **Música de respaldo:** mientras lleguen las canciones del autor, la emisora suena con música procedural propia; el motor del carro suena por rpm, el derrape y la interfaz.
 - **El minimapa** plano al estilo EnCicla va desde la primera entrega jugable (T1.6 lo pule).
 - **La prueba completa** (web, APK, documentos y links) va al cierre de la T1, como pidió el autor.
 
