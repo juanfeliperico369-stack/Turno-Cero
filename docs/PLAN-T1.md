@@ -15,3 +15,16 @@
 **En cada entrega:** este plan al día, la bitácora, el aviso en el buzón del motor si se pidió algo de `motor-v6/` y el prompt de relevo.
 
 **Lo que se pide al motor** (lo hace la sección del motor, por PR en `motorcity`): las cuatro vistas, el grabado, las motos, el vuelo y la música por emisoras como ganchos de `motor-v6/`. Mientras no estén, Turno Cero los arma por su lado y luego los sube al motor.
+
+## Lo que llega de Run City (lo dejó la sección de Run City el 20‑dic‑2026)
+Turno Cero toma de Run City el mundo del valle, desde un commit fijo de su `main`, como EnCicla 3D y El Metro 3D (`src/3d/run-city.json` en esos repositorios). Hoy sirve `4f3a8cb4`: la 0.49.0 «El monte», estabilizada. Estados: ✅ Completado · 🔄 En proceso · ⏳ Pendiente.
+
+| Qué trae Run City | Para qué entrega | Estado en Run City |
+|---|---|---|
+| El valle jugable: El Poblado y la subida a Las Palmas, con el monte, el transporte y el tráfico vivo | T1.1 | ✅ 0.49 |
+| El manejo de carrera (`motor-v6/src/fisica/manejo-carrera.js`: derrape, nitro y rebufo), con la callejera, el gran premio y el rueda a rueda (`juego/src/modos/carreras.js`, `juego/src/circuitos.js`) | T1.1 y T1.3 | ✅ 0.41 · faltan las motos de carrera (M‑27) y las carreras en el valle (M‑28) |
+| Las calles: dibujo y pavimento, terreno adaptado y aplanado | T1.1 | ⏳ Fase 1, lo siguiente |
+| El tráfico vivo sin tirones al cambiar de sector, y 30 fps en gama media | T1.6 | ⏳ Fase 3 |
+| La skill `plan-vivo-y-relevo`, con su `INSTALAR.md` para cada IA (copiada en `.claude/skills/` y `.agents/skills/`) | Todas | ✅ |
+
+Cuando Run City publique una de estas, el aviso queda en `Run-City/coord/buzon/`. Aquí se mueve el commit y se prueba. Lo que Turno Cero necesite del valle se le pide a la sección de Run City por su buzón; lo del motor, por PR en `motorcity`.
