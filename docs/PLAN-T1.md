@@ -14,4 +14,6 @@
 
 **En cada entrega:** este plan al día, la bitácora, el aviso en el buzón del motor si se pidió algo de `motor-v6/` y el prompt de relevo.
 
+**Plan único con el motor (acuerdo del 20‑dic):** `motorcity/docs/PLAN-FASES.md` § «Plan único». Turno Cero hace la T1 aquí y las cuatro vistas (T1.2) como perfiles nuevos en `motor-v6/src/camara/perfiles-*.js`, por PR; el motor hace su versión y entrada estable (`motor-v6/src/index.js`), el grabado, la moto, el vuelo y las emisoras.
+
 **Lo que se pide al motor** (lo hace la sección del motor, por PR en `motorcity`): las cuatro vistas, el grabado, las motos, el vuelo y la música por emisoras como ganchos de `motor-v6/`. Mientras no estén, Turno Cero los arma por su lado y luego los sube al motor.
