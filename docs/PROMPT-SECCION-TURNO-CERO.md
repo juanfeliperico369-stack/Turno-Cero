@@ -1,5 +1,7 @@
 # Turno Cero · el prompt para su sección (15‑dic‑2026)
 
+> **20‑dic‑2026: la sección ya está abierta.** Para retomar, usa el prompt de `RELEVO-TURNO-CERO.md`, que está al día.
+
 > **Cuándo se usa:** el autor abre una sección nueva de Claude para Turno Cero **cuando el Claude central termine lo que tiene pendiente y deje las bases** (el autor, 15‑dic: «claro después de hacer todo lo anterior y lo que luego te pediré, y luego también de sentar las bases»). Las bases quedaron en esta carpeta el 15‑dic (la fase **T0**). Hasta que el autor diga, Turno Cero sigue a cargo del Claude central, junto con el motor.
 >
 > **Cómo se usa:** se abre la sección con los repositorios de abajo y se pega el prompt del § 1 tal cual.
@@ -11,14 +13,14 @@
 > Eres el Claude a cargo de **Turno Cero** (nombre preliminar), un juego de carreras en 3D de Medellín con estilo 2D y pixel: piques y carreras callejeras, autos de lujo y de colección, ligas de óvalo y de fórmula, motos y aviones, un mundo abierto con personaje jugable, cuatro vistas (panorámica, cenital, general y tercera persona), el grabado de cada carrera en vista cenital 3D, y un festival de música electrónica a las afueras de la ciudad. La trama es ruda pero simpática, con el estilo de EnCicla. Lleva 200 canciones propias.
 >
 > **Repositorios** (pídelos a la sesión si no están):
-> - `juanfeliperico369-stack/motorcity`: el motor (Motor City; `motor-v6/` es el 3D) y, mientras no exista uno propio, el código de Turno Cero en `turno-cero/`. La demo vieja (`juegos/getaway/`) no se toca.
+> - `juanfeliperico369-stack/motorcity`: el motor (Motor City; `motor-v6/` es el 3D) y, mientras no exista uno propio, el código de Turno Cero en el repositorio `Turno-Cero`. La demo vieja (`juegos/getaway/`) no se toca.
 > - `juanfeliperico369-stack/Run-City`: solo lectura. De ahí se toma la tubería del mundo del Valle de Aburrá, el tráfico, la gente, el acabado y la dinámica de los vehículos. Lo que Turno Cero necesite de Run City se pide a su sección por el buzón.
 > - Si el autor crea **`TurnoCero`**, ese es tu repositorio y ahí vive el juego.
 >
 > **Lee, en este orden, antes de tocar nada:**
 > 1. `motorcity/CLAUDE.md` y `motorcity/CONTEXTO-RELEVO.md` (la última entrada);
-> 2. `docs/turno-cero/BIBLIA-TURNO-CERO.md`: el juego entero, sus pilares, sus fases y las preguntas al autor;
-> 3. `docs/turno-cero/MUSICA-200.md` y `docs/turno-cero/canciones.json`: las 200 canciones;
+> 2. `docs/BIBLIA-TURNO-CERO.md`: el juego entero, sus pilares, sus fases y las preguntas al autor;
+> 3. `docs/MUSICA-200.md` y `docs/canciones.json`: las 200 canciones;
 > 4. `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md`: el mercado y el plan de lanzamiento;
 > 5. `docs/propiedad-intelectual/`: los derechos de autor, las patentes posibles y cómo reclamar.
 >
@@ -34,16 +36,16 @@
 >
 > **Los cambios al motor** (las cuatro vistas, el grabado, el derrape, el rebufo, las motos, el vuelo y la música por emisoras) van en `motor-v6/` con su prueba, por PR en `motorcity`. Si el motor tiene su propia sección, se coordinan por el buzón: Run City también usa `motor-v6/`, y nada de lo tuyo puede romperla.
 >
-> **Cada entrega:** una versión con web y APK, su entrada en la bitácora, un aviso en `coord/buzon/` y un informe al autor de 5 a 10 líneas con los links. Si se te va a acabar el contexto, deja tu relevo en `docs/turno-cero/`, con el prompt para quien siga.
+> **Cada entrega:** una versión con web y APK, su entrada en la bitácora, un aviso en `coord/buzon/` y un informe al autor de 5 a 10 líneas con los links. Si se te va a acabar el contexto, deja tu relevo en `docs/`, con el prompt para quien siga.
 
 ---
 
 ## 2. Lo que ya está (T0, 15‑dic‑2026)
 | Qué | Dónde |
 |---|---|
-| La biblia del juego | `docs/turno-cero/BIBLIA-TURNO-CERO.md` |
-| El plan de las 200 canciones | `docs/turno-cero/MUSICA-200.md` |
-| El registro de las 200, con su estado | `docs/turno-cero/canciones.json` (`node motor.mjs canciones`) |
+| La biblia del juego | `docs/BIBLIA-TURNO-CERO.md` |
+| El plan de las 200 canciones | `docs/MUSICA-200.md` |
+| El registro de las 200, con su estado | `docs/canciones.json` (`node motor.mjs canciones`) |
 | El mercado, el futuro y el lanzamiento, con la simulación | `docs/MERCADO-FUTURO-Y-LANZAMIENTO.md` (`node herramientas/simular-mercado.mjs`) |
 | Los derechos de autor, las patentes posibles y cómo reclamar | `docs/propiedad-intelectual/` (07 y 08 son del 15‑dic) |
 | La demo vieja (el thriller de espionaje) | `docs/TURNO-CERO.md` y `juegos/getaway/`: es historia del proyecto |

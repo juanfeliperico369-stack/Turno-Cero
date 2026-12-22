@@ -1,19 +1,56 @@
-# Turno Cero · plan de la fase T1, la rebanada vertical (20‑dic‑2026)
+# Turno Cero · el plan vivo de la T1 (la rebanada vertical) · desde el 20‑dic‑2026
 
-> **Para la sección de Turno Cero.** Lo dejó el Claude del motor. Las decisiones T‑1 a T‑7 están adoptadas (`BIBLIA-TURNO-CERO.md` § 13): +12 años, personaje a elegir (Mara Vega es la tía del taller), nombre Turno Cero, el autor reescribe coro e idea de cada canción, «El Festival del Turno Cero», sin disparos salvo en la maquinita pixel.
-> **Cómo se trabaja:** cada entrega es jugable en web y APK y el autor la juega; lo que diga que está mal va primero. Versiones profesionales, nunca a medias; diseño original (el documento del autor inspira, no se copia). Revisión rápida de sintaxis y conexiones; pruebas largas solo cuando el autor lo pida o en la auditoría final (T1.6). Estado de cada línea: Completado · En proceso · No completado.
+> **Es un plan cambiante, no una línea recta** (el autor, 20‑dic): se vuelve atrás a pulir lo que quede flojo y se suman las ideas nuevas. Cada fila lleva su estado: **Completado**, **En proceso**, **No completado** o **Espera al autor**. Quien avance, cambia el estado y deja una línea en la bitácora.
+>
+> **Los tres propósitos de cada versión:** (1) profesional y completa, nunca una demo a medias; (2) un diseño gráfico original (las referencias inspiran; ningún material ajeno entra al juego); (3) divertida, atractiva, intuitiva y profunda.
 
-| Entrega | Qué | Esfuerzo | Estado |
+## 1. Las preguntas T‑1 a T‑7 (biblia § 13)
+El autor (20‑dic): «haz lo que mejor convenga». Las propuestas quedan **adoptadas** (provisionales: se pueden cambiar sin rehacer nada):
+
+| # | Pregunta | Se sigue con | Cómo se cambia |
 |---|---|---|---|
-| **T1.1 · La base jugable** | El juego en este repositorio, sobre Motor City 6 (`motorcity/motor-v6/`, traído a un commit fijo como hace Run City); un solo HTML sin internet y su APK. El Poblado y la subida a Las Palmas con el mundo del valle de Run City. Un carro con `fisica/manejo-carrera.js` (derrape, nitro, rebufo). Vista cenital (la firma) y tercera persona. Minimapa plano al estilo EnCicla | Alto | No completado |
-| **T1.2 · Las cuatro vistas y el grabado** | General y panorámica, cambio con un botón; el grabado como datos (20 por segundo) que se mira en cenital 3D, cámara libre, lenta y filtro pixel | Alto | No completado |
-| **T1.3 · Las carreras** | Pique, sprint, circuito y derrape con rivales limpios, cuenta regresiva, posiciones y récords; se arrancan desde el mundo abierto | Medio | No completado |
-| **T1.4 · Vehículos y taller** | 3 carros y 1 moto con formas propias (inspiradas en épocas, nunca un modelo real); la moto se inclina; taller 2D (pintura, piezas, mejoras que cambian el manejo); la primera biblia de arte (paleta, tinta, hoja por vehículo) | Alto | No completado |
-| **T1.5 · Música y sonido** | Emisora con 10 canciones y 3 temas del festival; música procedural de respaldo hasta que lleguen las del autor; motor por rpm, derrape e interfaz | Medio | No completado |
-| **T1.6 · Personaje, historia y pulido** | Elegir personaje; Mara Vega en el taller; capítulo 1 en viñetas de cómic; HUD pixel legible a 412 × 860; táctil; 30 fps en gama media. Aquí va la prueba completa: web, APK, documentos y links | Alto | No completado |
+| T‑1 | La edad | Mayores de 12: groserías suaves y apagables, sin armas ni drogas | Un ajuste de lenguaje y la ficha de la tienda |
+| T‑2 | ¿Mara Vega o elegir personaje? | Se elige personaje; Mara Vega es la tía del taller | Solo los textos del capítulo 1 |
+| T‑3 | El nombre | Turno Cero | El título está en un solo lugar: `src/config.js` (cuando exista) |
+| T‑4 | ¿Repositorio propio? | Sí: el autor creó `Turno-Cero` el 20‑dic y el juego vive ahí, con su copia del motor (`motor/`) y su mundo (`mundo/valle/`) | — |
+| T‑5 | ¿Quién escribe las letras? | El autor escribe o reescribe el coro y la idea de cada canción | `MUSICA-200.md` § 5 |
+| T‑6 | El nombre del festival | «El Festival del Turno Cero» | Un texto |
+| T‑7 | ¿Disparos en el aire? | No: carreras, acrobacias y esquivar; disparos solo en la maquinita pixel, contra globos y drones | — |
 
-**En cada entrega:** este plan al día, la bitácora, el aviso en el buzón del motor si se pidió algo de `motor-v6/` y el prompt de relevo.
+## 2. Lo que se reutiliza (nada se rehace)
+| Pieza | De dónde | Cómo llega |
+|---|---|---|
+| El mundo de El Poblado y Las Palmas (353 sectores, la red del GPS recortada, los semáforos y el camino de la bajada, 7,3 MB) | `Run-City/mundo/valle/ciudad` y `contenido/encicla/bajada-palmas.json` | `node herramientas/traer-mundo.mjs` (con `--comprobar`, verifica las huellas) |
+| La carga por cercanía, los sectores 3D, el GPS, la cámara, el tráfico, la gente, las luces | `motor-v6/src/` | La copia exacta en `motor/src/` (`node herramientas/traer-motor.mjs`) |
+| El manejo de carreras: perfiles calle, pista y óvalo, derrape con freno de mano, nitro, rebufo, llantas y pits | `motor-v6/src/fisica/manejo-carrera.js` (5.10.0) | `motor/src/fisica/manejo-carrera.js` |
+| La escena jugable: caminar, subir y bajar del carro, el GPS, la persecución, el nitro y el derrape | `juegos/turno-cero/juego/src/` (Turno Cero 6, la demo de Manhattan) | Se adapta al valle dentro de `src/` |
+| Los circuitos cerrados con vallas, semáforo de cinco luces y rivales; el acabado con tinta; la dinámica de los vehículos | `Run-City/juego/src/circuitos.js`, `carrera.js`, `acabado.js`, `dinamica.js` | Lo común se sube a `motor-v6/` por PR («lo común sube al motor»), para que Run City y Turno Cero usen lo mismo |
+| El APK | `Run-City/herramientas/android/` (Capacitor 8, API 36, la firma guardada) | Se copia la plantilla a `turno-cero/android/` con su propio id |
 
-**Plan único con el motor (acuerdo del 20‑dic):** `motorcity/docs/PLAN-FASES.md` § «Plan único». Turno Cero hace la T1 aquí y las cuatro vistas (T1.2) como perfiles nuevos en `motor-v6/src/camara/perfiles-*.js`, por PR; el motor hace su versión y entrada estable (`motor-v6/src/index.js`), el grabado, la moto, el vuelo y las emisoras.
+## 3. Las fases de la T1
+| Fase | Qué | Estado |
+|---|---|---|
+| **T1.0b · El repositorio propio** | El juego, el mundo, el motor (`herramientas/traer-motor.mjs`), los documentos, la skill y la CI, movidos de `motorcity/turno-cero/` a `Turno-Cero` | Completado (20‑dic) |
+| **T1.0 · Estabilizar** | El motor sano (145 de 146 pruebas; la que fallaba era `dist/` en 5.9.1, reconstruido); las 36 pruebas de Node de `motor-v6` en verde; el mundo de la T1 traído y validado con el cargador del motor; las preguntas T‑1 a T‑7 con su decisión; este plan; la skill `turno-cero`; el relevo | **Completado** (20‑dic) |
+| **T1.1 · La escena** | `index.html` y `src/`, adaptados de la escena de Manhattan sin rehacerla: El Poblado y Las Palmas cargados por cercanía, la cara de Medellín (el ladrillo a la vista, el revoque y el vidrio de las torres), la portada, el arranque en el carro propio, bajarse y caminar, el GPS sobre la red real (Parque El Poblado → Alto de Las Palmas: 11 km), la persecución con los agentes de tránsito, el guardado `turnocero.v1` y el lenguaje de calle o suave (mayores de 12). Verificado por sintaxis, ids e importaciones, y el GPS con los datos reales. **Falta:** que el autor lo juegue a 412 × 860 (necesita la T1.8 o un servidor local) y el tráfico y la gente de Run City | En proceso (20‑dic) |
+| **T1.2 · Las cuatro vistas** | Cenital (la firma), general, tercera persona y panorámica, con un botón; cada carrera sugiere la suya. Va al motor (`motor-v6/src/camara/`) sin tocar la cámara única de Run City | No completado |
+| **T1.3 · Las carreras** | El manejo de `motor-v6/src/fisica/manejo-carrera.js` en el carro (hoy usa la física arcade con el nitro y el derrape de la persecución); pique (la recta de la avenida El Poblado), sprint (la bajada de Las Palmas, 11,7 km), circuito (calles cerradas alrededor del Parque Lleras) y derrape (puntos por ángulo, velocidad y cercanía); rivales con nombre | No completado |
+| **T1.4 · El grabado** | Cada carrera como datos (20 por segundo), vista en cenital 3D con cámara libre, cámara lenta y filtro pixel; al motor, como `motor-v6/src/nucleo/grabado.js` | No completado |
+| **T1.5 · El taller** | 3 carros y 1 moto de diseño propio (por época, nunca un modelo real), afinar con números que se entienden, pintar en 2D; la moto con su inclinación (al motor) | No completado |
+| **T1.6 · La cara** | La biblia de arte (paleta EnCicla de tarde, tinta, proporciones), el HUD pixel, el minimapa, la portada y el capítulo 1 «La loma» en viñetas | No completado |
+| **T1.7 · La música** | Una emisora de 10 canciones y 3 temas del festival, por Web Audio en Opus; el reproductor por emisoras va al motor | Espera al autor (las canciones; el reproductor se hace igual) |
+| **T1.8 · Web y APK** | La página en `gh-pages` y el APK por la CI, con la versión, la bitácora y el informe | No completado |
 
-**Lo que se pide al motor** (lo hace la sección del motor, por PR en `motorcity`): las cuatro vistas, el grabado, las motos, el vuelo y la música por emisoras como ganchos de `motor-v6/`. Mientras no estén, Turno Cero los arma por su lado y luego los sube al motor.
+## 3b. El plan único con el motor (acuerdo del 20‑dic, `motorcity/docs/PLAN-FASES.md` § «Plan único»)
+- **Turno Cero hace:** la T1 en este repositorio y las cuatro vistas (T1.2) como perfiles nuevos en `motorcity/motor-v6/src/camara/perfiles-*.js`, por PR, sin tocar la cámara única de Run City.
+- **La sección del motor hace:** su versión y entrada estable (`motor-v6/src/index.js`), el grabado (T1.4), la moto (T1.5), el vuelo y las emisoras (T1.7). Mientras no estén, Turno Cero los arma en `src/` y luego los sube al motor.
+- **Música de respaldo:** mientras lleguen las canciones del autor, la emisora suena con música procedural propia; el motor del carro suena por rpm, el derrape y la interfaz.
+- **El minimapa** plano al estilo EnCicla va desde la primera entrega jugable (T1.6 lo pule).
+- **La prueba completa** (web, APK, documentos y links) va al cierre de la T1, como pidió el autor.
+
+## 4. Lo que queda pendiente fuera de la T1
+| Qué | Estado |
+|---|---|
+| Compartir la skill `turno-cero` a los demás repositorios, con las instrucciones para cada IA (`node motor.mjs skills --integrar --agente <ia>`) | No completado |
+| Investigar juegos parecidos (carreras de mundo abierto en celular, cenitales y de derrape) para tomar ideas, nunca material | No completado |
+| La pregunta de la música con IA y sus derechos (`MUSICA-200.md`) | Espera al autor |

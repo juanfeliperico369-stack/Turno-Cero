@@ -1,0 +1,16 @@
+name: Revisión rápida de Turno Cero
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Sintaxis, imports, ids de la página y copias exactas del motor y del mundo
+        run: node herramientas/revisar.mjs

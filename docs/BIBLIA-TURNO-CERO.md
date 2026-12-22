@@ -151,7 +151,7 @@ Fantasmas (correr contra el grabado de otro), tablas de tiempos, retos de la sem
   - las regiones fuera del valle, con la misma tubería del Craqueador (`docs/CRAQUEADOR.md`);
   - la música por emisoras: Web Audio con canciones en Opus de 64 a 80 kbps.
 - **El peso:** 200 canciones son de 340 a 400 MB en Opus. La APK base lleva una emisora; las demás se bajan como paquetes desde el juego y quedan guardadas (con el *service worker* en la web).
-- **Dónde vive el código:** lo ideal es **un repositorio propio** (`TurnoCero`), que el autor crea y agrega a la sección. Mientras tanto vive en `motorcity/turno-cero/`, sin tocar la demo vieja (`juegos/getaway/`).
+- **Dónde vive el código:** lo ideal es **un repositorio propio** (`TurnoCero`), que el autor crea y agrega a la sección. Mientras tanto vive en `Turno-Cero/`, sin tocar la demo vieja (`juegos/getaway/`).
 - **Las reglas técnicas del proyecto:** sin librerías de más (three.js es la del motor), el guardado no se rompe (`turnocero.v1`), las pruebas son honestas y nada se reporta sin jugarlo a 412 × 860.
 
 ## 10. Lo que se gana y cómo se vende (resumen)
@@ -189,7 +189,7 @@ La música va en paralelo, a unas 4 canciones por semana: las 200 en un año.
 | T‑1 | ¿Para qué edad? La demo era para adultos; la idea nueva es «ruda pero simpática» | Mayores de 12 |
 | T‑2 | ¿Se conserva a Mara Vega, de la demo, como protagonista, o se elige personaje? | Se elige personaje; Mara Vega puede ser la tía del taller |
 | T‑3 | ¿El nombre definitivo? | Turno Cero |
-| T‑4 | ¿Un repositorio propio (`TurnoCero`)? | `motorcity/turno-cero/` |
+| T‑4 | ¿Un repositorio propio (`TurnoCero`)? | `Turno-Cero/` |
 | T‑5 | ¿Las letras las escribe el autor, o la IA y el autor las edita? (cambia lo que se puede registrar, `MUSICA-200.md`, § 5) | El autor escribe o reescribe el coro y la idea de cada canción |
 | T‑6 | ¿El festival tiene nombre propio? | «El Festival del Turno Cero» |
 | T‑7 | ¿Combate aéreo con disparos, o solo carreras y esquivar? | Solo carreras, acrobacias y esquivar; los disparos, solo en la maquinita pixel, contra globos y drones |
