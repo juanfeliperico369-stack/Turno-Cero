@@ -1,0 +1,112 @@
+name: Turno Cero · publicar la web y el APK
+# Cuando main cambia (o a mano), con la revisión rápida en verde:
+# - LA WEB: arma el juego (herramientas/construir-web.mjs) y lo sube a la rama gh-pages, con un commit normal (nunca se fuerza).
+#   Se juega en https://juanfeliperico369-stack.github.io/Turno-Cero/
+# - EL APK: lo arma con Capacitor (herramientas/android) y lo deja en una versión de GitHub. El enlace fijo para el celular es
+#   https://github.com/juanfeliperico369-stack/Turno-Cero/releases/latest/download/TurnoCero.apk
+#   Un APK por versión: si la versión de VERSION.json ya tiene su TurnoCero.apk, no se arma otro (se sube la versión en
+#   VERSION.json y en versionName/versionCode de android/app/build.gradle).
+#   La firma es de depuración y se guarda en la caché del flujo para que cada APK se instale encima del anterior. Como en Run
+#   City, la llave vive en ~/.android (ANDROID_USER_HOME). Para la tienda, la firma del titular va aparte y nunca se sube.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node herramientas/revisar.mjs
+
+  web:
+    needs: revisar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Armar y subir a gh-pages
+        shell: bash
+        run: |
+          node herramientas/construir-web.mjs "$RUNNER_TEMP/web"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch --depth 1 origin gh-pages
+            git worktree add "$RUNNER_TEMP/pages" FETCH_HEAD
+            cd "$RUNNER_TEMP/pages" && git checkout -B gh-pages
+          else
+            git worktree add --detach "$RUNNER_TEMP/pages"
+            cd "$RUNNER_TEMP/pages" && git checkout --orphan gh-pages && git rm -rqf .
+          fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/web/." .
+          rm -f .turno-cero-generado
+          git add -A
+          if git diff --cached --quiet; then echo "La web ya está al día."; exit 0; fi
+          git commit -qm "Publicar Turno Cero $(node -p "require('$GITHUB_WORKSPACE/VERSION.json').version") (${GITHUB_SHA::7})"
+          git push origin gh-pages
+
+  apk:
+    needs: revisar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: ¿Esta versión ya tiene su APK?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version="$(node -p "require('./VERSION.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          ya="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq ".[] | select(.tag_name | startswith(\"v${version}-\")) | select(any(.assets[]; .name == \"TurnoCero.apk\")) | .tag_name" | head -1)"
+          if [[ -n "$ya" ]]; then echo "publicar=no" >> "$GITHUB_OUTPUT"; echo "::notice::Turno Cero ${version} ya tiene su APK en ${ya}."; else echo "publicar=si" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-java@v4
+        if: steps.version.outputs.publicar == 'si'
+        with: { distribution: temurin, java-version: '21' }
+      - name: La misma firma de depuración de una versión a otra
+        if: steps.version.outputs.publicar == 'si'
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: turno-cero-firma-depuracion-v1
+      - name: Armar el APK
+        if: steps.version.outputs.publicar == 'si'
+        shell: bash
+        env:
+          ANDROID_USER_HOME: /home/runner/.android
+        run: |
+          mkdir -p "$HOME/.android"
+          if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
+            echo "::warning::No había llave de depuración en la caché: se crea una nueva."
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          cd herramientas/android && npm ci
+          node ../construir-web.mjs "$PWD/www"
+          ./node_modules/.bin/cap sync android
+          cd android && ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/TurnoCero.apk"
+      - name: Publicar la versión con el APK
+        if: steps.version.outputs.publicar == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          gh release create "v${v}-${GITHUB_RUN_NUMBER}" "$RUNNER_TEMP/TurnoCero.apk" --target "$GITHUB_SHA" --latest \
+            --title "Turno Cero ${v}" --notes "Turno Cero ${v} (T1 · El Poblado). Para el celular: descarga TurnoCero.apk e instálalo. La web: https://juanfeliperico369-stack.github.io/Turno-Cero/"

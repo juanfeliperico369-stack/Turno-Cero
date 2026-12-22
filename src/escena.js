@@ -34,6 +34,7 @@ import { Calles } from './calles.js';
 import { crearGPS, seguirRuta, enCuadras } from './gps.js';
 import { texto, lenguajeSuave, fijarLenguaje, nombreLenguaje } from './textos.js';
 import { crearPersecucion } from './persecucion.js';
+import { crearTrafico } from './trafico.js';
 
 const $ = id => document.getElementById(id);
 const NOMBRE_ESQUEMA = { directo: 'directo', manubrio: 'manubrio', avanza: 'avanza solo' };
@@ -140,6 +141,9 @@ export async function iniciar({ datos }) {
   const obst = new Obstaculos(), troncos = new Obstaculos({ celda: 16 }), autos = new Obstaculos({ celda: 16 });
   const cam = new Camara({ colisiones: obst, terreno: (x, z) => mundo.altura(x, z), aspecto: innerWidth / innerHeight, norteCorrecto: true });
   const calles = new Calles(), barrios = crearBarrios(indice.barrios);
+  /* el tráfico y la gente (trafico.js): la cantidad sale de la calidad con que arranca este celular */
+  const trafico = crearTrafico({ THREE, escena, marco, calles, altura: (x, z) => mundo.altura(x, z), crearModelo, animarPersona,
+    estacionados: () => estacionados, calidad: calidadFija || nivelLuz(calidad.valor) });
   let revisionObst = -1, zonas = [];
   function actualizarObstaculos() {
     if (mundo.revision === revisionObst) return;
@@ -149,7 +153,7 @@ export async function iniciar({ datos }) {
     for (const c of CIERRES) obst.agregar(c.obstaculo);
     for (const a of mundo.arboles()) troncos.agregar({ huella: [[a.x - 0.3, a.z - 0.3], [a.x + 0.3, a.z - 0.3], [a.x + 0.3, a.z + 0.3], [a.x - 0.3, a.z + 0.3]], base: a.y - 0.5, tope: a.y + 2.2 });
     zonas = zonasDeRespeto(objetos);
-    calles.reconstruir(mundo.cargador.cache.values());
+    calles.reconstruir(mundo.cargador.cache.values()); trafico.rehacer();
   }
   const medir = () => { renderer.setSize(innerWidth, innerHeight, false); cam.aspecto = innerWidth / innerHeight; threeCam.aspect = cam.aspecto; threeCam.updateProjectionMatrix(); };
   addEventListener('resize', medir); medir();
@@ -183,7 +187,7 @@ export async function iniciar({ datos }) {
       const n = r === 0 ? 1 : Math.min(48, Math.ceil(2 * Math.PI * r / 3));
       for (let i = 0; i < n; i++) {
         const a = i / n * Math.PI * 2, x = x0 + Math.sin(a) * r, z = z0 + Math.cos(a) * r, p = pisoInfo(x, z, null);
-        if (p && p.nivel <= 0 && x >= LX0 && x < LX1 && z >= LZ0 && z < LZ1 && !choca(x, p.y, z, rumbo, v)) return { x, z, y: p.y };
+        if (p && p.nivel <= 0 && x >= LX0 && x < LX1 && z >= LZ0 && z < LZ1 && !choca(x, p.y, z, rumbo, v) && !trafico.ocupado(x, z, v.largo / 2 + 1)) return { x, z, y: p.y };
       }
     }
     return null;
@@ -310,7 +314,9 @@ export async function iniciar({ datos }) {
       const porLaCalle = info.via && info.via.red === 'vial' && info.via.tipo !== 'peatonal' && !info.via.restringido;
       const zr = !aPie(V) && !zona && !porLaCalle ? enZona(zonas, x, z) : null;
       if (zr) { if (t - avisoChoque > 4) { avisoChoque = t; avisar(texto('respetoVehiculo', { lugar: zr.nombre })); } return null; }
-      return choca(x, h, z, rumbo) ? null : h;
+      if (choca(x, h, z, rumbo)) return null;
+      /* los carros del tráfico: bloquean solo si el choque se hace más hondo (nunca quedas trabado con uno encima) */
+      return trafico.choca(cuerpo(V, x, z, rumbo), cuerpo(V, estado.x, estado.z, estado.rumbo), h, aPie(V) ? 0 : Math.abs(estado.velocidad)) ? null : h;
     };
     let h = intento(nuevo.x, nuevo.z, nuevo.rumbo);
     const x0 = estado.x, z0 = estado.z;
@@ -335,6 +341,7 @@ export async function iniciar({ datos }) {
     if (demoHuida && listo && enVehiculo && (demoHuida += dt) > 3.5) { demoHuida = 0; huida.empezar(estado); }
     recorrido += Math.hypot(estado.x - x0, estado.z - z0);
     poblar(t); guiar(t);
+    trafico.paso(dt, t, { x: estado.x, z: estado.z, y, rumbo: estado.rumbo, velocidad: Math.abs(estado.velocidad), enVehiculo });
     if (t - guardadoEn > 45) { guardadoEn = t; escribirPartida(); }
     cam.paso(dt, objetivo());
   }
@@ -400,7 +407,11 @@ export async function iniciar({ datos }) {
         porValidar = primerSuelo = false; listo = true;
         /* la primera vez (y la demo de la huida) se arranca en el carro propio, en la calle libre más cercana */
         if ((enCarroPropio || demoHuida === 1) && aPie(V)) {
-          const sedan = porId('sedan'), en = lugarLibre(estado.x, estado.z, estado.rumbo, sedan);
+          /* en la calle de carros más cercana, por su carril derecho y mirando a lo largo de ella */
+          const sedan = porId('sedan'), c = calles.cercana(estado.x, estado.z, 60, v => v.red === 'vial' && v.tipo !== 'peatonal' && !v.restringido && v.nivel === 0);
+          const r = c ? c.rumbo : estado.rumbo, off = c ? Math.max(1.2, c.via.calzada / 4) : 0;
+          const en = lugarLibre(c ? c.px + Math.cos(r) * off : estado.x, c ? c.pz - Math.sin(r) * off : estado.z, r, sedan);
+          if (en) estado = { ...estado, rumbo: r };
           if (en) { V = sedan; pintura = PINTURAS.sedan[1]; vestirAvatar(); estado = { ...estado, x: en.x, z: en.z, velocidad: 0, w: 0 }; anterior = { ...estado }; y = yAnterior = en.y; }
           if (demoHuida === 1) demoHuida = 1e-3;
           enCarroPropio = false;
@@ -416,7 +427,7 @@ export async function iniciar({ datos }) {
     marco.colocarModelo(avatar, pA, estado.rumbo);
     if (persona && aPie(V)) animarPersona(persona, bucle.t, pausa ? 0 : estado.velocidad);
     const pose = cam.pose(alfa); aplicarPose(threeCam, pose, { marco });
-    huida.dibujar(dt, estado, pA.y, avatar, threeCam); huida.interfaz(!aPie(V), listo);
+    huida.dibujar(dt, estado, pA.y, avatar, threeCam); trafico.dibujar(alfa, bucle.t); huida.interfaz(!aPie(V), listo);
     oc.actualizar(marco.oclusion(pose.oclusion));
     luz.seguir(avatar.position.x, avatar.position.y, avatar.position.z, threeCam);
     renderer.render(escena, threeCam); cuadros++;
@@ -542,7 +553,7 @@ export async function iniciar({ datos }) {
       obstaculos: obst.tamano, arboles: troncos.tamano, autos: autos.tamano, calles: { tramos: calles.tramos, segmentos: calles.segmentos }, zonas: zonas.length,
       lagunas: lagunas.total, enLaguna: !!lagunas.en(estado.x, estado.z), cierres: CIERRES.length, cierre: cierreAvisado,
       lenguaje: lenguajeSuave() ? 'suave' : 'calle', sonido: sonido.activo, palanca: controles.tactil.vector(), ajustes: ajustes.valores,
-      huida: huida.estado(), enCarrera: cam.enCarrera,
+      huida: huida.estado(), enCarrera: cam.enCarrera, trafico: trafico.estado(),
     }),
     tiempos: () => [...medidas.tiempos],
     medidas: () => ({ ...medidas, tiempos: undefined }),

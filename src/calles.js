@@ -9,11 +9,14 @@
 const fin = Number.isFinite;
 
 export class Calles {
-  constructor({ celda = 24 } = {}) { this.celda = celda; this.rejilla = new Map(); this.tramos = 0; this.segmentos = 0; }
+  constructor({ celda = 24 } = {}) { this.celda = celda; this.rejilla = new Map(); this.tramos = 0; this.segmentos = 0; this._vaciarRed(); }
+  /* la red para el tráfico y la gente (trafico.js): las vías por id, las de carros y las caminables, y quién llega a cada nodo */
+  _vaciarRed() { this.porId = new Map(); this.viales = []; this.caminables = []; this.deNodo = new Map(); this.deNodoTodas = new Map(); }
+  _enNodo(mapa, id, via) { let l = mapa.get(id); if (!l) mapa.set(id, l = []); l.push(via); }
   _clave(i, j) { return i + ',' + j; }
   /** Rehace la rejilla con los sectores cargados (ya decodificados al formato 1). */
   reconstruir(sectores) {
-    this.rejilla.clear(); this.tramos = 0; this.segmentos = 0;
+    this.rejilla.clear(); this.tramos = 0; this.segmentos = 0; this._vaciarRed();
     const lista = [...sectores].filter(Boolean), nodos = new Map();
     for (const s of lista) for (const n of s.nodos || []) nodos.set(n.id, n);
     const c = this.celda;
@@ -28,8 +31,13 @@ export class Calles {
         id: t.id, nombre: t.nombre || '', red: t.red, tipo: t.tipo, nivel: t.nivel | 0, medio: t.ancho_m / 2,
         calzada: fin(t.calzada_m) ? t.calzada_m : t.ancho_m, sentido: t.sentido || null, restringido: !!t.restringido,
         ya: a.altura_m, yb: b.altura_m, total, sube: t.red === 'ciclovia' ? 0.035 : 0.02,
+        desde: t.desde, hasta: t.hasta, carriles: t.carriles | 0, pts: ps, dist,
       };
-      this.tramos++;
+      this.tramos++; this.porId.set(t.id, via);
+      if (t.red === 'vial' && t.desde !== t.hasta && !via.restringido) {
+        if (t.tipo !== 'peatonal' && via.calzada >= 4.5) { this.viales.push(via); this._enNodo(this.deNodo, t.desde, via); this._enNodo(this.deNodo, t.hasta, via); }
+        if (t.tipo !== 'carretera' && via.nivel === 0) { this.caminables.push(via); this._enNodo(this.deNodoTodas, t.desde, via); this._enNodo(this.deNodoTodas, t.hasta, via); }
+      }
       for (let i = 1; i < ps.length; i++) {
         const [x0, z0] = ps[i - 1], [x1, z1] = ps[i], largo = dist[i] - dist[i - 1];
         if (!(largo > 0)) continue;
