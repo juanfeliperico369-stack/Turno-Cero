@@ -1,8 +1,14 @@
 # Bitácora de Turno Cero
 
 ## 22-dic-2026 · El tráfico, la gente y la publicación (T1.1 y T1.8) · el Claude de Turno Cero
-- **Qué:** `src/trafico.js` (los carros por su carril, con IDM y una reserva por cruce; esquivan los estacionados y frenan por ti y por la gente; la gente camina por los andenes y se aparta). `calles.js` arma la red por nodo. Dos fallos que impedían arrancar el juego: un techo que el motor no triangulaba (V58_85, `medellin.js` le pone techo plano) y las vías del borde del recorte (`escena.js`, `mundoListo`). El carro del arranque sale a lo largo de la calle. La publicación: `publicar.yml` (web en `gh-pages` y APK en una versión), `herramientas/construir-web.mjs`, el proyecto Android (`com.turnocero.juego`) con su ícono propio, versión 0.1.0.
+- **Qué:** `src/trafico.js` (los carros por su carril, con IDM y una reserva por cruce; esquivan los estacionados y frenan por ti y por la gente; la gente camina por los andenes y se aparta). `calles.js` arma la red por nodo. Dos fallos que impedían arrancar el juego: un techo que el motor no triangulaba (V58_85, `medellin.js` le pone techo plano) y las vías del borde del recorte (`escena.js`, `mundoJugable`, unido con el arreglo de la otra sesión). El carro del arranque sale a lo largo de la calle. La publicación: `publicar.yml` (web en `gh-pages` y APK en una versión), `herramientas/construir-web.mjs`, el proyecto Android (`com.turnocero.juego`) con su ícono propio, versión 0.1.0.
 - **Verificado:** `node herramientas/revisar.mjs` en verde; jugado en Chromium a 412 × 860: carga, se maneja por la Carrera 43A y circulan hasta 28 carros y 14 personas sin errores.
+- **Firma:** — el Claude de Turno Cero
+
+## 22-dic-2026 · Estabilizar: todo unido y jugable · el Claude de Turno Cero
+- **Qué:** se unieron los PR #2 (el juego, el motor, el mundo y la CI), #3 (el plan por fases) y #4 (lo que llega de Run City) en una sola rama, con un solo plan vivo (`docs/PLAN-T1.md`, con el registro de pedidos).
+- **Arreglo:** el juego se quedaba en «Cargando El Poblado…» para siempre, porque el motor exige cero errores y un edificio (V58_85) no se triangula. Ahora un dato dañado aislado se omite y se avisa en la consola (`src/escena.js`, `mundoJugable`). La causa se reportó al motor.
+- **Nuevo:** `herramientas/humo.mjs`, una prueba de 30 s a 412 × 860: carga, arranca en el sedán y avanza.
 - **Firma:** — el Claude de Turno Cero
 
 ## 20-dic-2026 · El repositorio propio · el Claude de Turno Cero

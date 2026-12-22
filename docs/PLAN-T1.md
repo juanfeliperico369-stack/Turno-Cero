@@ -48,9 +48,32 @@ El autor (20‑dic): «haz lo que mejor convenga». Las propuestas quedan **adop
 - **El minimapa** plano al estilo EnCicla va desde la primera entrega jugable (T1.6 lo pule).
 - **La prueba completa** (web, APK, documentos y links) va al cierre de la T1, como pidió el autor.
 
-## 4. Lo que queda pendiente fuera de la T1
+## 4. Registro de pedidos del autor (una línea cada uno)
+| Fecha | Pedido | Qué se hace | Estado |
+|---|---|---|---|
+| 15‑dic | Turno Cero pasa a juego de carreras de Medellín | Biblia, música, prompt | Completado |
+| 19‑dic | Tomar el mando, comprender y estabilizar | T1.0 | Completado |
+| 19‑dic | Forma de trabajar: profesional, original, divertido; ahorro; plan vivo; relevo al día | `PLAN-FASES.md` (modo de trabajo), la skill `turno-cero` | Completado |
+| 20‑dic | Repositorio propio `Turno-Cero` | T1.0b | Completado |
+| 20‑dic | Plan único con el motor: cada IA en su fase | § 3b | Completado |
+| 22‑dic | Estabilizar y mejorar: unir lo de todas las secciones y arrancar la T1 | PR #2, #3 y #4 unidos en una rama; un solo plan (este); el arreglo de la carga | En proceso |
+
+## 5. Lo que queda pendiente fuera de la T1
 | Qué | Estado |
 |---|---|
 | Compartir la skill `turno-cero` a los demás repositorios, con las instrucciones para cada IA (`node motor.mjs skills --integrar --agente <ia>`) | No completado |
 | Investigar juegos parecidos (carreras de mundo abierto en celular, cenitales y de derrape) para tomar ideas, nunca material | No completado |
 | La pregunta de la música con IA y sus derechos (`MUSICA-200.md`) | Espera al autor |
+
+## 6. Lo que llega de Run City (lo dejó la sección de Run City el 20‑dic‑2026)
+Turno Cero toma de Run City el mundo del valle, desde un commit fijo de su `main`, como EnCicla 3D y El Metro 3D (`src/3d/run-city.json` en esos repositorios). Hoy sirve `4f3a8cb4`: la 0.49.0 «El monte», estabilizada. Estados: ✅ Completado · 🔄 En proceso · ⏳ Pendiente.
+
+| Qué trae Run City | Para qué entrega | Estado en Run City |
+|---|---|---|
+| El valle jugable: El Poblado y la subida a Las Palmas, con el monte, el transporte y el tráfico vivo | T1.1 | ✅ 0.49 |
+| El manejo de carrera (`motor-v6/src/fisica/manejo-carrera.js`: derrape, nitro y rebufo), con la callejera, el gran premio y el rueda a rueda (`juego/src/modos/carreras.js`, `juego/src/circuitos.js`) | T1.1 y T1.3 | ✅ 0.41 · faltan las motos de carrera (M‑27) y las carreras en el valle (M‑28) |
+| Las calles: dibujo y pavimento, terreno adaptado y aplanado | T1.1 | ⏳ Fase 1, lo siguiente |
+| El tráfico vivo sin tirones al cambiar de sector, y 30 fps en gama media | T1.6 | ⏳ Fase 3 |
+| La skill `plan-vivo-y-relevo`, con su `INSTALAR.md` para cada IA (copiada en `.claude/skills/` y `.agents/skills/`) | Todas | ✅ |
+
+Cuando Run City publique una de estas, el aviso queda en `Run-City/coord/buzon/`. Aquí se mueve el commit y se prueba. Lo que Turno Cero necesite del valle se le pide a la sección de Run City por su buzón; lo del motor, por PR en `motorcity`.

@@ -373,13 +373,19 @@ export async function iniciar({ datos }) {
     const c = e.carga;
     if (c?.fatal) return { tipo: 'cargador', texto: 'No se pudo cargar El Poblado: el cargador se detuvo. Toca Reintentar.' };
     if (c?.faltantes?.some(id => c.fallos.includes(id))) return { tipo: 'red', texto: 'No se pudo cargar esta parte de El Poblado. Se vuelve a intentar sola; también puedes tocar Reintentar.' };
-    if (e.errores?.length) return { tipo: 'datos', texto: 'No se pudo cargar El Poblado: hay un error en sus datos.' };
     return null;
   }
-  /* El Poblado es un recorte del valle: en su borde quedan vías cuyo otro extremo está en un sector que no se trajo. El motor
-     las omite (extremos_sin_datos) y no da el mundo por listo; aquí esas omisiones del borde no detienen el juego. */
-  const mundoListo = e => e.listo || (!!e.carga && !e.carga.fatal && !e.carga.faltantes.length && !e.faltantesDatos?.length && !e.pendientesLotes
-    && !e.errores?.length && e.omisiones?.length > 0 && e.omisiones.every(o => o.tipo === 'extremos_sin_datos'));
+  /* jugable: todo lo pedido llegó y se armó. Un edificio o un tramo con datos dañados (errores u omisiones del motor) no
+     detiene el juego: se deja sin dibujar, se avisa una vez en la consola y queda en TURNO_CERO.estado().carga */
+  const avisados = new Set();
+  function mundoJugable(e) {
+    const c = e.carga;
+    if (!c || c.fatal || c.faltantes?.length || c.pendientes || c.cola || e.faltantesDatos?.length || e.pendientesLotes) return false;
+    for (const x of [...(e.errores || []), ...(e.omisiones || [])]) {
+      const k = x.id + (x.error || x.tipo); if (!avisados.has(k)) { avisados.add(k); console.warn('Turno Cero: se omite', x.id, x.error || x.tipo); }
+    }
+    return true;
+  }
   let reintentoEn = 0, calleEn = 0, cercaDe = null;
   const medidas = { cuadros: 0, dentro: 0, fuera: 0, tapado: 0, tiempos: [], ultimo: 0 };
   function dibujar(alfa, dt) {
@@ -389,10 +395,11 @@ export async function iniciar({ datos }) {
     else { mundo.actualizar({ x: estado.x, z: estado.z, rumbo: estado.rumbo, radio: radioVisible + 250, radioVisible }); estadoMundo = mundo.procesar({ maxLotes: listo ? 2 : 4 }); }
     actualizarObstaculos(); cierres.mostrar(estado.x, estado.z);
     const h = piso(estado.x, estado.z, porValidar || primerSuelo ? null : y);
-    listo = mundoListo(estadoMundo) && h !== undefined;
+    const jugable = estadoMundo.listo || mundoJugable(estadoMundo);
+    listo = jugable && h !== undefined;
     /* el primer suelo (y la partida guardada): si cae en el agua o en un edificio, al sitio libre más cercano; si no hay,
        al Parque El Poblado a pie */
-    if (mundoListo(estadoMundo) && (porValidar || primerSuelo) && cuadros >= buscarEn) {
+    if (jugable && (porValidar || primerSuelo) && cuadros >= buscarEn) {
       buscarEn = cuadros + 20;
       const libre = lugarLibre(estado.x, estado.z);
       if (libre) {
