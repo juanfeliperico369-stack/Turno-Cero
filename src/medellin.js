@@ -7,6 +7,7 @@
    - En el valle no hay mar: el agua del río y las quebradas llega con su sector (crearLagunas), y no hay puentes cerrados.
    Nada se pinta en el suelo (pedido del autor del 25‑nov). */
 import { dentroPoligono } from '../motor/src/camara/geometria.js';
+import { ShapeUtils, Vector2 } from '../motor/src/render/three.js';
 
 /* la paleta de la zona: el suelo es el de una ciudad (concreto y andenes), no un pasto */
 export const PALETAS = new Map([['zona_01', Object.freeze({ id: 'zona_01', suelo: '#8f8a7e', fachadas: ['#b0653f'], follaje_arbol: '#4e7a37' })]]);
@@ -35,8 +36,26 @@ export function vestir(o) {
   else { o.color = elegir(REVOQUE, t); o.fachada = 'revoque'; }
   return o;
 }
+/* La terraza del motor (sectores-3d.js) corre la huella 0,28 m hacia adentro para el antepecho. En una huella convexa con
+   ángulos casi llanos esa copia se cruza sola y su techo no se triangula: el motor da error y el sector entero no queda listo
+   (pasó en V58_85). A esas se les pone techo plano, que siempre se arma. Es la misma cuenta del motor, hecha antes. */
+const area = ps => { let a = 0; for (let i = 0; i < ps.length; i++) { const p = ps[i], q = ps[(i + 1) % ps.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+function adentro(ps, d) {
+  const n = ps.length, sg = Math.sign(area(ps)), L = [];
+  for (let i = 0; i < n; i++) { const a = ps[i], b = ps[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (l < 1e-6) return null; L.push([a[0] - dz / l * sg * d, a[1] + dx / l * sg * d, dx, dz]); }
+  const out = [];
+  for (let i = 0; i < n; i++) { const A = L[(i + n - 1) % n], B = L[i], det = A[2] * B[3] - A[3] * B[2]; if (Math.abs(det) < 1e-9) return null; const t = ((B[0] - A[0]) * B[3] - (B[1] - A[1]) * B[2]) / det; out.push([A[0] + A[2] * t, A[1] + A[3] * t]); }
+  const a = area(out); return Math.sign(a) === sg && Math.abs(a) > 1 ? out : null;
+}
+function techoSeguro(o) {
+  const ps = o.huella;
+  if (o.techo || !Array.isArray(ps) || ps.length < 4) return;
+  const q = adentro(ps, 0.28); if (!q) return;
+  const caras = ShapeUtils.triangulateShape(q.map(p => new Vector2(p[0] - q[0][0], p[1] - q[0][1])), []);
+  if (caras.length !== q.length - 2) o.techo = 'plano';
+}
 /** Viste todos los edificios de un sector recién cargado (antes de que el motor arme sus lotes). */
-export function vestirSector(s) { for (const o of s?.objetos || []) vestir(o); return s; }
+export function vestirSector(s) { for (const o of s?.objetos || []) { vestir(o); techoSeguro(o); } return s; }
 
 /** El nivel bajo el cual el relieve es agua. */
 export const nivelAgua = indice => (Number.isFinite(indice?.agua_por_relieve?.nivel_m) ? indice.agua_por_relieve.nivel_m - 0.1 : -Infinity);
