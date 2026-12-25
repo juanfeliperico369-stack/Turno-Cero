@@ -9,6 +9,24 @@
 
 ---
 
+## 0. La campaña de cien noches (25‑dic‑2026; manda sobre lo que choque abajo)
+Una deuda, cien noches para pagarla y diez piezas de La Cero, el carro que armó Abril Vega. El guion entero está en `docs/HISTORIA.md`.
+
+| Temporada | Noches | Dónde | La pieza | Quién la guarda |
+|---|---|---|---|---|
+| 1 · La loma | 1‑10 | Escalinatas y ladrillo | el volante | Ivana Rincón |
+| 2 · La ciudad | 11‑20 | El Centro y El Poblado | la caja de cambios | Caro y Nico Rueda |
+| 3 · La montaña | 21‑30 | Neblina y silleteros, en moto | los frenos | Don Beto |
+| 4 · El aguacero | 31‑40 | La ciudad mojada | los faros | El agente Pulgarín |
+| 5 · El calor | 41‑50 | Al otro lado del túnel | la suspensión | Don Fausto Candela |
+| 6 · El óvalo | 51‑60 | Las ligas | el motor | Graciela Pinto |
+| 7 · La fórmula | 61‑70 | Los circuitos de Nonplus | el turbo | Maximiliano Frío |
+| 8 · El cielo | 71‑80 | En avión | el reloj | La capitana Nubia Ríos |
+| 9 · La noche larga | 81‑90 | La loma en peligro | la placa | El doctor Lemus |
+| 10 · El desierto | 91‑100 | El gran festival | la llave | Abril Vega |
+
+Los modos: carrera, duelo, eliminación, contra el reloj, derrape, huida, entre el tráfico, pique, aros y esquivar. Todo se gana jugando; las mejoras solo se pagan con lucas.
+
 ## 1. La idea en una frase
 **Turno Cero es el juego de carreras de Medellín:** piques de madrugada, autos de colección, ligas de óvalo y de fórmula, motos y aviones, en un mundo abierto del Valle de Aburrá y sus afueras que termina, cada temporada, en un festival de música electrónica en el desierto.
 

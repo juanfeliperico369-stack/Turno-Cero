@@ -2,53 +2,50 @@
 
 ## 0. LO VIGENTE: la campaña de cien noches (léelo primero; manda sobre lo de abajo)
 
-El autor pidió el juego **terminado y completo** y cambió el rumbo: una campaña arcade de 100 niveles con historia en viñetas, estilo de novela gráfica «un tanto ruda y cambiante», gratis y para todas las tiendas. El 25‑dic pidió publicar lo hecho y que **otra IA lo una y lo continúe**. Todo está en la rama `claude/gallant-lamport-w3i26r`.
+**El juego está completo y se juega de principio a fin** (0.9.0): cien noches, diez temporadas, diez modos, 20 vehículos, 130 cosméticos, historia en viñetas y diez idiomas. Falta que el autor lo juegue, lo oiga y autorice publicarlo. La rama es `claude/elegant-curie-mmmpfk`.
 
-**El estado, sin adornos:** el juego nuevo **todavía no se puede jugar**. Las piezas están hechas; falta el archivo que las une (`src/principal.js`) y las pantallas. `index.html` sigue siendo el mundo abierto de siempre y no cambió: unir la rama no daña lo publicado. `carrera.html` es la página nueva y **no arranca** hasta que exista `src/principal.js`; `construir-web.mjs` no la publica.
+### El prompt para quien siga
+> Eres el Claude a cargo de **Turno Cero** (`juanfeliperico369-stack/Turno-Cero`). Lee `CLAUDE.md`, este § 0, `docs/PLAN-FASES.md` y `docs/LANZAMIENTO.md`. La campaña está completa: corrige lo que el autor diga al jugarla y sigue con lo que no esté **Completado** en la tabla. Comprueba con `node herramientas/revisar.mjs` y con las pruebas de abajo que toquen lo que cambies. Pocos mensajes, nada a medias, nadie sube directo a `main`.
 
-### Qué hay
-| Pieza | Archivo | Estado |
-|---|---|---|
-| Pistas, física, rivales, 10 modos, piloto de prueba | `src/carrera/{pista,corrida,piloto}.js` | Completado. `node herramientas/simular-campana.mjs`: las 100 noches se ganan, 122 min de carrera, 150 de 150 objetos jugando |
-| Dibujo de cómic, 20 vehículos, Medellín con sus tipologías, 4 cámaras, repetición y garaje | `src/carrera/{comic,ambiente,autos,decorado,vista}.js` | Completado; visto en unas 25 noches. Falta confirmar hacia dónde apuntan las flechas de las curvas |
-| El caballito de las motos (derrape sostenido en recta: carga nitro; si se pasa, se cae) | `corrida.js`, `vista.js` | Hecho; **sin verlo en pantalla** |
-| 100 noches, 150 objetos, premios, precios | `src/juego/{niveles,catalogo}.js` | Completado |
-| La partida (`turnocero.carrera.v1`), XP, lucas, taller, copia para llevar | `src/juego/estado.js` | Hecho; probado en Node, sin pantalla |
-| Ediciones, anuncios (AdMob con identificadores de prueba) y compras | `src/juego/{negocio,configuracion}.js` | Escrito; **sin probar en un teléfono**. Faltan los complementos en Android |
-| Los textos y la historia en español | `src/idiomas/{es,indice}.js`, `docs/HISTORIA.md` | Completado; espera la lectura del autor |
-| Los personajes y las viñetas en SVG | `src/juego/vineta.js` | Escrito; **sin verlo en pantalla** |
-| El tablero, los botones, deslizar, inclinar, teclado y control | `src/juego/tablero.js` | Escrito; **sin conectar ni ver** |
-| Motores, golpes, pitos y 6 emisoras que componen solas | `src/sonido/sonido.js` | Escrito; **sin oírlo** |
-| Colores y letras (OFL) de la interfaz | `src/estilo.css`, `src/fuentes/` | Escrito; **sin ver** |
-| `src/principal.js` y las pantallas | | **No completado: es lo primero** |
-| Los otros 9 idiomas | | No completado |
-| Un solo HTML, web, APK y escritorio | | No completado |
+### Cómo está hecho
+- `index.html` → `src/principal.js`: une el estado, la vista, el tablero, el sonido y las pantallas. `mundo.html` → `src/arranque.js`: el mundo abierto de El Poblado, que se conserva.
+- `src/carrera/`: pista, física, rivales, dibujo y cámaras. `src/juego/`: noches, objetos, partida, negocio, tablero, pantallas y viñetas. `src/idiomas/`: un archivo por lengua, todos en el orden de `es.js`. `src/sonido/`: todo sintetizado.
+- `window.TURNO_CERO.estado()` es solo de lectura: con él esperan las pruebas.
+- Se arma con `node herramientas/construir-web.mjs <salida> --edicion web|movil|descarga|pago [--solo]`; `--solo` da un solo HTML, que también abre sin servidor.
 
-### Lo siguiente, en orden
-1. **`src/principal.js`**, que une todo:
-   - **Arranque:** `crearEstado({ edicion: edicion() })`, `crearLengua(e.ajustes.idioma || elegir())`, `crearVista(lienzo)` y, una sola vez, `V.fijarClases(VEHICULOS)`; luego `crearSonido()`, que se prende con el primer toque.
-   - **La carrera:** `L = nivel(n)`, `auto = S.vehiculoPara(L)`, `crearCorrida({ nivel: L, auto, mejoras: S.mejorasDe(auto.id), ayuda })`. `V.montar(C, { equipo, estilo, jefe, fantasma })`; `equipo` lleva los ids y `estilo` es el `dato` de la tinta. `JEFES` y `TINTES` están en `jefes.js`.
-   - **Cada cuadro:** `c = T.leer(dt)`, paso fijo de 1/60 con `C.paso(1/60, c)`, vaciar `C.eventos` (van a `V.evento`, `sonido.efecto` y `T.gritar`), `V.cuadro(dt, { giro: c.giro })`, `T.pintar(dt)` y `sonido.rodar`. Hay que poner `C.frena` (freno o derrape) y `C.modoPique`: la vista los lee.
-   - **El fin:** `C.fase === 'fin'` → `S.ganar(n, C.resultado)` o `S.perder(n)`; a los 3 intentos se ofrece `S.saltar(n)`.
-2. **Las pantallas** (los estilos ya están en `estilo.css`): portada con el piloto corriendo detrás (`crearPiloto`), prólogo, apertura de cada temporada, antes de correr, resultado, las noches, garaje (que también vende), tienda, ajustes, pausa, repetición (`V.abrirGrabado`, `V.cuadroGrabado`, `V.moverGrabado`), anuncio de la casa y epílogo.
-3. **Los idiomas:** copiar `es.js`, traducir en el mismo orden y sumarlos en `indice.js`: inglés, portugués, francés, ruso, chino, japonés, y luego alemán, italiano y coreano.
-4. **Cambiar la entrada:** `index.html` pasa a `mundo.html` y `carrera.html` a `index.html`, en el mismo cambio que `revisar.mjs`, `humo.mjs` y `construir-web.mjs`. `revisar.mjs` hoy solo mira `src/*.js`: hay que hacerlo recursivo.
-5. **Publicar:** un solo HTML con esbuild, el APK con `@capacitor-community/admob` 8.x (la 9 pide Capacitor 9) y `cordova-plugin-purchase`, y el escritorio con Electron en la CI.
-6. **Los documentos que pidió el autor:** simulación del negocio, plan de lanzamiento escalonado, comunidad, privacidad, y la Biblia puesta al día con las 10 temporadas.
+### El estado
+| Qué | Estado |
+|---|---|
+| La campaña, las pantallas, el garaje, la repetición y la copia de la partida | Completado |
+| Diez idiomas | Completado; los nueve traducidos **no los ha leído un hablante** |
+| Web, APK, Linux, Windows y macOS en `publicar.yml` | Completado: el ensayo del 25‑dic armó los cinco. El APK, Windows y macOS **no se han abierto en un aparato** |
+| Oírlo | Medido (nada mudo ni saturado); **nadie lo ha oído** |
+| 30 fps en un Android de gama media | **Sin medir.** La noche más cargada, la 57, dibuja 223 mil triángulos en calidad ligera |
+| Publicar la 0.9.0 (PR a `main`) | Espera al autor |
+| Edición `movil`: AdMob 8.x, `cordova-plugin-purchase` y AAB | No completado: espera las cuentas y la decisión de los anuncios |
+| El motor 6.2.0 | No completado; no hace falta para la 0.9.0 |
+| Compartir la skill `turno-cero` a los otros repositorios | No completado |
 
-### El negocio (decisión del autor)
-- **Normal, gratis** (Google Play, App Store, página oficial): todo se gana jugando desde cero; nada es solo de pago. Se venden los objetos uno por uno y «Todo desbloqueado» por **US$2,99**, para siempre y sin anuncios. Hay opción de apoyar.
-- **Anuncios:** uno por noche ganada la primera vez, unos 100 por jugador. Nunca al repetir, al perder ni en carrera.
-- **Página oficial:** todo se puede abrir gratis; donación, descargas para Windows, Mac y Linux, y dónde comprarlo.
-- **De pago** (Steam, Epic, Microsoft Store): todo abierto y sin anuncios.
-- Sin cuentas ni servidor: cada quien es dueño de su partida.
+### Las pruebas (cada una dura cerca de un minuto)
+| Comando | Qué mira |
+|---|---|
+| `node herramientas/revisar.mjs` | Sintaxis, imports, ids, motor, mundo e idiomas |
+| `node herramientas/simular-campana.mjs` | Las cien noches se ganan; 122 min de carrera |
+| `node herramientas/humo-campana.mjs` | Gana la noche 1 con el teclado y recorre las pantallas |
+| `node herramientas/humo-noches.mjs 1 33` | Abre cada noche en el navegador; en tres partes a la vez |
+| `node herramientas/humo-lenguas.mjs de,it` | Que todo quepa a 360 y a 412 px; de a dos lenguas |
+| `node herramientas/humo-sonido.mjs` | Graba y mide emisoras, motores, golpes y pitos. Sola, sin otras a la vez |
+| `node herramientas/ver-noches.mjs <carpeta> 22:0:9:Space` | Capturas para mirar |
 
-### Lo que hay que decirle al autor o esperar de él
-- La tienda de Amazon para teléfonos Android cerró el 20‑ago‑2025; quedan Fire TV y las tabletas Fire.
-- Los anuncios usan el identificador del aparato: chocan con «no se recoge ningún dato» y piden consentimiento y una política de privacidad nueva.
-- En Google Play el apoyo va como compra dentro de la app; el enlace de donación, solo en la página oficial.
-- Espera al autor: cuentas de las tiendas y de AdMob, enlace de donación, activar Pages (rama `gh-pages`), sus canciones y su lectura de `docs/HISTORIA.md`.
-- **La competencia (25‑dic):** hay una beta gratuita de Medellín en moto, para mayores de 18, con piques, mundo abierto y helicóptero, que tiene mucha atención en redes. El autor quiere adelantarse. Lo nuestro es distinto: historia, cien noches, diez temporadas, +12 y estilo de cómic. No se copia nada de ella.
+### Las decisiones
+- **El APK de la página usa la edición `descarga`:** anuncios inventados de la casa, sin red ni datos. Los de verdad van solo en `movil`.
+- **`publicar.yml` publica solo desde `main`**; en otra rama es un ensayo.
+- El negocio, el lanzamiento, la comunidad y la privacidad: `docs/LANZAMIENTO.md`.
+- La tienda de Amazon para teléfonos Android cerró el 20‑ago‑2025; quedan Fire TV y las tabletas Fire. En Google Play el apoyo va como compra; el enlace de donación, solo en la página.
+- **La competencia:** hay una beta gratuita de Medellín en moto, para mayores de 18. Lo nuestro es otra cosa: historia, cien noches, +12 y estilo de cómic. No se copia nada de ella.
+
+### Lo que se espera del autor
+Jugarlo en su teléfono y oírlo; el sí para el PR a `main`; activar Pages (`gh-pages`); decidir los anuncios; las cuentas de las tiendas, el enlace de donación y la firma del APK; sus canciones; y leer `docs/HISTORIA.md`.
 
 ---
 *Lo que sigue es el relevo del 22‑dic, del mundo abierto; sirve de historia.*

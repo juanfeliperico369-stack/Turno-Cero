@@ -7,7 +7,7 @@
 @font-face{font-family:Mano;font-weight:400 700;src:url(fuentes/shantell-sans-cyrillic-500-normal.woff2) format('woff2');font-display:swap;unicode-range:U+0400-04FF}
 @font-face{font-family:Mano;font-weight:700;src:url(fuentes/shantell-sans-latin-700-normal.woff2) format('woff2');font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:Cifra;src:url(fuentes/pixelify-sans-latin-700-normal.woff2) format('woff2');font-display:swap;unicode-range:U+0020-007E}
-html:lang(ja),html:lang(zh){--pt:900}
+html:lang(ja),html:lang(zh),html:lang(ko){--pt:900}
 :root{--pt:400;--tinta:#17131c;--papel:#f3ead6;--papel2:#e2d3b2;--a:#e2703a;--b:#f7b94a;--rojo:#ff3d54;--gris:#5f5468;--arr:max(10px,env(safe-area-inset-top));--aba:max(12px,env(safe-area-inset-bottom));--izq:max(12px,env(safe-area-inset-left));--der:max(12px,env(safe-area-inset-right));--tit:Titulo,'Arial Black','Noto Sans JP','Noto Sans SC','Noto Sans KR',system-ui,sans-serif;--man:Mano,'Trebuchet MS','Noto Sans JP','Noto Sans SC','Noto Sans KR',system-ui,sans-serif;--cif:var(--tit)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--tinta);color:var(--tinta);font:500 17px/1.35 var(--man);overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}

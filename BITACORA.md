@@ -21,3 +21,8 @@
 - **Qué:** el autor creó `Turno-Cero`. Aquí llegan, de `motorcity/turno-cero/` y `motorcity/docs/turno-cero/`: el juego (`index.html` y `src/`, la escena en El Poblado de la T1.1), el mundo (`mundo/valle/`, 353 sectores de Run City), la copia del motor (`motor/`, con `herramientas/traer-motor.mjs`), los documentos, la skill `turno-cero`, la revisión rápida (`herramientas/revisar.mjs`) y la CI que la corre.
 - **Verificado:** `node herramientas/revisar.mjs` en verde (la sintaxis, los imports enlazados en Node, los ids de la página y las dos copias exactas).
 - **Firma:** — el Claude de Turno Cero
+
+## 25-dic-2026 · La campaña de cien noches, completa (0.9.0) · el Claude de Turno Cero
+- **Qué:** `src/principal.js` y las pantallas unen todo; diez idiomas; un solo HTML con cuatro ediciones; web, APK, Linux, Windows y macOS en la CI; pruebas nuevas (noches, lenguas, sonido). Se quitó una barra negra que tapaba la cuenta regresiva, la fuga ya dice a cuántos metros viene la patrulla y la música subió 4 dB.
+- **Verificado:** las cien noches abren sin errores en el navegador; las diez lenguas caben a 360 y 412 px; el ensayo de la CI armó los cinco paquetes.
+- **Sin verificar:** nadie lo ha oído, ni se ha medido en un teléfono, ni se han abierto el APK, Windows y macOS en un aparato.

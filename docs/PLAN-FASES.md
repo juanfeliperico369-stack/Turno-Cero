@@ -4,6 +4,16 @@
 
 > **25‑dic‑2026:** el autor pidió una campaña de 100 niveles, gratis y para todas las tiendas. Lo vigente y su orden: `docs/RELEVO-TURNO-CERO.md`, § 0.
 
+| Fase de la campaña | Estado |
+|---|---|
+| **C1 · El juego:** cien noches, diez modos, historia, garaje, repetición | Completado (25‑dic) |
+| **C2 · Diez idiomas** | Completado; falta que los lean hablantes |
+| **C3 · Web, APK y escritorio** | Completado en ensayo; falta publicar |
+| **C4 · El autor lo juega y se corrige** | En proceso: espera al autor |
+| **C5 · Tiendas** (`docs/LANZAMIENTO.md`) | No completado: espera cuentas y decisiones |
+
+La tabla de abajo es la del mundo abierto, que sigue después de la campaña.
+
 | Fase | Qué | Estado |
 |---|---|---|
 | **0 · Bases** | Biblia, 200 canciones, mercado y este repositorio | Completado (15 y 19‑dic) |

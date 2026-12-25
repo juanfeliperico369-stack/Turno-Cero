@@ -57,6 +57,8 @@ El autor (20‑dic): «haz lo que mejor convenga». Las propuestas quedan **adop
 | 20‑dic | Repositorio propio `Turno-Cero` | T1.0b | Completado |
 | 20‑dic | Plan único con el motor: cada IA en su fase | § 3b | Completado |
 | 22‑dic | Estabilizar y mejorar: unir lo de todas las secciones y arrancar la T1 | PR #2, #3 y #4 unidos en una rama; un solo plan (este); el arreglo de la carga | Completado: PR #6 unido en `main` (22‑dic); CI y revisión rápida en verde |
+| 25‑dic | Una campaña de 100 niveles con historia, gratis y para todas las tiendas | `RELEVO-TURNO-CERO.md` § 0 | Completado; falta publicar |
+| 25‑dic | «Releva el proyecto, retómalo y continúalo hasta terminarlo» | La 0.9.0: campaña jugable, diez idiomas, web, APK y escritorio | Completado; espera que el autor la juegue |
 
 ## 5. Lo que queda pendiente fuera de la T1
 | Qué | Estado |
