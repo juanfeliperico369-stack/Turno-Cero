@@ -10,7 +10,7 @@ import { dentroPoligono } from '../motor/src/camara/geometria.js';
 import { ShapeUtils, Vector2 } from '../motor/src/render/three.js';
 
 /* la paleta de la zona: el suelo es el de una ciudad (concreto y andenes), no un pasto */
-export const PALETAS = new Map([['zona_01', Object.freeze({ id: 'zona_01', suelo: '#8f8a7e', fachadas: ['#b0653f'], follaje_arbol: '#4e7a37' })]]);
+export const PALETAS = new Map([['zona_01', Object.freeze({ id: 'zona_01', suelo: '#a39a84', fachadas: ['#b0653f'], follaje_arbol: '#4e7a37' })]]);
 
 /** Un número de 0 a 1 que siempre es el mismo para el mismo texto (FNV‑1a de 32 bits). */
 export function tono(texto) {
@@ -20,7 +20,7 @@ export function tono(texto) {
 }
 const elegir = (lista, t) => lista[Math.min(lista.length - 1, Math.floor(t * lista.length))];
 const VIDRIO = ['#5f7f8f', '#6d8a99', '#557083', '#7d939f'];
-const REVOQUE = ['#e6dccb', '#d9cdb6', '#efe6d6', '#cfc3ad', '#e2d2b8', '#d6d0c4'];
+const REVOQUE = ['#efe5cf', '#e2c48f', '#f0e6d0', '#d99a6a', '#e8cf9a', '#dcd3c0'], PINTADA = ['#e2a23a', '#c4512d', '#2f8f9d', '#e8cf9a', '#7fae7a', '#d9738a', '#8f7fc0', '#efe5cf'];
 const BODEGA = ['#8d8a84', '#7f7b74', '#9a958c'];
 
 /** El aspecto de un edificio (o de una parte): fachada, color y techo, si los datos no los traen. */
@@ -29,10 +29,10 @@ export function vestir(o) {
   const t = tono(String(o.parte_de || o.id)), t2 = tono(String(o.id) + '·'), h = o.altura_m || 0;
   o.tono = t2;
   if (o.uso === 'hito') { o.color = o.respeto ? '#4a4f55' : elegir(REVOQUE, t); o.fachada = 'revoque'; }
-  else if (o.uso === 'casa') { if (t < 0.7) o.fachada = 'ladrillo'; else { o.color = elegir(REVOQUE, t2); o.fachada = 'casa'; } }
+  else if (o.uso === 'casa') { if (t < 0.5) o.fachada = 'ladrillo'; else { o.color = elegir(PINTADA, t2); o.fachada = 'casa'; } }
   else if (o.uso === 'bodega') { o.color = elegir(BODEGA, t); o.fachada = 'bodega'; }
   else if (h >= 90 || (h >= 60 && t < 0.25)) { o.color = elegir(VIDRIO, t); o.fachada = 'vidrio'; o.techo = 'plano'; }
-  else if (t < 0.72) o.fachada = 'ladrillo';
+  else if (t < 0.58) o.fachada = 'ladrillo';
   else { o.color = elegir(REVOQUE, t); o.fachada = 'revoque'; }
   return o;
 }

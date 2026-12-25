@@ -147,6 +147,13 @@ function forma(tipo) {
   if (!geos.has(tipo)) { const P = new Pieza(), ruedas = FORMAS[tipo](P); const g = P.geometria(); g.computeBoundingBox(); geos.set(tipo, { g, luneta: P.luneta, caja: g.boundingBox, ruedas: ruedas.flatMap(([x, z, r, a]) => (x ? [[x, z, r, a], [-x, z, r, a]] : [[x, z, r, a]])) }); }
   return geos.get(tipo);
 }
+/** La misma forma, ya pintada y con sus ruedas, en una sola geometría: para el mundo abierto y su tráfico. */
+export function formaPintada(tipo, color, color2 = color) {
+  const F = forma(tipo), g = F.g, c = g.attributes.color, z = g.attributes.aZona, P = new Pieza(), u = C(color), v = C(color2), k = new THREE.Color();
+  const pos = g.attributes.position; for (let i = 0; i < pos.count; i += 3) { k.fromBufferAttribute(c, i); if (z.getX(i) === 1 || z.getX(i) === 2) k.multiply(z.getX(i) === 2 ? v : u); P.tri(...[0, 1, 2].map(e => [pos.getX(i + e), pos.getY(i + e), pos.getZ(i + e)]), k.clone()); }
+  for (const [x, zz, r, a] of F.ruedas) { P.cilindro(r, a, x, r, zz, 'x', CAUCHO, 0, 14).cilindro(r * 0.6, a + 0.04, x, r, zz, 'x', '#cfc6b4', 0, 8).cilindro(r * 0.2, a + 0.07, x, r, zz, 'x', '#5a5470', 0, 6); }
+  const s = P.geometria(); s.deleteAttribute('aZona'); s.deleteAttribute('aSuave'); s.computeBoundingBox(); return s;
+}
 export const APARIENCIA = Object.freeze({ color: '#8f8a80', color2: '#efe5cf', acabado: 0, patron: 0, rin: 0, neon: null, chaqueta: '#4a4658', casco: '#d8d2c4', placa: null });
 /** La apariencia que llega del garaje (claves del catálogo) a valores. */
 export function apariencia(eq = {}) {

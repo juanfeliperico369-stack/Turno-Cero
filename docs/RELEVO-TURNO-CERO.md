@@ -18,6 +18,8 @@
 |---|---|
 | La campaña, las pantallas, el garaje, la repetición y la copia de la partida | Completado |
 | El rediseño del 25‑dic (letras, interfaz, elenco, garaje, carros y mundo abierto) | Completado; el autor no lo ha visto |
+| La ciudad y el mapa nuevos, y lo que se tumba (pedido del 25‑dic) | Completado; el autor no lo ha visto |
+| Vertical y horizontal en todo el juego (pedido del 25‑dic) | Completado: lo cuida `humo-pantallas.mjs` en seis tamaños; **sin girar un teléfono de verdad** |
 | Las placas que se ganan en el garaje | Completado: antes se ganaban y no se veían; ahora van en el carro |
 | Diez idiomas | Completado; los nueve traducidos **no los ha leído un hablante** |
 | Web, APK, Linux, Windows y macOS en `publicar.yml` | Completado: el ensayo del 25‑dic armó los cinco. El APK, Windows y macOS **no se han abierto en un aparato** |
@@ -38,10 +40,24 @@ Pedido del autor: que no parezca hecho por una IA. La idea es **el letrero pinta
 - **Carros:** placa, frase en el vidrio de atrás y puertas dibujadas (`autos.js`).
 - **Fuera:** papel crema con puntos, rayos de sol, tarjetas blancas iguales, emojis de botón y caras simétricas.
 
+### La ciudad (25‑dic; no volver atrás)
+El autor vio casas enterradas, techos sueltos y torres regadas en potreros. Reglas que quedaron en el código:
+- **Nada va suelto.** Todo se apoya con `piso(x, z)` (`decorado.js`): la altura del triángulo que se dibuja, no la de la fórmula. Cada edificio aparta su lote (`libre`, `reservar`), tiene cimiento (`aBase`) y se descarta si se monta o invade la vía. `revisar-ciudad.mjs` lo comprueba en todas las pistas.
+- **Volúmenes:** segundo piso volado, tercer piso a medio hacer, torres con zócalo y remate, apartamentos en L, balcones y toldos de verdad de cerca.
+- **El valle desde el aire** (`valle.js`): río canalizado, autopista con carros, metro, manzanas con calles, barrios por la ladera, bosque, canchas, iglesias, la biblioteca y la aguja.
+- **Lo suelto** (`sueltos.js`): conos, canecas, guacales y sillas que salen volando, rebotan y ruedan. Es de adorno: no frena a nadie ni cambia la carrera.
+- **El mundo abierto** (`dibujo-mundo.js`): el motor dibuja como siempre en una hoja aparte y una pasada más la vuelve tinta. Los carros son los del garaje. El suelo va corrido hacia atrás en la profundidad para que no se asome sobre el asfalto.
+- **Los repositorios que mandó el autor** (Jolt, Terrain3D, FastNoise2, meshoptimizer y otros) son para Unreal, Godot o C++: se tomaron ideas, ningún código. Jolt para la web pesa más que todo el juego.
+
+### Vertical y horizontal
+Todo cambio de tamaño del lienzo espera al próximo cuadro (`porMedir`): si se hace después de dibujar, la pantalla sale en negro un instante. En el mundo abierto parado la cámara va más atrás (`PARADO` en `escena.js`). En horizontal la portada corre el carro a la derecha del menú.
+
 ### Las pruebas (cada una dura cerca de un minuto)
 | Comando | Qué mira |
 |---|---|
 | `node herramientas/revisar.mjs` | Sintaxis, imports, ids, motor, mundo e idiomas |
+| `node herramientas/revisar-ciudad.mjs` | Ningún edificio flota, se entierra, se monta ni invade la vía; lo suelto no atraviesa el piso (5 s) |
+| `node herramientas/humo-pantallas.mjs menus` (o `carreras`, `mundo`) | Vertical y horizontal: nada se sale, se monta ni queda en negro al girar |
 | `node herramientas/simular-campana.mjs` | Las cien noches se ganan; 122 min de carrera |
 | `node herramientas/humo-campana.mjs` | Gana la noche 1 con el teclado y recorre las pantallas |
 | `node herramientas/humo-noches.mjs 1 33` | Abre cada noche en el navegador; en tres partes a la vez |

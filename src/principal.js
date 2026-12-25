@@ -89,7 +89,7 @@ function arrancar() {
     if (C.t > 6.5 || !corre) T.consejo(null);
     if (corre) { sonido.tension(j.prog > C.total * 0.75); T.pintar(dt); }
     sonido.rodar({ v: j.v, vmax: C.auto.vmax / 3.6, gas: c.freno ? 0 : 1, derrapa: Math.max(0, Math.abs(j.desliza || 0) - 0.1), nitro: C.manejo.nitroT > 0, rpm: C.modoPique ? Math.min(1.05, j.rpm || 0) : null, tierra: !!C.p.tierra });
-    V.cuadro(dt, { giro: c.giro });
+    V.cuadro(dt, { giro: c.giro }); if (V.tumbo()) { sonido.efecto('toca'); vibra(12); }
     if (!corre) {
       if (!finT) { gana = C.gano ? S.ganar(J.n, C.resultado) : null; J.fallos = C.gano ? 0 : S.perder(J.n); if (graba && gana && (gana.primera || gana.marca)) { S.e.fantasmas[J.n] = graba; S.guardar(); } T.mostrar(false); pantallaViva(false); if (V.apurada && S.e.ajustes.calidad > 0) { S.e.ajustes.calidad--; S.guardar(); V.fijarCalidad(S.e.ajustes.calidad); } }
       finT += dt; if (finT > 1.7 && !finDatos) { finDatos = C.grabado.datos.length; sonido.apagar(); sonido.bajar(true); P.resultado(J.n, C.resultado, gana, J.fallos); J.modo = 'fin'; }
@@ -128,6 +128,7 @@ function arrancar() {
       else if (J.modo === 'fin') { if ((finT += dt) < 6) mover(J.C, dt, {}); J.C.eventos.length = 0; V.cuadro(dt); }
       else if (J.modo === 'repite') { if (rep.corre) { rep.t += dt * rep.vel; if (rep.t >= rep.max) { rep.t = rep.max; rep.corre = false; P.repPinta(); } } V.cuadroGrabado(dt * (rep.corre ? rep.vel : 0), rep.t); P.repTiempo(rep.t / rep.max); }
       else if (J.modo === 'garaje') V.cuadroGaraje(dt, { arriba: innerWidth > innerHeight ? 0.5 : 0.65, lado: innerWidth > innerHeight ? Math.min(0.46, 480 / innerWidth) / 2 : 0, fondos: J.tintes });
+      else V.quieto();
       if (J.modo !== 'carrera') P.control();
     } catch (e) { if (!J.fallo) { J.fallo = e.message; console.error(e); } }
   }

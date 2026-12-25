@@ -1,5 +1,13 @@
 # Bitácora de Turno Cero
 
+## 25-dic-2026 · La ciudad y el mapa nuevos, y vertical y horizontal · el Claude de Turno Cero
+- **Por qué:** el autor vio en la noche 71 casas enterradas, techos en el aire y torres regadas en potreros, y pidió cuidar el vertical y el horizontal.
+- **Qué:** cada edificio va sobre el suelo que se dibuja, con cimiento y lote propio; el valle desde el aire tiene río, autopista, metro, manzanas y barrios por la ladera; el mundo abierto se dibuja a tinta y usa los carros del garaje; hay conos, canecas, guacales y sillas que se tumban. Nubes y rocas del cañón, nuevas.
+- **Giro del teléfono:** se corrigió un instante en negro al girar y cada vez que bajaba la nitidez (el lienzo se borraba después de dibujar), los botones montados en celulares de 360 px, la aguja de los piques sobre el carro y la cámara del mundo abierto, muy pegada en vertical.
+- **Pruebas nuevas:** `revisar-ciudad.mjs` (entra también a `publicar.yml`) y `humo-pantallas.mjs`.
+- **Sin comprobar:** un teléfono real, girándolo y midiendo los fps.
+- **Firma:** — el Claude de Turno Cero
+
 ## 25-dic-2026 · El rediseño, las placas y la optimización · el Claude de Turno Cero
 - **Qué:** letras, interfaz, elenco, garaje y mundo abierto con estilo de letrero de taller (`docs/RELEVO-TURNO-CERO.md`, «El estilo»). Las placas ganadas ahora se ven en el carro, con frases en el vidrio de atrás. El garaje horizontal ya no queda tapado por el panel.
 - **Optimización:** el juego pesa 1393 KB (antes 1602). Los dibujos se compilan en segundo plano antes de arrancar, no a mitad de la carrera; esa ganancia no se pudo medir aquí, porque el navegador de pruebas no compila en paralelo.
