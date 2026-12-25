@@ -4,37 +4,27 @@
 
 El autor pidió el juego **terminado y completo** y cambió el rumbo: una campaña arcade de 100 niveles con historia en viñetas, estilo de novela gráfica «un tanto ruda y cambiante», gratis y para todas las tiendas. El 25‑dic pidió publicar lo hecho y que **otra IA lo una y lo continúe**. Todo está en la rama `claude/gallant-lamport-w3i26r`.
 
-**El estado, sin adornos:** el juego nuevo **todavía no se puede jugar**. Las piezas están hechas; falta el archivo que las une (`src/principal.js`) y las pantallas. `index.html` sigue siendo el mundo abierto de siempre y no cambió: unir la rama no daña lo publicado. `carrera.html` es la página nueva y **no arranca** hasta que exista `src/principal.js`; `construir-web.mjs` no la publica.
+**El estado (0.2.0, 25‑dic en la noche):** la campaña **ya se juega de principio a fin** en `index.html`. El mundo abierto vive en `mundo.html` y se abre desde la portada. Lo retomó esta misma sesión por pedido del autor.
 
 ### Qué hay
 | Pieza | Archivo | Estado |
 |---|---|---|
-| Pistas, física, rivales, 10 modos, piloto de prueba | `src/carrera/{pista,corrida,piloto}.js` | Completado. `node herramientas/simular-campana.mjs`: las 100 noches se ganan, 122 min de carrera, 150 de 150 objetos jugando |
-| Dibujo de cómic, 20 vehículos, Medellín con sus tipologías, 4 cámaras, repetición y garaje | `src/carrera/{comic,ambiente,autos,decorado,vista}.js` | Completado; visto en unas 25 noches. Falta confirmar hacia dónde apuntan las flechas de las curvas |
-| El caballito de las motos (derrape sostenido en recta: carga nitro; si se pasa, se cae) | `corrida.js`, `vista.js` | Hecho; **sin verlo en pantalla** |
-| 100 noches, 150 objetos, premios, precios | `src/juego/{niveles,catalogo}.js` | Completado |
-| La partida (`turnocero.carrera.v1`), XP, lucas, taller, copia para llevar | `src/juego/estado.js` | Hecho; probado en Node, sin pantalla |
-| Ediciones, anuncios (AdMob con identificadores de prueba) y compras | `src/juego/{negocio,configuracion}.js` | Escrito; **sin probar en un teléfono**. Faltan los complementos en Android |
-| Los textos y la historia en español | `src/idiomas/{es,indice}.js`, `docs/HISTORIA.md` | Completado; espera la lectura del autor |
-| Los personajes y las viñetas en SVG | `src/juego/vineta.js` | Escrito; **sin verlo en pantalla** |
-| El tablero, los botones, deslizar, inclinar, teclado y control | `src/juego/tablero.js` | Escrito; **sin conectar ni ver** |
-| Motores, golpes, pitos y 6 emisoras que componen solas | `src/sonido/sonido.js` | Escrito; **sin oírlo** |
-| Colores y letras (OFL) de la interfaz | `src/estilo.css`, `src/fuentes/` | Escrito; **sin ver** |
-| `src/principal.js` y las pantallas | | **No completado: es lo primero** |
-| Los otros 9 idiomas | | No completado |
-| Un solo HTML, web, APK y escritorio | | No completado |
+| Une todo: arranque, ciclo, repetición, fantasma, controles | `src/principal.js` | Completado |
+| Todas las pantallas | `src/juego/pantallas.js`, `src/estilo.css` | Completado; vistas a 412 × 860, y las primeras también a 900 × 480 |
+| Carreras, dibujo, 100 noches, 150 objetos | `src/carrera/`, `src/juego/` | Completado. `simular-campana.mjs`: 100 de 100 y 150 de 150 |
+| La dificultad | `corrida.js` | Ajustada: sin tocar nada se ganan 17 de 100 con la ayuda alta. Falta que la juegue gente |
+| La historia en español | `src/idiomas/es.js`, `docs/HISTORIA.md` | Completado; espera la lectura del autor |
+| Un solo HTML sin internet | `herramientas/empaquetar.mjs` | Completado (1,2 MB) |
+| Windows, macOS y Linux | `herramientas/escritorio/`, `publicar.yml` | Linux abierto y probado; Windows y macOS, solo armados por la CI, sin firma de tienda |
+| El sonido y las 6 emisoras | `src/sonido/sonido.js` | Conectado; **nadie lo ha oído todavía** |
+| Anuncios de AdMob y compras de tienda | `src/juego/negocio.js` | Escrito; **faltan los complementos en Android y las cuentas**. El APK de GitHub usa la edición `descarga`: todo se puede abrir gratis y solo salen anuncios dibujados |
+| Otros 9 idiomas; negocio, lanzamiento y comunidad | | No completado |
 
 ### Lo siguiente, en orden
-1. **`src/principal.js`**, que une todo:
-   - **Arranque:** `crearEstado({ edicion: edicion() })`, `crearLengua(e.ajustes.idioma || elegir())`, `crearVista(lienzo)` y, una sola vez, `V.fijarClases(VEHICULOS)`; luego `crearSonido()`, que se prende con el primer toque.
-   - **La carrera:** `L = nivel(n)`, `auto = S.vehiculoPara(L)`, `crearCorrida({ nivel: L, auto, mejoras: S.mejorasDe(auto.id), ayuda })`. `V.montar(C, { equipo, estilo, jefe, fantasma })`; `equipo` lleva los ids y `estilo` es el `dato` de la tinta. `JEFES` y `TINTES` están en `jefes.js`.
-   - **Cada cuadro:** `c = T.leer(dt)`, paso fijo de 1/60 con `C.paso(1/60, c)`, vaciar `C.eventos` (van a `V.evento`, `sonido.efecto` y `T.gritar`), `V.cuadro(dt, { giro: c.giro })`, `T.pintar(dt)` y `sonido.rodar`. Hay que poner `C.frena` (freno o derrape) y `C.modoPique`: la vista los lee.
-   - **El fin:** `C.fase === 'fin'` → `S.ganar(n, C.resultado)` o `S.perder(n)`; a los 3 intentos se ofrece `S.saltar(n)`.
-2. **Las pantallas** (los estilos ya están en `estilo.css`): portada con el piloto corriendo detrás (`crearPiloto`), prólogo, apertura de cada temporada, antes de correr, resultado, las noches, garaje (que también vende), tienda, ajustes, pausa, repetición (`V.abrirGrabado`, `V.cuadroGrabado`, `V.moverGrabado`), anuncio de la casa y epílogo.
-3. **Los idiomas:** copiar `es.js`, traducir en el mismo orden y sumarlos en `indice.js`: inglés, portugués, francés, ruso, chino, japonés, y luego alemán, italiano y coreano.
-4. **Cambiar la entrada:** `index.html` pasa a `mundo.html` y `carrera.html` a `index.html`, en el mismo cambio que `revisar.mjs`, `humo.mjs` y `construir-web.mjs`. `revisar.mjs` hoy solo mira `src/*.js`: hay que hacerlo recursivo.
-5. **Publicar:** un solo HTML con esbuild, el APK con `@capacitor-community/admob` 8.x (la 9 pide Capacitor 9) y `cordova-plugin-purchase`, y el escritorio con Electron en la CI.
-6. **Los documentos que pidió el autor:** simulación del negocio, plan de lanzamiento escalonado, comunidad, privacidad, y la Biblia puesta al día con las 10 temporadas.
+1. **Lo que diga el autor** después de jugarlo: manejo, dificultad, sonido y rendimiento en su celular.
+2. **Los idiomas:** copiar `es.js`, traducir en el mismo orden y sumarlos en `indice.js`: inglés, portugués, francés, ruso, chino, japonés, y luego alemán, italiano y coreano. `revisar.mjs` comprueba que cada uno esté completo.
+3. **La versión de tienda:** `@capacitor-community/admob` 8.x (la 9 pide Capacitor 9), `cordova-plugin-purchase`, la edición `movil` y los productos (`productos()` en `negocio.js`).
+4. **Los documentos que pidió el autor:** simulación del negocio, plan de lanzamiento escalonado, comunidad, y la Biblia puesta al día con las 10 temporadas.
 
 ### El negocio (decisión del autor)
 - **Normal, gratis** (Google Play, App Store, página oficial): todo se gana jugando desde cero; nada es solo de pago. Se venden los objetos uno por uno y «Todo desbloqueado» por **US$2,99**, para siempre y sin anuncios. Hay opción de apoyar.
@@ -45,7 +35,7 @@ El autor pidió el juego **terminado y completo** y cambió el rumbo: una campa�
 
 ### Lo que hay que decirle al autor o esperar de él
 - La tienda de Amazon para teléfonos Android cerró el 20‑ago‑2025; quedan Fire TV y las tabletas Fire.
-- Los anuncios usan el identificador del aparato: chocan con «no se recoge ningún dato» y piden consentimiento y una política de privacidad nueva.
+- Los anuncios usan el identificador del aparato: chocan con «no se recoge ningún dato» y piden consentimiento. La política ya lo explica (`privacidad.html`).
 - En Google Play el apoyo va como compra dentro de la app; el enlace de donación, solo en la página oficial.
 - Espera al autor: cuentas de las tiendas y de AdMob, enlace de donación, activar Pages (rama `gh-pages`), sus canciones y su lectura de `docs/HISTORIA.md`.
 - **La competencia (25‑dic):** hay una beta gratuita de Medellín en moto, para mayores de 18, con piques, mundo abierto y helicóptero, que tiene mucha atención en redes. El autor quiere adelantarse. Lo nuestro es distinto: historia, cien noches, diez temporadas, +12 y estilo de cómic. No se copia nada de ella.
