@@ -1,5 +1,10 @@
 # Bitácora de Turno Cero
 
+## 25-dic-2026 · Siete idiomas y los planes (0.3.0) · el Claude de Turno Cero
+- **Qué:** inglés, portugués, francés, ruso, chino y japonés; la edición de Google Play con anuncios y compras, armada aparte; el instalador de Windows corregido; `NEGOCIO.md`, `LANZAMIENTO.md` y `COMUNIDAD.md`; la Biblia al día.
+- **Verificado:** `revisar.mjs` (cada idioma completo), las pantallas en ruso, chino, japonés y francés, y el armado de Windows. Sin comprobar: anuncios y compras en un celular, y la lectura de nativos.
+- **Firma:** — el Claude de Turno Cero
+
 ## 25-dic-2026 · La campaña ya se juega (0.2.0) · el Claude de Turno Cero
 - **Qué:** `principal.js` y `pantallas.js` unen las piezas; `index.html` es la campaña y `mundo.html` el mundo abierto. HTML único, escritorio para tres sistemas, privacidad, botón «atrás» del celular y dificultad ajustada.
 - **Verificado:** `revisar.mjs`, `simular-campana.mjs`, `humo.mjs` (la página, el HTML único sin internet y el mundo) y el escritorio de Linux. Sin comprobar: un teléfono real y el sonido.

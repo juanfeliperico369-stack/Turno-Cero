@@ -4,7 +4,7 @@
 
 El autor pidió el juego **terminado y completo** y cambió el rumbo: una campaña arcade de 100 niveles con historia en viñetas, estilo de novela gráfica «un tanto ruda y cambiante», gratis y para todas las tiendas. El 25‑dic pidió publicar lo hecho y que **otra IA lo una y lo continúe**. Todo está en la rama `claude/gallant-lamport-w3i26r`.
 
-**El estado (0.2.0, 25‑dic en la noche):** la campaña **ya se juega de principio a fin** en `index.html`. El mundo abierto vive en `mundo.html` y se abre desde la portada. Lo retomó esta misma sesión por pedido del autor.
+**El estado (0.3.0, 25‑dic):** la campaña **ya se juega de principio a fin** en `index.html`. El mundo abierto vive en `mundo.html` y se abre desde la portada. Lo retomó esta misma sesión por pedido del autor.
 
 ### Qué hay
 | Pieza | Archivo | Estado |
@@ -15,16 +15,18 @@ El autor pidió el juego **terminado y completo** y cambió el rumbo: una campa�
 | La dificultad | `corrida.js` | Ajustada: sin tocar nada se ganan 17 de 100 con la ayuda alta. Falta que la juegue gente |
 | La historia en español | `src/idiomas/es.js`, `docs/HISTORIA.md` | Completado; espera la lectura del autor |
 | Un solo HTML sin internet | `herramientas/empaquetar.mjs` | Completado (1,2 MB) |
-| Windows, macOS y Linux | `herramientas/escritorio/`, `publicar.yml` | Linux abierto y probado; Windows y macOS, solo armados por la CI, sin firma de tienda |
+| Windows, macOS y Linux | `herramientas/escritorio/`, `publicar.yml` | Linux abierto y probado; Windows y macOS armados, sin abrir en un equipo real ni firma de tienda |
 | El sonido y las 6 emisoras | `src/sonido/sonido.js` | Conectado; **nadie lo ha oído todavía** |
-| Anuncios de AdMob y compras de tienda | `src/juego/negocio.js` | Escrito; **faltan los complementos en Android y las cuentas**. El APK de GitHub usa la edición `descarga`: todo se puede abrir gratis y solo salen anuncios dibujados |
-| Otros 9 idiomas; negocio, lanzamiento y comunidad | | No completado |
+| Anuncios de AdMob y compras de tienda | `src/juego/negocio.js`, `herramientas/android/tienda.mjs`, `tienda.yml` | La edición de tienda se arma aparte con sus complementos; **faltan las cuentas del autor y probarla en un celular**. El APK de GitHub usa la edición `descarga`: todo se puede abrir gratis y solo salen anuncios dibujados |
+| Inglés, portugués, francés, ruso, chino y japonés | `src/idiomas/` | Completado; falta la revisión de nativos |
+| Negocio, lanzamiento y comunidad | `docs/NEGOCIO.md`, `LANZAMIENTO.md`, `COMUNIDAD.md` | Completado |
 
 ### Lo siguiente, en orden
 1. **Lo que diga el autor** después de jugarlo: manejo, dificultad, sonido y rendimiento en su celular.
-2. **Los idiomas:** copiar `es.js`, traducir en el mismo orden y sumarlos en `indice.js`: inglés, portugués, francés, ruso, chino, japonés, y luego alemán, italiano y coreano. `revisar.mjs` comprueba que cada uno esté completo.
-3. **La versión de tienda:** `@capacitor-community/admob` 8.x (la 9 pide Capacitor 9), `cordova-plugin-purchase`, la edición `movil` y los productos (`productos()` en `negocio.js`).
-4. **Los documentos que pidió el autor:** simulación del negocio, plan de lanzamiento escalonado, comunidad, y la Biblia puesta al día con las 10 temporadas.
+2. **La tienda:** con las cuentas del autor, poner sus identificadores en `configuracion.js` y `ADMOB_APP`, crear los 154 productos y probar anuncio, compra y restaurar en un celular.
+3. **Exportar la repetición como video corto:** es lo que más ayuda a la comunidad.
+4. **Más idiomas** (alemán, italiano, coreano): copiar `es.js`, traducir en el mismo orden y sumarlo en `indice.js`; `revisar.mjs` avisa si falta algo.
+5. **El escalón 1 del lanzamiento:** `docs/LANZAMIENTO.md`.
 
 ### El negocio (decisión del autor)
 - **Normal, gratis** (Google Play, App Store, página oficial): todo se gana jugando desde cero; nada es solo de pago. Se venden los objetos uno por uno y «Todo desbloqueado» por **US$2,99**, para siempre y sin anuncios. Hay opción de apoyar.

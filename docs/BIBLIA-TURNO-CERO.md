@@ -7,6 +7,15 @@
 >
 > **Las referencias que dio el autor** son de dónde se toman **solo mecánicas**: nunca nombres, arte, música, logos, personajes ni niveles. Ningún carro, moto, avión, liga, patrocinador ni festival lleva el nombre de una marca real sin licencia.
 
+> **25‑dic‑2026 · lo vigente.** El autor pidió una campaña de cien niveles, y esto manda donde choque con lo de abajo:
+> - **Cien noches en diez temporadas:** La loma, La ciudad, La montaña, El aguacero, El calor, El óvalo, La fórmula, El cielo, La noche larga y El desierto. La historia completa está en `HISTORIA.md`.
+> - **La trama:** el taller le debe a Nonplus un carro rayado. Cero, quien juega, busca las diez piezas de La Cero, el carro de Abril Vega, su mamá. Mara Vega es la tía; Tato, el de la radio; Ivana, la rival.
+> - **Once modos,** 20 vehículos y 130 cosméticos: todo se gana jugando.
+> - **El estilo:** novela gráfica ruda, con tinta y tramas que cambian en cada temporada.
+> - **Siete idiomas:** español, inglés, portugués, francés, ruso, chino y japonés.
+> - **El negocio:** gratis en el celular con un anuncio por noche ganada; web libre; de pago en computador (`NEGOCIO.md`).
+> - **El mundo abierto** es un paseo aparte (`mundo.html`), no la campaña.
+
 ---
 
 ## 1. La idea en una frase
