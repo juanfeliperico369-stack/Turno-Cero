@@ -171,6 +171,6 @@ export function crearVista(lienzo) {
   addEventListener('resize', medir); medir();
   return {
     R, U, CAMARAS, montar, desmontar, cuadro, evento, cuadroGrabado, abrirGrabado, moverGrabado, garaje, cuadroGaraje, retrato, medir, fijarEstela, girarGaraje(dx) { vG = limitar(dx * 0.9, -6, 6); giraG += dx * 0.012; },
-    fijarClases(V) { for (const v of V) crearClase[v.id] = v.clase; }, fijarCalidad(q) { calidad = q; escala = 1; medir(); }, fijarEstilo(e) { U.uEstilo.value = e; }, get camara() { return camara; }, set camara(q) { camara = q; }, get mundo() { return mund; }, get ms() { return ms; }, foto() { R.render(escena, cam); return lienzo.toDataURL('image/jpeg', 0.85); }, info: () => R.info.render,
+    fijarClases(V) { for (const v of V) crearClase[v.id] = v.clase; }, fijarCalidad(q) { calidad = q; escala = 1; medir(); }, fijarEstilo(e) { U.uEstilo.value = e; }, get camara() { return camara; }, set camara(q) { camara = q; }, get mundo() { return mund; }, get ms() { return ms; }, /* ya bajó la nitidez hasta el fondo y aun así va por debajo de 30 cuadros */ get apurada() { return escala <= 0.55 && ms > 32; }, foto() { R.render(escena, cam); return lienzo.toDataURL('image/jpeg', 0.85); }, info: () => R.info.render,
   };
 }

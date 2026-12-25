@@ -93,7 +93,7 @@ export function crearPantallas(el, J) {
   };
 
   /* ---- la pausa ---- */
-  P.pausa = () => { const seguir = () => J.seguir(); pinta('pausa', `<div class="caja papel"><h2>${t('pausa')}</h2><p>${t('noche', { n: J.n })} · ${esc(J.L.nivel(J.n).titulo)}</p><button class="fuerte" data-a="seguir">${t('seguir')}</button><button data-a="otra">${t('otra')}</button><button data-a="ajustes">${t('ajustes')}</button><button data-a="salir">${t('rendirse')}</button></div>`, { seguir, otra: () => J.correr(J.n), ajustes: () => P.ajustes(P.pausa, true), salir: P.portada }, seguir, 'velo'); };
+  P.pausa = () => { const seguir = () => J.seguir(); pinta('pausa', `<div class="caja papel"><h2>${t('pausa')}</h2><p>${t('noche', { n: J.n })} · ${esc(J.L.nivel(J.n).titulo)}</p><button class="fuerte" data-a="seguir">${t('seguir')}</button><button data-a="otra">${t('otra')}</button><button data-a="ajustes">${t('ajustes')}</button><button data-a="salir">${t('rendirse')}</button><p class="nota centro">${Math.round(1000 / J.V.ms)} fps · ${t('cal' + S.e.ajustes.calidad)}</p></div>`, { seguir, otra: () => J.correr(J.n), ajustes: () => P.ajustes(P.pausa, true), salir: P.portada }, seguir, 'velo'); };
 
   /* ---- la repetición ---- */
   P.repeticion = fin => {

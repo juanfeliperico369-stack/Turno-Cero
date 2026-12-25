@@ -20,7 +20,7 @@
 | Diez idiomas | Completado; los nueve traducidos **no los ha leído un hablante** |
 | Web, APK, Linux, Windows y macOS en `publicar.yml` | Completado: el ensayo del 25‑dic armó los cinco. El APK, Windows y macOS **no se han abierto en un aparato** |
 | Oírlo | Medido (nada mudo ni saturado); **nadie lo ha oído** |
-| 30 fps en un Android de gama media | **Sin medir.** La noche más cargada, la 57, dibuja 223 mil triángulos en calidad ligera |
+| 30 fps en un Android de gama media | **Sin medir en un teléfono.** El código gasta de 6 a 9 ms por cuadro con el procesador frenado 4 veces (`node herramientas/medir-cuadro.mjs 4 1 57`); falta la tarjeta gráfica. La nitidez y el detalle bajan solos, y la pausa muestra los fps |
 | Publicar la 0.9.0 (PR a `main`) | Espera al autor |
 | Edición `movil`: AdMob 8.x, `cordova-plugin-purchase` y AAB | No completado: espera las cuentas y la decisión de los anuncios |
 | El motor 6.2.0 | No completado; no hace falta para la 0.9.0 |
