@@ -36,6 +36,7 @@
 | `node herramientas/humo-lenguas.mjs de,it` | Que todo quepa a 360 y a 412 px; de a dos lenguas |
 | `node herramientas/humo-sonido.mjs` | Graba y mide emisoras, motores, golpes y pitos. Sola, sin otras a la vez |
 | `node herramientas/humo-final.mjs` | Corre la noche 100 entera y llega al epílogo; tarda dos minutos |
+| `node herramientas/historia-web.mjs > historia.html` | La historia en viñetas, para leer |
 | `node herramientas/ver-noches.mjs <carpeta> 22:0:9:Space` | Capturas para mirar |
 
 ### Las decisiones
