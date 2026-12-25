@@ -27,22 +27,22 @@ export function crearPersecucion({ THREE, escena, marco, crearModelo, conSombra,
 
   /* ---- la interfaz: las estrellas, los puntos, el cartel, 🚦 y 🔥 (botones de 48 px, como los del juego) ---- */
   const css = document.createElement('style');
-  css.textContent = `#buscado{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);z-index:3;pointer-events:none;
-background:#11161dd9;border:1px solid #3a4452;border-radius:12px;padding:4px 12px;text-align:center;font-variant-numeric:tabular-nums}
-#buscado b{display:block;font-size:20px;letter-spacing:2px;color:#ffd166}#buscado small{display:block;font-weight:600;color:#c9d1dc}
+  css.textContent = `#buscado{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 84px);transform:translateX(-50%);z-index:3;pointer-events:none;
+background:#17131ce6;border-bottom:5px solid #ffc14d;padding:4px 14px;text-align:center;font-variant-numeric:tabular-nums}
+#buscado b{display:block;font:400 26px/1.1 Titulo,Impact,sans-serif;letter-spacing:1px;color:#ffc14d}#buscado small{display:block;font-weight:600;color:#c9d1dc}
 #buscado .huyendo{color:#9fe0a8}
-#cartel{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:4;pointer-events:none;text-align:center;font:900 30px/1.1 system-ui,sans-serif;
+#cartel{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:4;pointer-events:none;text-align:center;font:400 52px/.95 Titulo,Impact,sans-serif;
 color:#fff;text-shadow:0 3px 0 #000a,0 0 18px #000c;letter-spacing:.02em;width:max-content;max-width:calc(100vw - 24px)}
-#cartel small{display:block;font-size:16px;font-weight:700;color:#ffd166}
-#huida{background:#8a5a12;border-color:#ffc861;font-weight:800}#nitro{position:relative;overflow:hidden;font-weight:800}
+#cartel small{display:block;font-size:16px;font-weight:800;color:#ffc14d}
+#huida{--pl:#e2703a;--li:#ffc14d;--ca:#7a3415}#nitro{position:relative;overflow:hidden;font-weight:800}
 #nitro i{position:absolute;left:0;bottom:0;height:5px;background:#ff8a2a;transition:width .15s linear}#nitro[aria-pressed=true]{background:#ff8a2a;color:#1b0f05}
 @media (prefers-reduced-motion:reduce){#nitro i{transition:none}}`;
   document.head.append(css);
   const hudB = document.createElement('div'); hudB.id = 'buscado'; hudB.hidden = true; hudB.setAttribute('role', 'status'); hudB.innerHTML = '<b></b><small></small>';
   const cartel = document.createElement('div'); cartel.id = 'cartel'; cartel.hidden = true; cartel.setAttribute('aria-live', 'assertive');
   document.body.append(hudB, cartel);
-  const bHuida = document.createElement('button'); bHuida.id = 'huida'; bHuida.hidden = true; bHuida.textContent = '🚦 Persecución'; bHuida.setAttribute('aria-label', 'Empezar la persecución: los agentes de tránsito te siguen');
-  const bNitro = document.createElement('button'); bNitro.id = 'nitro'; bNitro.hidden = true; bNitro.innerHTML = '🔥 Nitro<i></i>'; bNitro.setAttribute('aria-label', 'Nitro'); bNitro.setAttribute('aria-pressed', 'false');
+  const bHuida = document.createElement('button'); bHuida.id = 'huida'; bHuida.hidden = true; bHuida.textContent = 'Persecución'; bHuida.setAttribute('aria-label', 'Empezar la persecución: los agentes de tránsito te siguen');
+  const bNitro = document.createElement('button'); bNitro.id = 'nitro'; bNitro.hidden = true; bNitro.innerHTML = 'Nitro<i></i>'; bNitro.setAttribute('aria-label', 'Nitro'); bNitro.setAttribute('aria-pressed', 'false');
   const acciones = document.querySelector('.acciones'); acciones?.prepend(bHuida, bNitro);
   let pedirHuida = false, pedirNitro = false;
   bHuida.addEventListener('click', () => { pedirHuida = true; });

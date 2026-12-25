@@ -62,10 +62,10 @@ function arrancar() {
   J.correr = async n => {
     const L = nivel(n); J.modo = 'nada'; J.n = n; P.limpiar(); carga.textContent = J.L.t('cargando'); carga.hidden = false; await espera();
     const C = J.C = J.corridaDe(n), eq = S.e.equipo;
-    V.montar(C, { equipo: eq, estilo: J.tinta(), jefe: J.equipoJefe(L), fantasma: L.modo === 'crono' ? S.e.fantasmas[n] : null }); V.fijarEstela(eq.estela, dato('estela')); V.camara = S.e.ajustes.camara;
+    const listo = V.montar(C, { equipo: eq, estilo: J.tinta(), jefe: J.equipoJefe(L), fantasma: L.modo === 'crono' ? S.e.fantasmas[n] : null }).compila; V.fijarEstela(eq.estela, dato('estela')); V.camara = S.e.ajustes.camara;
     C.modoPique = L.modo === 'pique'; T.armar(J.L, C, { voz: dato('voz') || 0, marco: dato('marco') || 0 });
     sonido.sintonizar(TEMPORADAS[L.temporada].emisora); sonido.tension(false); sonido.bajar(false); sonido.arrancar(C.auto.clase);
-    finT = 0; finDatos = 0; gana = null; graba = L.modo === 'crono' ? [] : null; T.consejo(consejoDe(L)); J.modo = 'carrera'; pantallaViva(true); await espera(); carga.hidden = true; antes = performance.now();
+    finT = 0; finDatos = 0; gana = null; graba = L.modo === 'crono' ? [] : null; T.consejo(consejoDe(L)); pantallaViva(true); await listo; J.modo = 'carrera'; await espera(); carga.hidden = true; antes = performance.now();
   };
   function consejoDe(L) {
     const k = T.teclas || matchMedia('(hover:hover) and (pointer:fine)').matches ? 'k' : '', t = J.L.t;
@@ -127,7 +127,7 @@ function arrancar() {
       else if (J.modo === 'demo') { mover(J.C, dt, piloto(J.C)); J.C.eventos.length = 0; V.cuadro(dt, { demo: true }); if (J.C.fase === 'fin' && (gasto += dt) > 4) { gasto = 0; J.modo = 'nada'; J.portada(); } }
       else if (J.modo === 'fin') { if ((finT += dt) < 6) mover(J.C, dt, {}); J.C.eventos.length = 0; V.cuadro(dt); }
       else if (J.modo === 'repite') { if (rep.corre) { rep.t += dt * rep.vel; if (rep.t >= rep.max) { rep.t = rep.max; rep.corre = false; P.repPinta(); } } V.cuadroGrabado(dt * (rep.corre ? rep.vel : 0), rep.t); P.repTiempo(rep.t / rep.max); }
-      else if (J.modo === 'garaje') V.cuadroGaraje(dt, { arriba: innerWidth > innerHeight ? 0.5 : 0.65, fondos: J.tintes });
+      else if (J.modo === 'garaje') V.cuadroGaraje(dt, { arriba: innerWidth > innerHeight ? 0.5 : 0.65, lado: innerWidth > innerHeight ? Math.min(0.46, 480 / innerWidth) / 2 : 0, fondos: J.tintes });
       if (J.modo !== 'carrera') P.control();
     } catch (e) { if (!J.fallo) { J.fallo = e.message; console.error(e); } }
   }

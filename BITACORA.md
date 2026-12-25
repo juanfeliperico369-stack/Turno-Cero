@@ -1,5 +1,10 @@
 # Bitácora de Turno Cero
 
+## 25-dic-2026 · El rediseño, las placas y la optimización · el Claude de Turno Cero
+- **Qué:** letras, interfaz, elenco, garaje y mundo abierto con estilo de letrero de taller (`docs/RELEVO-TURNO-CERO.md`, «El estilo»). Las placas ganadas ahora se ven en el carro, con frases en el vidrio de atrás. El garaje horizontal ya no queda tapado por el panel.
+- **Optimización:** el juego pesa 1393 KB (antes 1602). Los dibujos se compilan en segundo plano antes de arrancar, no a mitad de la carrera; esa ganancia no se pudo medir aquí, porque el navegador de pruebas no compila en paralelo.
+- **Firma:** — el Claude de Turno Cero
+
 ## 25-dic-2026 · Las piezas de la campaña de cien noches · el Claude de Turno Cero
 - **Qué:** el motor de carreras (`src/carrera/`), las 100 noches, los 150 objetos, la partida, el negocio, las viñetas, el tablero, el sonido y la historia en español (`docs/HISTORIA.md`). Se entrega a otra IA por pedido del autor.
 - **Falta:** `src/principal.js` y las pantallas: el juego nuevo aún no se puede jugar. `index.html` (el mundo abierto) no cambió. El orden está en `docs/RELEVO-TURNO-CERO.md`, § 0.

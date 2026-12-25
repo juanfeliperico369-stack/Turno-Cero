@@ -18,14 +18,14 @@ if (existsSync(salida)) {
 }
 mkdirSync(salida, { recursive: true });
 const { version } = JSON.parse(readFileSync(join(raiz, 'VERSION.json'), 'utf8')), lee = f => readFileSync(join(raiz, f), 'utf8');
-const arma = async (entrada, mas) => (await build({ entryPoints: [join(raiz, entrada)], bundle: true, minify: true, write: false, target: ['chrome111', 'safari16.4', 'firefox128'], legalComments: 'none', loader: { '.woff2': 'dataurl' }, ...mas })).outputFiles[0].text;
+const arma = async (entrada, mas) => (await build({ entryPoints: [join(raiz, entrada)], bundle: true, minify: true, charset: 'utf8', write: false, target: ['chrome111', 'safari16.4', 'firefox128'], legalComments: 'none', loader: { '.woff2': 'dataurl' }, ...mas })).outputFiles[0].text;
 const js = (await arma('src/principal.js', { format: 'esm' })).replaceAll('</script', '<\\/script'), css = await arma('src/estilo.css', {});
 const cabeza = `<script>TC_EDICION=${JSON.stringify(edicion)};TC_VERSION=${JSON.stringify(version)}${solo ? ';TC_SOLO=1' : ''}</script>`;
 const pwa = edicion === 'web' && !solo ? '<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icono-512.png">' : '', icono = 'data:image/svg+xml,' + encodeURIComponent(lee('src/icono.svg').trim());
 let html = lee('index.html'); const cambia = (a, b) => { if (!html.includes(a)) throw new Error('index.html ya no trae: ' + a); html = html.replace(a, () => b); };
 cambia('<link rel="icon" href="src/icono.svg">', `<link rel="icon" href="${icono}">${pwa}`); cambia('<link rel="stylesheet" href="src/estilo.css">', `<style>${css}</style>${cabeza}`); cambia('<script type="module" src="./src/principal.js"></script>', `<script type="module">${js}</script>`);
 /* las licencias de lo que va adentro */
-html = html.replace('<!doctype html>', () => '<!doctype html>\n<!-- Turno Cero ' + version + ' © 2026. Lleva three.js (MIT, © 2010-2024 three.js authors) y las letras Dela Gothic One, Shantell Sans y Pixelify Sans (SIL OFL 1.1). -->');
+html = html.replace('<!doctype html>', () => '<!doctype html>\n<!-- Turno Cero ' + version + ' © 2026. Lleva three.js (MIT, © 2010-2024 three.js authors) y las letras Ranchers, Alegreya Sans, Dela Gothic One y Pixelify Sans (SIL OFL 1.1). -->');
 writeFileSync(join(salida, 'index.html'), html); writeFileSync(join(salida, '.turno-cero-generado'), '');
 if (!solo) {
   for (const f of ['mundo.html', 'privacidad.html', 'src', 'motor', 'mundo', 'VERSION.json']) cpSync(join(raiz, f), join(salida, f), { recursive: true });

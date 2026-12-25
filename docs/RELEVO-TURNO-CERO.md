@@ -2,7 +2,7 @@
 
 ## 0. LO VIGENTE: la campaña de cien noches (léelo primero; manda sobre lo de abajo)
 
-**El juego está completo y se juega de principio a fin** (0.9.0): cien noches, diez temporadas, diez modos, 20 vehículos, 130 cosméticos, historia en viñetas y diez idiomas. Falta que el autor lo juegue, lo oiga y autorice publicarlo. La rama es `claude/elegant-curie-mmmpfk`.
+**El juego está completo y se juega de principio a fin** (0.9.0): cien noches, diez temporadas, diez modos, 20 vehículos, 130 cosméticos, historia en viñetas y diez idiomas. El autor autorizó publicarla. Falta que la juegue y la oiga. La rama es `claude/elegant-curie-mmmpfk`.
 
 ### El prompt para quien siga
 > Eres el Claude a cargo de **Turno Cero** (`juanfeliperico369-stack/Turno-Cero`). Lee `CLAUDE.md`, este § 0, `docs/PLAN-FASES.md` y `docs/LANZAMIENTO.md`. La campaña está completa: corrige lo que el autor diga al jugarla y sigue con lo que no esté **Completado** en la tabla. Comprueba con `node herramientas/revisar.mjs` y con las pruebas de abajo que toquen lo que cambies. Pocos mensajes, nada a medias, nadie sube directo a `main`.
@@ -17,14 +17,25 @@
 | Qué | Estado |
 |---|---|
 | La campaña, las pantallas, el garaje, la repetición y la copia de la partida | Completado |
+| El rediseño del 25‑dic (letras, interfaz, elenco, garaje, carros y mundo abierto) | Completado; el autor no lo ha visto |
+| Las placas que se ganan en el garaje | Completado: antes se ganaban y no se veían; ahora van en el carro |
 | Diez idiomas | Completado; los nueve traducidos **no los ha leído un hablante** |
 | Web, APK, Linux, Windows y macOS en `publicar.yml` | Completado: el ensayo del 25‑dic armó los cinco. El APK, Windows y macOS **no se han abierto en un aparato** |
 | Oírlo | Medido (nada mudo ni saturado); **nadie lo ha oído** |
 | 30 fps en un Android de gama media | **Sin medir en un teléfono.** El código gasta de 6 a 9 ms por cuadro con el procesador frenado 4 veces (`node herramientas/medir-cuadro.mjs 4 1 57`); falta la tarjeta gráfica. La nitidez y el detalle bajan solos, y la pausa muestra los fps |
-| Publicar la 0.9.0 (PR a `main`) | Espera al autor |
+| Publicar la 0.9.0 (PR a `main`) | Autorizado por el autor el 25‑dic; el resultado, en la bitácora |
 | Edición `movil`: AdMob 8.x, `cordova-plugin-purchase` y AAB | No completado: espera las cuentas y la decisión de los anuncios |
 | El motor 6.3.0 | Completado: traído de `motorcity` `3399ba8` y probado en los dos juegos. La 6.4.0 está en dos PR de su sección (#105 y #106), sin unir |
 | Compartir la skill `turno-cero` a los otros repositorios | Completado en la rama de trabajo de `motorcity`, `BicicletasUno`, `MetroZero` y `RunRunZero`, sin PR; `Run-City` es solo lectura |
+
+### El estilo (25‑dic; no volver atrás)
+Pedido del autor: que no parezca hecho por una IA. La idea es **el letrero pintado a mano de un taller de barrio**:
+- **Letras:** Ranchers en los títulos, Alegreya Sans para leer, Dela Gothic One solo en cirílico y Pixelify Sans solo en la maquinita. Están en `src/fuentes/`, con su licencia.
+- **Interfaz:** placas esmaltadas con filete adentro, pared de cal con zócalo de triángulos, noches como fichas de turno y temporadas como tablas de ruta. El cero del logo es una pista. `mundo.html` usa lo mismo.
+- **Dibujo:** la sombra se talla con golpes de gubia (`trama` en `comic.js`), como un grabado en linóleo; en el piso va apenas insinuada (`iluminarPiso`) para que se vea la pista.
+- **Elenco:** cada cara tiene su nariz, ceja, párpado y señas (`ELENCO` en `vineta.js`), y cada personaje su lugar detrás (`ESCENA`).
+- **Carros:** placa, frase en el vidrio de atrás y puertas dibujadas (`autos.js`).
+- **Fuera:** papel crema con puntos, rayos de sol, tarjetas blancas iguales, emojis de botón y caras simétricas.
 
 ### Las pruebas (cada una dura cerca de un minuto)
 | Comando | Qué mira |
@@ -48,7 +59,7 @@
 - **La competencia:** hay una beta gratuita de Medellín en moto, para mayores de 18. Lo nuestro es otra cosa: historia, cien noches, +12 y estilo de cómic. No se copia nada de ella.
 
 ### Lo que se espera del autor
-Jugarlo en su teléfono y oírlo; el sí para el PR a `main`; activar Pages (`gh-pages`); decidir los anuncios; las cuentas de las tiendas, el enlace de donación y la firma del APK; sus canciones; y leer `docs/HISTORIA.md`.
+Jugarlo en su teléfono y oírlo; activar Pages (`gh-pages`); decidir los anuncios; las cuentas de las tiendas, el enlace de donación y la firma del APK; sus canciones; y leer `docs/HISTORIA.md`.
 
 ---
 *Lo que sigue es el relevo del 22‑dic, del mundo abierto; sirve de historia.*

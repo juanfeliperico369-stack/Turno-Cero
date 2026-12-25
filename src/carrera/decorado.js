@@ -93,14 +93,14 @@ function avisos() {
   if (laminaAvisos) return laminaAvisos;
   const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const g = c.getContext('2d');
   const A = [['TALLER\nTURNO CERO', '#e2703a', '#fff3d6', 0], ['NONPLUS', '#0f1422', '#e9f4ff', 1], ['RADIO TURNO\n00.0 FM', '#28304f', '#ffd24a', 2], ['TINTO\nDOÑA FLOR', '#7b3f24', '#ffe9c4', 3], ['EL RELEVO', '#f7d046', '#17151c', 4], ['PANDEQUESO\nEXPRESS', '#2f8f9d', '#fff3d6', 5], ['DESPACIO,\nQUE AQUÍ\nVIVIMOS', '#efe5cf', '#b23a2e', 6], ['VUELVE,\nABRIL', '#b23a2e', '#efe5cf', 7]];
-  A.forEach(([t, f, l, i]) => {
+  const pinta = () => A.forEach(([t, f, l, i]) => {
     const x = (i % 2) * 512, y = Math.floor(i / 2) * 256; g.save(); g.beginPath(); g.rect(x, y, 512, 256); g.clip(); g.fillStyle = f; g.fillRect(x, y, 512, 256); g.fillStyle = l; g.globalAlpha = 0.16;
-    for (let a = 0; a < 20; a++) for (let b = 0; b < 10; b++) { g.beginPath(); g.arc(x + a * 27, y + b * 27, 1 + b * 1.25, 0, 7); g.fill(); } g.globalAlpha = 1;
+    g.globalAlpha = 0.5; for (let a = 0; a < 13; a++) { g.beginPath(); g.moveTo(x + a * 42 - 8, y + 250); g.lineTo(x + a * 42 + 13, y + 218); g.lineTo(x + a * 42 + 34, y + 250); g.fill(); } g.globalAlpha = 1;
     g.strokeStyle = l; g.lineWidth = 9; if (i === 1) { g.beginPath(); g.arc(x + 256, y + 70, 34, 0, 7); g.moveTo(x + 232, y + 94); g.lineTo(x + 280, y + 46); g.stroke(); } if (i === 0) { g.beginPath(); g.arc(x + 440, y + 190, 40, 0, 7); g.moveTo(x + 440, y + 190); g.lineTo(x + 440, y + 162); g.moveTo(x + 440, y + 190); g.lineTo(x + 422, y + 178); g.stroke(); } if (i === 4) { g.beginPath(); g.moveTo(x + 20, y + 214); g.lineTo(x + 492, y + 194); g.stroke(); }
-    const R = t.split('\n'), tam = Math.min(R.length > 2 ? 62 : 82, 880 / Math.max(...R.map(q => q.length))); g.font = `900 ${tam}px "Dela Gothic One",Impact,"Arial Black",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const y0 = y + (i === 1 ? 172 : 128) - (R.length - 1) * tam * 0.52;
+    const R = t.split('\n'), tam = Math.min(R.length > 2 ? 62 : 82, 880 / Math.max(...R.map(q => q.length))); g.font = `${tam * 1.3}px Titulo,Impact,"Arial Black",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const y0 = y + (i === 1 ? 172 : 128) - (R.length - 1) * tam * 0.52;
     R.forEach((q, k) => { g.save(); g.translate(x + 256, y0 + k * tam * 1.05); g.transform(1, i % 2 ? 0 : -0.05, i === 1 ? 0 : -0.12, 1, 0, 0); g.fillText(q, 0, 0, 470); g.restore(); }); g.strokeStyle = '#17151c'; g.lineWidth = 12; g.strokeRect(x + 5, y + 5, 502, 246); g.restore();
   });
-  laminaAvisos = new THREE.CanvasTexture(c); laminaAvisos.anisotropy = 4; return laminaAvisos;
+  pinta(); laminaAvisos = new THREE.CanvasTexture(c); laminaAvisos.anisotropy = 4; document.fonts?.load('60px Titulo').then(() => { pinta(); laminaAvisos.needsUpdate = true; }).catch(() => {}); return laminaAvisos;
 }
 const matAviso = () => new THREE.ShaderMaterial({ uniforms: { ...U, uT2: { value: avisos() } }, vertexShader: 'varying vec2 vU; varying float vD; void main(){ vU=uv; vec4 v=modelViewMatrix*vec4(position,1.); vD=-v.z; gl_Position=projectionMatrix*v; }', fragmentShader: GLSL + 'uniform sampler2D uT2; varying vec2 vU; varying float vD; void main(){ vec3 c=texture2D(uT2,vU).rgb; gl_FragColor=vec4(tinta(aire(c*mix(1.,.88,uNoche),vD)),1.); }' });
 
@@ -120,7 +120,7 @@ void main(){ float s=vS.x,d=vS.y,a=abs(d),fino=smoothstep(170.,40.,vD); vec3 b=u
  }
  if(uFarol>0.){ float ls=(fract(s/15.)-.5)*15.; float po=1.-length(vec2(ls,(a-uMedio)*1.15))/8.5; b=mix(b,b*1.5+vec3(.34,.2,.06),step(.5,trama(clamp(po*1.1,0.,1.),uTrama*1.3))*uNoche*.6*fino); }
  float m=min(s,uLargo-s); if(uTipo!=1||true){ if(a<uMedio&&(s<1.6||(uLargo-s)<41.6&&(uLargo-s)>40.)) { vec2 q=floor(vec2(d,s*1.25)*1.25); b=mix(vec3(.08),vec3(.97),mod(q.x+q.y,2.)); } }
- vec3 c=iluminar(b,normalize(vN),.36); if(uMojado>0.){ float ch=smoothstep(.46,.56,ruido(vW.xz*vec2(.13,.09)+2.)); vec3 lz=mix(uNiebla*1.5,uAcento,step(.6,ruido(vec2(d*1.6,s*.05+uT*.3)))*.75); c=mix(c,lz,ch*.62); c=mix(c,vec3(.85,1.,1.),step(.985,azar2(floor(vW.xz*3.)+floor(uT*9.)))*.6*fino); }
+ vec3 c=iluminarPiso(b,normalize(vN),.36); if(uMojado>0.){ float ch=smoothstep(.46,.56,ruido(vW.xz*vec2(.13,.09)+2.)); vec3 lz=mix(uNiebla*1.5,uAcento,step(.6,ruido(vec2(d*1.6,s*.05+uT*.3)))*.75); c=mix(c,lz,ch*.62); c=mix(c,vec3(.85,1.,1.),step(.985,azar2(floor(vW.xz*3.)+floor(uT*9.)))*.6*fino); }
  c=mix(c,uAcento*1.25,brillo*.9); gl_FragColor=vec4(tinta(aire(c,vD)),1.); }` });
 const matLuz = () => new THREE.ShaderMaterial({ uniforms: { ...U }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying float vY,vD; void main(){ vY=position.y; vec4 v=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); vD=-v.z; gl_Position=projectionMatrix*v; }', fragmentShader: GLSL + 'varying float vY,vD; void main(){ if(uEstilo!=0&&uEstilo!=5&&uEstilo!=8) discard; float a=uNoche*.13*smoothstep(0.,6.,vY)*smoothstep(260.,60.,vD); a*=.6+.8*trama(.4,uTrama); gl_FragColor=vec4(vec3(1.,.72,.36)*a,1.); }' });
 

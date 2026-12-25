@@ -1,5 +1,5 @@
 /* Turno Cero · src/carrera/comic.js — el dibujo de novela gráfica hecho en la tarjeta, sin imágenes: sombra partida con
-   trama de puntos, contorno de tinta de grosor parejo, y las «tintas» (estilos) que cambian toda la imagen. Todo material
+   trama de gubia (trazos de grabado, no puntos), contorno de tinta de grosor parejo, y las «tintas» (estilos) que cambian toda la imagen. Todo material
    de la carrera sale de aquí y comparte los mismos uniformes, así un estilo o una hora del día cambia el mundo entero. */
 import * as THREE from '../../motor/src/render/three.js';
 
@@ -18,7 +18,8 @@ float azar2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 /* lo que se mete entre la cámara y el jugador se abre en puntos */
 void tapa(vec3 w){ if(uAbre<=0.) return; vec3 a=uJug-cameraPosition; float l=length(a); a/=l; float t=dot(w-cameraPosition,a); if(t<0.||t>l-3.) return; if(uAbre>8.&&t<l*.62&&w.y>uJug.y+1.) discard; float r=length(w-cameraPosition-a*t); if(r<uAbre){ float q=smoothstep(uAbre*.35,uAbre,r); if(length(fract(gl_FragCoord.xy/uTrama)-.5)>q*.75) discard; } }
 float ruido(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(azar2(i),azar2(i+vec2(1,0)),f.x),mix(azar2(i+vec2(0,1)),azar2(i+vec2(1,1)),f.x),f.y); }
-float trama(float osc,float tam){ vec2 q=mat2(.82,.57,-.57,.82)*gl_FragCoord.xy/tam; float d=length(fract(q)-.5); return smoothstep(d-.09,d+.09,osc*.78); }
+/* la sombra se talla: golpes de gubia inclinados, que engordan y se afilan a lo largo como en un grabado en linóleo */
+float trama(float osc,float tam){ vec2 q=mat2(.79,.61,-.61,.79)*gl_FragCoord.xy/tam; q.y=q.y*.86+sin(q.x*.17)*.3; float f=floor(q.y), d=abs(fract(q.y)-.5)*2., u=q.x*.15+azar2(vec2(f,3.))*9.; float g=.62+.62*abs(fract(u)*2.-1.); return smoothstep(d-.16,d+.16,(osc-.1)*1.12*g+step(1.,osc)*.4)*step(.1,osc); }
 float lum(vec3 c){ return dot(c,vec3(.3,.59,.11)); }
 vec3 tinta(vec3 c){
   if(uEstilo==0) return c; float l=lum(c); vec2 f=gl_FragCoord.xy;
@@ -38,6 +39,11 @@ vec3 iluminar(vec3 base,vec3 n,float extra){
   vec3 cla=base*uLuz, som=mix(base*uSombra*1.55,uSombra*lum(base),.28);
   return mix(cla,som,trama(osc,uTrama)*uFuerza+step(1.,osc)*(1.-uFuerza)*.6);
 }
+/* el piso: la sombra pareja, con la gubia apenas insinuada, para que la vista se quede en la pista */
+vec3 iluminarPiso(vec3 base,vec3 n,float extra){
+  float l=dot(n,uSol)*.5+.5+extra; float osc=clamp((.66-l)*2.4,0.,1.2); vec3 cla=base*uLuz, som=mix(base*uSombra*1.55,uSombra*lum(base),.28);
+  return mix(cla,som,min(1.,osc)*uFuerza*mix(.62,1.,trama(osc,uTrama*1.6)*.45)+step(1.,osc)*(1.-uFuerza)*.6);
+}
 vec3 aire(vec3 c,float d){ float k=smoothstep(uLejos*.28,uLejos,d); return mix(c,uNiebla,k*k*.96); }
 `;
 const VERT = /* glsl */`
@@ -56,7 +62,7 @@ export const material = (extra = {}) => new THREE.ShaderMaterial({ uniforms: { .
 /* el suelo y la calle: más plano, con rayitas de tinta y charcos cuando llueve */
 export const materialSuelo = () => material({ side: THREE.DoubleSide, frag: GLSL + `varying vec3 vC,vN,vW; varying float vD;
 void main(){ tapa(vW); float cerca=smoothstep(130.,20.,vD); float r=ruido(vW.xz*vec2(.9,.35)); vec3 b=vC*(1.+(ruido(vW.xz*.11)-.5)*.16); b=mix(b,b*.72,step(.83,r)*cerca*.8);
- vec3 n=normalize(vN); if(n.y<0.) n=-n; vec3 c=iluminar(b,n,.16);
+ vec3 n=normalize(vN); if(n.y<0.) n=-n; vec3 c=iluminarPiso(b,n,.16);
  if(uMojado>0.){ float ch=smoothstep(.52,.6,ruido(vW.xz*vec2(.16,.1)))*step(.9,n.y); c=mix(c,uNiebla*1.6+uAcento*.22*step(.62,ruido(vec2(vW.x*2.4,vW.z*.12+uT*.4))),ch*.6*uMojado); }
  gl_FragColor=vec4(tinta(aire(c,vD)),1.); }` });
 
@@ -128,7 +134,7 @@ float cerro1(float q,float s){ if(uForma>.5&&uForma<1.5) return ruido(vec2(q*.7,
 float cerro(float a,float e,float s){ float k=smoothstep(14.3,16.3,a); return mix(cerro1(a*e+s,s),cerro1((a-16.336)*e+s,s),k); }
 float nubes(float a,float y){ return ruido(vec2(a*1.6+uT*.004+90.,y*9.))*.6+ruido(vec2(a*4.+90.,y*20.))*.4; }
 void main(){ vec3 d=normalize(vP); float a=(atan(d.x,-d.z)+3.14159)*2.6; float y=d.y;
- float q=clamp(y*1.7+.02,0.,1.); vec3 c=q<.4?mix(uBajo,uMedio,smoothstep(0.,.4,q)):mix(uMedio,uAlto,smoothstep(.4,1.,q)); c=mix(c,uAlto,trama(clamp((q-.28)*.9,0.,.5),uTrama*1.7)*.5);
+ float q=clamp(y*1.7+.02,0.,1.); vec3 c=q<.4?mix(uBajo,uMedio,smoothstep(0.,.4,q)):mix(uMedio,uAlto,smoothstep(.4,1.,q)); c=mix(c,uAlto,trama(clamp((q-.34)*1.1,0.,.5),uTrama*2.2)*.3);
  float s=distance(d,normalize(uAstro.xyz)); c=mix(c,uAstroC,step(s,uAstro.w)); c=mix(c,mix(c,uAstroC,.5),step(s,uAstro.w*1.55)*trama(.5,uTrama*1.4));
  if(uNoche>.5){ vec2 g=vec2(a*22.,y*46.); c=mix(c,vec3(1.,.96,.85),step(.985,azar2(floor(g)))*step(length(fract(g)-.5),.16)*step(.3,y)); }
  float nb=mix(nubes(a,y),nubes(a-16.336,y),smoothstep(14.3,16.3,a)); float nn=smoothstep(.62-uNubes*.25,.64-uNubes*.25,nb)*smoothstep(.05,.2,y)*smoothstep(.75,.35,y); c=mix(c,mix(uMedio,uAstroC,.35),nn*.55); c=mix(c,uTinta,nn*step(nb,.655-uNubes*.25)*.5);
@@ -154,10 +160,10 @@ export class Pieza {
     return this;
   }
   /** Un cuerpo por secciones a lo largo de z: [z, medio ancho, y0, y1, medio ancho arriba]. */
-  loft(S, col, zona = 1, vidrio = null) {
+  loft(S, col, zona = 1, vidrio = null) {   /* guarda el vidrio de atrás: ahí va la frase del carro */
     col = typeof col === 'string' ? C(col) : col;
     const an = S.map(([z, w, y0, y1, wt = w * 0.86]) => { const h = y1 - y0; return [[-w * 0.9, y0, z], [-w, y0 + h * 0.3, z], [-w, y0 + h * 0.62, z], [-wt, y1, z], [wt, y1, z], [w, y0 + h * 0.62, z], [w, y0 + h * 0.3, z], [w * 0.9, y0, z]]; });
-    for (let i = 0; i + 1 < an.length; i++) for (let k = 0; k < 8; k++) { const q = (k + 1) % 8, A = an[i], B = an[i + 1]; const v = vidrio && vidrio(i, k); this.cuad(A[k], B[k], B[q], A[q], v ? C('#1b2740') : col, v ? 4 : zona); }
+    for (let i = 0; i + 1 < an.length; i++) for (let k = 0; k < 8; k++) { const q = (k + 1) % 8, A = an[i], B = an[i + 1]; const v = vidrio && vidrio(i, k); if (v && k === 3 && !i) this.luneta = [A[4], A[3], B[3], B[4]]; this.cuad(A[k], B[k], B[q], A[q], v ? C('#1b2740') : col, v ? 4 : zona); }
     const tapa = (A, inv) => { for (let k = 1; k < 7; k++) inv ? this.tri(A[0], A[k], A[k + 1], col, zona) : this.tri(A[0], A[k + 1], A[k], col, zona); };
     tapa(an[0], true); tapa(an[an.length - 1], false); return this;
   }

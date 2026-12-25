@@ -446,7 +446,7 @@ export async function iniciar({ datos }) {
     if (cuadros - calleEn > 15) { calleEn = cuadros; cercaDe = aPie(V) && listo ? cercano() : null; poner('calle', $('calle'), fijarTexto, calles.cercana(estado.x, estado.z, 14)?.via.nombre || ''); }
     const falla = fallaCarga(estadoMundo);
     poner('vel', $('vel'), fijarTexto, listo ? `${Math.round(estado.velocidad * 3.6)} km/h · ${V.nombre}` : falla ? 'El Poblado no cargó' : 'Cargando El Poblado…');
-    poner('subir', $('subir'), (el, v) => { el.hidden = v === 'no'; el.textContent = v === 'bajar' ? '🚶 Bajar' : '🚗 Subir'; el.setAttribute('aria-label', v === 'bajar' ? 'Bajarse del vehículo' : 'Subirse al vehículo'); },
+    poner('subir', $('subir'), (el, v) => { el.hidden = v === 'no'; el.textContent = v === 'bajar' ? 'Bajar' : 'Subir'; el.setAttribute('aria-label', v === 'bajar' ? 'Bajarse del vehículo' : 'Subirse al vehículo'); },
       !listo ? 'no' : !aPie(V) ? 'bajar' : cercaDe ? 'subir' : 'no');
     poner('correr', $('correr'), (el, v) => { el.hidden = !v; }, listo && aPie(V) && !enRespeto);
     poner('freno', $('freno'), (el, v) => { el.hidden = !v; }, listo && !aPie(V));

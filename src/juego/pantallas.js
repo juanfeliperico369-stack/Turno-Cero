@@ -2,9 +2,10 @@
    resultado, las noches, garaje, tienda, ajustes, pausa, repetición y el anuncio de la casa. Los estilos: src/estilo.css. */
 import { NIVELES, TEMPORADAS, nivel } from './niveles.js';
 import { VEHICULOS, COSMETICOS, TIPOS, MEJORAS, NIVEL_MEJORA, APOYOS, cosa, claveDe, vehiculo, costoMejora } from './catalogo.js';
+import { TINTES } from './jefes.js';
 import { nivelPiloto } from './estado.js';
 import { CONFIG } from './configuracion.js';
-import { vineta, partir, busto } from './vineta.js';
+import { vineta, partir, busto, VALLE, CERO } from './vineta.js';
 import { reloj } from './tablero.js';
 import { IDIOMAS, crearLengua } from '../idiomas/indice.js';
 
@@ -44,7 +45,7 @@ export function crearPantallas(el, J) {
   /* ---- la portada ---- */
   P.portada = () => {
     const n = Math.min(100, S.e.paso), hecho = S.e.paso > 100; color(n); J.portada();
-    pinta('portada', `<div><h1>Turno<span>Cero</span></h1><p class="lema">${t('lema')}</p></div><nav class="menu">
+    pinta('portada', `<div><h1 aria-label="Turno Cero">Turno<span>Cer${CERO}</span></h1><p class="lema">${t('lema')}</p></div><nav class="menu">
       <button class="fuerte" data-a="jugar">${S.e.visto.prologo ? t('continuar') : t('jugar')}<small>${hecho ? t('completo') : t('noche', { n }) + ' · ' + esc(J.L.nivel(n).titulo)}</small></button>
       <button data-a="noches">${t('noches')}</button><button data-a="garaje">${t('garaje')}</button><button data-a="historia">${t('historia')}</button>
       ${globalThis.TC_SOLO ? '' : `<button data-a="mundo">${t('mundo')}</button>`}<button data-a="tienda">${ed.compras ? t('tienda') : t('apoyar')}</button><button data-a="ajustes">${t('ajustes')}</button></nav>`,
@@ -62,7 +63,7 @@ export function crearPantallas(el, J) {
   const tempo = i => `<div class="tempo"><p>${t('temporada', { n: i + 1 })}</p><h2>${esc(J.L.temporada(i))}</h2></div>`;
   P.prologo = () => { color(1); leer('', J.L.prologo(), () => { S.e.visto.prologo = 1; S.guardar(); P.noche(1); }, { atras: P.portada }); };
   P.epilogo = () => { color(100); leer('', J.L.epilogo(), () => { S.e.visto.epilogo = 1; S.guardar(); const f = 300 - S.estrellas(); const seg = Math.round(NIVELES.reduce((a, L) => a + (S.e.niveles[L.n]?.t || 0), 0));
-    pinta('completo', `<div class="amanece"><i class="sol"></i><h1>Turno<b>Cero</b></h1><div class="dos"><div>${busto('A', '', null)}</div><div>${busto('C', '', traje())}</div></div></div><div class="rol"><div class="lectura"><div class="caja gran"><h3>${t('completo')}</h3><p>${f > 0 ? t('completoTxt', { n: f }) : t('todoYa')}</p></div><div class="ficha"><div><small>★</small><b>${S.estrellas()}/300</b></div><div><small>${t('tiempo')}</small><b>${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}</b></div></div><p class="nota centro">${TEMPORADAS.map((_, k) => J.L.temporada(k)).join(' · ')}</p></div></div><div class="pie"><button class="fuerte" data-a="si">${t('listo')}</button></div>`, { si: P.portada }, P.portada); }); };
+    pinta('completo', `<div class="amanece"><i class="sol"></i>${VALLE}<h1>Turno<b>Cero</b></h1><div class="dos"><div>${busto('A', '', null)}</div><div>${busto('C', '', traje())}</div></div></div><div class="rol"><div class="lectura"><div class="caja gran"><h3>${t('completo')}</h3><p>${f > 0 ? t('completoTxt', { n: f }) : t('todoYa')}</p></div><div class="ficha"><div><small>★</small><b>${S.estrellas()}/300</b></div><div><small>${t('tiempo')}</small><b>${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}</b></div></div><p class="nota centro">${TEMPORADAS.map((_, k) => J.L.temporada(k)).join(' · ')}</p></div></div><div class="pie"><button class="fuerte" data-a="si">${t('listo')}</button></div>`, { si: P.portada }, P.portada); }); };
 
   /* ---- una noche: la apertura de su temporada si toca, lo que se dicen y la ficha ---- */
   P.noche = n => { const L = nivel(n); color(n); if (L.q === 0 && !S.e.visto['t' + L.temporada]) return leer(tempo(L.temporada), J.L.apertura(L.temporada), () => { S.e.visto['t' + L.temporada] = 1; S.guardar(); P.previa(n); }, { atras: P.portada }); P.previa(n); };
@@ -72,7 +73,7 @@ export function crearPantallas(el, J) {
   }
   P.previa = n => {
     color(n); const L = nivel(n), C = J.corridaDe(n), N = J.L.nivel(n), v = C.auto, q = S.e.niveles[n], mio = S.tiene('vehiculo.' + v.id) && S.e.vehiculo === v.id;
-    J.quieto(); pinta('previa', `${cab(t('noche', { n }))}<div class="rol"><div class="lectura"><h2 style="font-size:34px;margin:0 0 10px">${esc(N.titulo)}</h2>${cuadros(N.antes).replaceAll('class="vin ', 'class="vin ver ')}
+    J.quieto(); pinta('previa', `${cab(t('noche', { n }))}<div class="rol"><div class="lectura"><h2 class="gordo">${esc(N.titulo)}</h2>${cuadros(N.antes).replaceAll('class="vin ', 'class="vin ver ')}
       <div class="ficha"><div class="osc an"><small>${t('m_' + L.modo)}</small><b>${esc(objetivo(L, C))}</b></div>
       <div><small>${mio ? esc(J.L.tipo('vehiculo')) : t('presta')}</small><b>${esc(J.L.cosa('vehiculo.' + v.id))}</b></div><button data-a="garaje"><b>${t('garaje')}</b><small>${t('usar')}</small></button>
       <div class="${q ? '' : 'an'}"><small>${t('premio')} · ${esc(J.L.tipo(L.premio.split('.')[0]))}</small><b>${esc(J.L.cosa(L.premio))} ${q ? '✓' : ''}</b></div>${q ? `<div>${estrellas(q.e)}${q.t && L.modo === 'crono' ? `<small> ${reloj(q.t)}</small>` : ''}</div>` : ''}</div></div></div>
@@ -109,7 +110,7 @@ export function crearPantallas(el, J) {
   /* ---- las cien noches ---- */
   P.noches = () => {
     J.quieto(); const aqui = Math.min(100, S.e.paso); color(aqui);
-    pinta('noches', `${cab(t('noches'), `<span class="bolsa">★ ${S.estrellas()}/300</span>`)}<div class="rol"><div class="lectura">${TEMPORADAS.map((T, i) => `<div class="temporada"><h3>${i + 1} · ${esc(J.L.temporada(i))}</h3><small>${esc(J.L.pieza(i))}</small></div><div class="noches">${NIVELES.slice(i * 10, i * 10 + 10).map(L => { const q = S.e.niveles[L.n]; return `<button data-a="ir" data-v="${L.n}" class="${L.n === aqui ? 'aqui' : ''} ${L.jefe ? 'jefe' : ''}" ${S.puede(L.n) ? '' : 'disabled'} aria-label="${t('noche', { n: L.n })}: ${esc(J.L.nivel(L.n).titulo)}">${L.n}${estrellas(q?.e || 0)}</button>`; }).join('')}</div>`).join('')}</div></div>`,
+    pinta('noches', `${cab(t('noches'), `<span class="bolsa">★ ${S.estrellas()}/300</span>`)}<div class="rol"><div class="lectura">${TEMPORADAS.map((T, i) => `<div class="temporada" style="--a:${TINTES[i][0]};--b:${TINTES[i][1]}"><i>${i + 1}</i><h3>${esc(J.L.temporada(i))}</h3><small>${esc(J.L.pieza(i))}</small></div><div class="noches" style="--a:${TINTES[i][0]};--b:${TINTES[i][1]}">${NIVELES.slice(i * 10, i * 10 + 10).map(L => { const q = S.e.niveles[L.n]; return `<button data-a="ir" data-v="${L.n}" class="${L.n === aqui ? 'aqui' : ''} ${L.jefe ? 'jefe' : ''}" ${S.puede(L.n) ? '' : 'disabled'} aria-label="${t('noche', { n: L.n })}: ${esc(J.L.nivel(L.n).titulo)}">${L.n}${estrellas(q?.e || 0)}</button>`; }).join('')}</div>`).join('')}</div></div>`,
       { volver: P.portada, ir: n => P.noche(+n) }, P.portada); el.querySelector('.aqui')?.scrollIntoView({ block: 'center' });
   };
 
@@ -175,7 +176,7 @@ export function crearPantallas(el, J) {
   /* ---- el anuncio de la casa: marcas inventadas de la loma ---- */
   P.casa = n => new Promise(listo => {
     J.quieto(); const l = t('casa').split('|'), frase = l[n % l.length], [marca, ...lema] = frase.split(':'); let q = 3, reloj3 = 0; const sale = () => { if (q > 0) return; clearInterval(reloj3); listo(); };
-    pinta('anuncio', `<div class="cab"><h2 style="font-size:20px">${t('anuncio')}</h2></div><div class="cartel">${busto(['Z', 'M', 'T', 'B', 'F', 'I'][n % 6], '¡Buenas!')}<h2>${esc(marca)}</h2><p><b>${esc(lema.join(':').trim())}</b></p></div><p class="nota" style="color:var(--tinta)">${t('anuncioTxt')}</p><div class="pie"><button class="fuerte" data-a="sale" disabled></button></div>`, { sale }, sale);
+    pinta('anuncio', `<div class="cab"><h2>${t('anuncio')}</h2></div><div class="cartel">${busto(['Z', 'M', 'T', 'B', 'F', 'I'][n % 6], '¡Buenas!')}<h2>${esc(marca)}</h2><p><b>${esc(lema.join(':').trim())}</b></p></div><p class="nota" style="color:var(--tinta)">${t('anuncioTxt')}</p><div class="pie"><button class="fuerte" data-a="sale" disabled></button></div>`, { sale }, sale);
     const b = el.querySelector('.fuerte'), dice = () => { b.textContent = q > 0 ? t('anuncioSigue', { n: q }) : t('seguir'); b.disabled = q > 0; }; dice(); reloj3 = setInterval(() => { q--; dice(); if (q <= 0) clearInterval(reloj3); }, 1000);
   });
 
@@ -194,7 +195,7 @@ export function crearPantallas(el, J) {
       son: v => { A.sonido = v / 100; J.sonido.volumen(A.sonido, A.musica); S.guardar(); }, mus: v => { A.musica = v / 100; J.sonido.volumen(A.sonido, A.musica); S.guardar(); },
       idioma: v => { A.idioma = v; S.guardar(); J.L = crearLengua(v); document.documentElement.lang = v; otra(); }, apodo: v => { S.e.apodo = v.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'Cero'; S.guardar(); otra(); },
       saca: () => copia(true), trae: () => copia(false), borra: () => pregunta(t('borrarTxt'), () => { S.borrar(); P.portada(); }, otra),
-      creditos: () => pinta('creditos', `${cab(t('creditos'))}<div class="rol"><div class="lectura"><div class="caja"><h3>Turno Cero ${globalThis.TC_VERSION || ''}</h3><p>© 2026 Turno Cero. ${t('ficcion')}</p></div><div class="caja nota"><p>Motor City 6 · three.js (MIT) · Dela Gothic One, Shantell Sans, Pixelify Sans (SIL OFL 1.1)</p><p>© OpenStreetMap contributors (ODbL), Overture Maps Foundation · SRTM (NASA)</p></div></div></div>`, { volver: otra2 }, otra2) }, fin);
+      creditos: () => pinta('creditos', `${cab(t('creditos'))}<div class="rol"><div class="lectura"><div class="caja"><h3>Turno Cero ${globalThis.TC_VERSION || ''}</h3><p>© 2026 Turno Cero. ${t('ficcion')}</p></div><div class="caja nota"><p>Motor City 6 · three.js (MIT) · Ranchers, Alegreya Sans, Dela Gothic One, Pixelify Sans (SIL OFL 1.1)</p><p>© OpenStreetMap contributors (ODbL), Overture Maps Foundation · SRTM (NASA)</p></div></div></div>`, { volver: otra2 }, otra2) }, fin);
     const otra2 = () => P.ajustes(fin);
     function copia(saca) {
       pinta('copia', `${cab(t(saca ? 'exportar' : 'importar'))}<div class="lectura"><p class="nota">${t('partidaTxt')}</p><textarea rows="9" ${saca ? 'readonly' : `placeholder="${t('pegar')}"`} aria-label="${t('partida')}" style="margin:10px 0">${saca ? esc(S.exportar()) : ''}</textarea>${saca ? `<div class="fila"><button class="fuerte" data-a="copia">${t('copiar')}</button>${nativo() ? '' : `<button data-a="baja">${t('archivo').replace(/^.*$/, '⭳ .json')}</button>`}</div>` : `<div class="fila"><button data-a="abre">${t('archivo')}</button><button class="fuerte" data-a="carga">${t('listo')}</button></div><input type="file" accept=".json,application/json" hidden data-c="arch">`}</div>`, {
