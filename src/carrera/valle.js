@@ -9,10 +9,10 @@ export const FONDO = 22, PLANO = 96;   /* metros del corredor al fondo del valle
 const CALLES = [58, 82, 108, 138, 168, 198, 228], HILERAS = [[69, 12, 0], [95, 13, 0], [118.5, 9, 1], [128.5, 9, 1], [148.5, 9, 1], [158.5, 9, 1], [178.5, 9, 2], [188.5, 9, 2], [208.5, 9, 2], [218.5, 9, 2], [238, 9, 3]];
 
 export function vestirValle(ctx) {
-  const { p, r, T, L: _L, pon, edificio, cinta, franja, sitio, piso, cerca, libre, reservar, col, densidad, lado, trozoDe, matCalle, M, dobles, solido, linea, grupo, vivos, calidad, loc } = ctx;
+  const { p, r, T, L: _L, pon, edificio, cinta, franja, sitio, piso, cerca, libre, reservar, col, densidad, lado, trozoDe, matCalle, M, dobles, matAgua, solido, linea, grupo, vivos, calidad, loc } = ctx;
   const asf = C('#5b5868'), con = C('#a9a49c'), agua = C('#5f8a80'), pasto = C('#6d8a58');
   /* el río en su canal, con las dos calzadas de la autopista */
-  cinta([[-26.6, -FONDO + 0.3, pasto], [-24, -FONDO + 0.5, pasto], [-14, -FONDO - 4.2, con], [-13.8, -FONDO - 4.3, agua], [13.8, -FONDO - 4.3, agua], [14, -FONDO - 4.2, con], [24, -FONDO + 0.5, pasto], [26.6, -FONDO + 0.3, pasto]].reverse(), dobles);
+  cinta([[-26.6, -FONDO + 0.3, pasto], [-24, -FONDO + 0.5, pasto], [-14, -FONDO - 4.2, con], [-13.8, -FONDO - 4.5, con]].reverse(), dobles); cinta([[-13.9, -FONDO - 4.3, agua], [13.9, -FONDO - 4.3, agua]].reverse(), matAgua); cinta([[13.8, -FONDO - 4.5, con], [14, -FONDO - 4.2, con], [24, -FONDO + 0.5, pasto], [26.6, -FONDO + 0.3, pasto]].reverse(), dobles);
   const via = M(matCalle({ ...p, medio: 7, bioma: 'viaducto', id: 'autopista', tierra: false }, '#676475'));
   for (const s of [-1, 1]) { cinta([[s * 34 - 7.6, -FONDO + 0.62], [s * 34, -FONDO + 0.7], [s * 34 + 7.6, -FONDO + 0.62]], via, { sd: true, centro: s * 34 }); cinta([[s * 34 - 8.4, -FONDO - (s > 0 ? 0.6 : 9), con], [s * 34 - 7.6, -FONDO + 0.6, con]], dobles); cinta([[s * 34 + 8.4, -FONDO - (s < 0 ? 0.6 : 9), con], [s * 34 + 7.6, -FONDO + 0.6, con]], dobles); }
   /* las calles de los barrios: siguen la curva de la montaña */

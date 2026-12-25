@@ -120,7 +120,7 @@ float patron(vec3 p){ float x=p.x,y=p.y,z=p.z,u=z/uLargo+.5; bool lado=abs(vNL.x
  if(uPatron==16){ float b=floor((lado?y*7.:a*7.)); return mod(b,2.)*step(.2,fract(z*2.+b*.3)); } if(uPatron==17) return step(.0,sin(z*3.+sin((lado?y:x)*5.)*1.2)); 
  if(uPatron==18){ vec2 q=fract(vec2(z,lado?y:x)*2.2)-.5; float an=atan(q.y,q.x); return step(length(q),.16+.12*abs(cos(an*2.5))); } if(uPatron==19) return mod(floor(z*3.4)+floor((lado?y:x)*3.4+9.),2.); 
  if(uPatron==20){ float s=(lado?y-.6:x)+sin(z*2.)*.12; return max(step(abs(s),.035),step(abs(s),.16)*step(.72,fract(z*3.2))*step(abs(z),1.7)); } return 0.; }
-void main(){ vec3 n=normalize(vN); vec3 b=vC; float lz=0.,ex=0.; vec3 ojo=normalize(cameraPosition-vW);
+void main(){ aqui(vW); gLata=1.; vec3 n=normalize(vN); vec3 b=vC; float lz=0.,ex=0.; vec3 ojo=normalize(cameraPosition-vW);
  if(vZ>.5&&vZ<2.5){ b=vZ<1.5?mix(uC1,uC2,patron(vL)):uC2; vec3 r=reflect(-ojo,n); float br=max(0.,dot(r,uSol)), fr=1.-max(0.,dot(n,ojo));
   if(uAcabado==0||uAcabado==1) ex=step(uAcabado==1?.86:.95,br)*(uAcabado==1?1.:.5); else if(uAcabado==3){ ex=step(.9,br)*.8+step(.9,azar2(floor(vL.zx*38.)+floor(vL.y*38.)))*.35; } else if(uAcabado==4) b=mix(b,b.gbr*1.1+.08,smoothstep(.25,.75,fr)*.7),ex=step(.93,br)*.6;
   else if(uAcabado==5){ float o=ruido(vL.zy*4.+vL.x*3.); b=mix(b,mix(vec3(.45,.2,.09),vec3(.72,.38,.16),ruido(vL.zx*11.)),smoothstep(.46,.54,o)); } else if(uAcabado==6){ float h=r.y*2.2+ruido(vW.xz*.05)*.6; b=mix(b*.35,vec3(.95,.97,1.),smoothstep(-.1,.0,h)*(1.-smoothstep(.5,.55,h)*.45)); }
@@ -130,7 +130,7 @@ void main(){ vec3 n=normalize(vN); vec3 b=vC; float lz=0.,ex=0.; vec3 ojo=normal
  if(uPuerta>0.&&vZ>.5&&vZ<2.5&&abs(vNL.x)>.55){ float z=vL.z/uLargo, y=vL.y/uPuerta, ce=smoothstep(34.,12.,vD), g=.0032+.00012*vD; float cu=z-.02*sin(y*3.); float r=step(.3,y)*step(y,.98)*(step(abs(cu-.175),g)+step(abs(cu+.05),g)+step(abs(cu+.2),g)*step(3.9,uLargo)); r+=step(abs(y-.3),.012)*step(abs(z+.012),.19); r+=step(abs(y-.8),.022)*(step(abs(z+.012),.024)+step(abs(z+.165),.02)); b=mix(b,uTinta,min(1.,r)*ce); }
  vec3 c=mix(iluminar(b,n,.05),b,lz)+ex*uLuz*.7; float abajo=smoothstep(.55,.1,vL.y)*step(vZ,2.5); c=mix(c,uNeon,abajo*step(.01,dot(uNeon,uNeon))*.55);
  if(uFantasma>0.){ if(fract((gl_FragCoord.x+gl_FragCoord.y)*.25)<uFantasma) discard; c=mix(c,vec3(.75,.95,1.),.45); }
- gl_FragColor=vec4(tinta(aire(c,vD)),1.); }`;
+ gl_FragColor=vec4(tinta(aire(c,vD)),1.-clamp(lz*.6+abajo*step(.01,dot(uNeon,uNeon))*.5,0.,.8)); }`;
 
 /* las ruedas de todos: una sola malla repetida; el rin se dibuja en la cara */
 export function crearRuedas(max) {

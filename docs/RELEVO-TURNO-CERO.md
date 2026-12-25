@@ -19,6 +19,7 @@
 | La campaña, las pantallas, el garaje, la repetición y la copia de la partida | Completado |
 | El rediseño del 25‑dic (letras, interfaz, elenco, garaje, carros y mundo abierto) | Completado; el autor no lo ha visto |
 | La ciudad y el mapa nuevos, y lo que se tumba (pedido del 25‑dic) | Completado; el autor no lo ha visto |
+| Las doce técnicas de luz del reel que mandó el autor | Completado: sombra, reflejo, resplandor, bruma y las demás (abajo, «La luz»); **sin medir en la tarjeta gráfica de un teléfono** |
 | Vertical y horizontal en todo el juego (pedido del 25‑dic) | Completado: lo cuida `humo-pantallas.mjs` en seis tamaños; **sin girar un teléfono de verdad** |
 | Las placas que se ganan en el garaje | Completado: antes se ganaban y no se veían; ahora van en el carro |
 | Diez idiomas | Completado; los nueve traducidos **no los ha leído un hablante** |
@@ -48,6 +49,25 @@ El autor vio casas enterradas, techos sueltos y torres regadas en potreros. Regl
 - **Lo suelto** (`sueltos.js`): conos, canecas, guacales y sillas que salen volando, rebotan y ruedan. Es de adorno: no frena a nadie ni cambia la carrera.
 - **El mundo abierto** (`dibujo-mundo.js`): el motor dibuja como siempre en una hoja aparte y una pasada más la vuelve tinta. Los carros son los del garaje. El suelo va corrido hacia atrás en la profundidad para que no se asome sobre el asfalto.
 - **Los repositorios que mandó el autor** (Jolt, Terrain3D, FastNoise2, meshoptimizer y otros) son para Unreal, Godot o C++: se tomaron ideas, ningún código. Jolt para la web pesa más que todo el juego.
+
+### La luz (25‑dic; las doce técnicas que pidió el autor)
+Van todas al servicio de la tinta: la sombra se talla a gubia, no se difumina como en un juego realista. Están en `luz.js` (mapa, sombra, espejo y hoja final) y en `GLSL` de `comic.js`.
+
+| Técnica | Dónde | Campaña | Mundo abierto |
+|---|---|---|---|
+| Ruido, normales y rugosidad | `crearMapa`, `mapa`, `relieve`: una sola textura hecha al arrancar | Sí; la lata de los carros va pulida (`gLata`) | Sí, de cerca |
+| Oclusión | Al pie de los muros y bajo la cornisa (`materialEdificio`); los rincones de toda la pantalla solo en alto | Sí | Sí |
+| Sombra del sol | `sombra` y `solea` | Sí | La del motor |
+| Luz que pasa por las hojas, y luz de borde (Fresnel) | `cuerpo` | Sí | Sí |
+| Reflejo plano | `reflejo` y `espejo` | Calle mojada y el río (viaducto y valle) | No: no hay agua a la vista |
+| Cáusticas | `materialAgua` | El río | No, por lo mismo |
+| Bruma por altura, y rayos de sol | `aire` y la hoja final | Sí | Sí |
+| Resplandor | La hoja final: lo encendido se marca en el canal alfa | Ventanas, faros, neón y astro | Solo lo muy claro |
+| Tonos ACES | `cine`, dentro de `tinta` | Siempre | Siempre |
+
+- **Cuánto se gasta** lo dice `lujo`: 0 nada · 1 relieve, sombra, bruma y borde · 2 además reflejo y resplandor · 3 además rincones y sombra fina. Calidad baja, normal y alta arrancan en 0, 2 y 3. Si el celular pasa de 27 ms por cuadro, `ajustar` baja el lujo antes que la nitidez. En el nivel 2 la sombra y el espejo se turnan, uno por cuadro.
+- **Para mirar un nivel fijo:** `node herramientas/ver-noches.mjs <carpeta> 33:0:5 --lujo 3`. Solo sirve en el servidor de pruebas.
+- **Lo que no debe pasar:** un material nuevo de la campaña que no llame `tapa(vW)` o `aqui(vW)` se queda sin sombra ni bruma.
 
 ### Vertical y horizontal
 Todo cambio de tamaño del lienzo espera al próximo cuadro (`porMedir`): si se hace después de dibujar, la pantalla sale en negro un instante. En el mundo abierto parado la cámara va más atrás (`PARADO` en `escena.js`). En horizontal la portada corre el carro a la derecha del menú.

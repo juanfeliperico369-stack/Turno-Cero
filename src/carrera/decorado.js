@@ -1,7 +1,7 @@
 /* Turno Cero · src/carrera/decorado.js — viste una pista: la calle, el terreno y todo lo que la rodea según su bioma. Sale de
    la pista y una semilla, así que no pesa nada en el archivo y siempre queda igual. Se parte en trozos de pista para dibujar
    solo lo que está cerca. Ningún lugar, marca o persona real: los avisos son del mundo del juego. */
-import { THREE, U, GLSL, Pieza, contorno, material, materialSuelo, materialEdificio, color as C } from './comic.js';
+import { THREE, U, GLSL, Pieza, contorno, material, materialSuelo, materialEdificio, materialAgua, color as C } from './comic.js';
 import { enPista, indice, limitar, mezcla, azar } from './pista.js';
 
 import { vestirValle, FONDO, PLANO } from './valle.js';
@@ -123,10 +123,10 @@ const matAviso = () => new THREE.ShaderMaterial({ uniforms: { ...U, uT2: { value
 const matCalle = (p, col) => material({ side: THREE.DoubleSide, uniforms: { uCol: { value: C(col) }, uMedio: { value: p.medio }, uLargo: { value: p.largo }, uTipo: { value: p.tierra ? 1 : ['granfestival', 'festival'].includes(p.bioma) ? 2 : p.bioma === 'estadio' ? 3 : 0 }, uFarol: { value: ['ciudad', 'ladera', 'viaducto'].includes(p.bioma) ? 1 : 0 }, uDos: { value: ['autopista', 'recta_rio', 'recta_loma', 'recta_salina'].includes(p.id) ? 1 : 0 } },
   vert: 'attribute vec2 aSD; varying vec2 vS; varying vec3 vN,vW; varying float vD; void main(){ vS=aSD; vN=normal; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }',
   frag: GLSL + `uniform vec3 uCol; uniform float uMedio,uLargo; uniform int uTipo,uDos; uniform float uFarol; varying vec2 vS; varying vec3 vN,vW; varying float vD;
-void main(){ float s=vS.x,d=vS.y,a=abs(d),fino=smoothstep(170.,40.,vD); vec3 b=uCol; float brillo=0.;
+void main(){ aqui(vW); float s=vS.x,d=vS.y,a=abs(d),fino=smoothstep(170.,40.,vD); vec3 b=uCol; float brillo=0.;
  float g=ruido(vec2(d*1.3,s*.16)); b*=.94+.13*g; 
- if(uTipo==1){ float h=ruido(vec2(d*3.,s*.09)); b=mix(b,b*.8,step(.62,h)*fino); b=mix(b,b*.86,smoothstep(1.1,.7,abs(a-uMedio*.42))*.8); b=mix(b,b*1.12,step(.8,ruido(vW.xz*1.7))*fino); }
- else { b=mix(b,b*.86,smoothstep(1.,.5,abs(a-uMedio*.45))*.55); float gr=abs(ruido(vec2(d*.9+7.,s*.13))-.5); b=mix(b,uTinta,step(gr,.006)*fino*.55); b=mix(b,b*.8,step(.8,ruido(vec2(d*.4,s*.05)+3.))*.6);
+ if(uTipo==1){ float h=ruido(vec2(d*1.7,s*.42)); b=mix(b,b*.86,smoothstep(.56,.66,h)*fino); b=mix(b,b*.86,smoothstep(1.1,.7,abs(a-uMedio*.42))*.8); b=mix(b,b*1.12,step(.8,ruido(vW.xz*1.7))*fino); }
+ else { b=mix(b,b*.86,smoothstep(1.,.5,abs(a-uMedio*.45))*.55); float gr=abs(ruido(vec2(d*.9+7.,s*.13))-.5); b=mix(b,uTinta,step(gr,.006)*step(.6,ruido(vW.xz*.21+5.))*fino*.5); b=mix(b,b*.8,step(.8,ruido(vec2(d*.4,s*.05)+3.))*.6);
   vec3 lin=vec3(.96,.92,.82); float w=.09+.0012*vD; if(uTipo==0) lin=mix(lin,vec3(1.,.78,.25),step(a,1.));
   float centro=uDos==1?step(abs(a-uMedio/3.),w)*step(fract(s/9.),.5):(uTipo==3?0.:step(abs(a-.18),w*.8)*(uTipo==2?step(fract(s/8.),.55):1.));
   b=mix(b,lin,centro*.92*step(.16,ruido(vW.xz*2.1))); b=mix(b,vec3(.96,.92,.82),step(abs(a-uMedio+.45),w)*step(.14,ruido(vW.xz*1.9)));
@@ -135,8 +135,8 @@ void main(){ float s=vS.x,d=vS.y,a=abs(d),fino=smoothstep(170.,40.,vD); vec3 b=u
  }
  if(uFarol>0.){ float ls=(fract(s/15.)-.5)*15.; float po=1.-length(vec2(ls,(a-uMedio)*1.15))/8.5; b=mix(b,b*1.5+vec3(.34,.2,.06),step(.5,trama(clamp(po*1.1,0.,1.),uTrama*1.3))*uNoche*.6*fino); }
  float m=min(s,uLargo-s); if(uTipo!=1||true){ if(a<uMedio&&(s<1.6||(uLargo-s)<41.6&&(uLargo-s)>40.)) { vec2 q=floor(vec2(d,s*1.25)*1.25); b=mix(vec3(.08),vec3(.97),mod(q.x+q.y,2.)); } }
- vec3 c=iluminarPiso(b,normalize(vN),.36); if(uMojado>0.){ float ch=smoothstep(.46,.56,ruido(vW.xz*vec2(.13,.09)+2.)); vec3 lz=mix(uNiebla*1.5,uAcento,step(.6,ruido(vec2(d*1.6,s*.05+uT*.3)))*.75); c=mix(c,lz,ch*.62); c=mix(c,vec3(.85,1.,1.),step(.985,azar2(floor(vW.xz*3.)+floor(uT*9.)))*.6*fino); }
- c=mix(c,uAcento*1.25,brillo*.9); gl_FragColor=vec4(tinta(aire(c,vD)),1.); }` });
+ vec3 c=iluminarPiso(b,normalize(vN),.36); if(uMojado>0.){ float ch=smoothstep(.46,.56,ruido(vW.xz*vec2(.13,.09)+2.)); vec3 lz=mix(uNiebla*1.5,uAcento,step(.6,ruido(vec2(d*1.6,s*.05+uT*.3)))*.75); vec2 on=(mapa(vec3(0.,1.,0.),.25).xy-.5)*.035; c=mix(c,mix(lz,espejo(on,lz),.72*uEspejo),mix(.24*uEspejo,.66,ch)); c=mix(c,vec3(.85,1.,1.),step(.985,azar2(floor(vW.xz*3.)+floor(uT*9.)))*.6*fino); }
+ c=mix(c,uAcento*1.25,brillo*.9); gl_FragColor=vec4(tinta(aire(c,vD)),1.-brillo*.7); }` });
 const matLuz = () => new THREE.ShaderMaterial({ uniforms: { ...U }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying float vY,vD; void main(){ vY=position.y; vec4 v=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); vD=-v.z; gl_Position=projectionMatrix*v; }', fragmentShader: GLSL + 'varying float vY,vD; void main(){ if(uEstilo!=0&&uEstilo!=5&&uEstilo!=8) discard; float a=uNoche*.13*smoothstep(0.,6.,vY)*smoothstep(260.,60.,vD); a*=.6+.8*trama(.4,uTrama); gl_FragColor=vec4(vec3(1.,.72,.36)*a,1.); }' });
 
 /** El decorado de una pista. alcance: metros que se dibujan. calidad: 0 bajo · 1 normal · 2 alto. */
@@ -144,7 +144,7 @@ export function crearDecorado(p, { limite, calidad = 1, reves = false } = {}) {
   const grupo = new THREE.Group(), r = azar('deco-' + p.id), B = p.bioma, pal = PAL[B], aire = AIRE.has(B), trozo = B === 'aire' ? 72 : TROZO, col = q => q[Math.floor(r() * q.length)];
   const trozos = Array.from({ length: Math.ceil(p.n / trozo) }, () => ({ g: new THREE.Group(), cosas: {}, c: v3(0, 0, 0) })), mats = [], vivos = [];
   trozos.forEach((t, i) => { const m = indice(p, i * trozo + trozo / 2); t.c.set(p.x[m], p.y[m], p.z[m]); grupo.add(t.g); });
-  const M = m => (mats.push(m), m), suelo = M(materialSuelo()), solido = M(material()), linea = M(contorno()), edif = M(materialEdificio()), dobles = M(material({ side: THREE.DoubleSide }));
+  const M = m => (mats.push(m), m), suelo = M(materialSuelo()), solido = M(material()), linea = M(contorno()), edif = M(materialEdificio()), dobles = M(material({ side: THREE.DoubleSide })), agua = M(materialAgua());
 
   /* qué punto de la pista está más cerca */
   const Q = 40, hash = new Map(), kk = (a, b) => a * 73856 + b;
@@ -314,11 +314,11 @@ export function crearDecorado(p, { limite, calidad = 1, reves = false } = {}) {
   if (aire) {
     const nubes = (n, f) => { for (let i = 0; i < n; i++) { const s = r() * p.largo, d = f(), q = enPista(p, s, d, {}); pon('nube', Math.round(s / p.paso), q.x, q.y + (B === 'nubes' ? -14 - r() * 26 : 46 + r() * 40), q.z, r() * 6, 1.2 + r() * 3, col(['#ffffff', '#fff0e2', '#ffe2ea'])); } };
     if (B === 'nubes') { nubes(420 * densidad, () => (r() * 2 - 1) * 260); for (let i = 0; i < 90; i++) { const s = r() * p.largo, l = r() < 0.5 ? -1 : 1, q = enPista(p, s, l * (60 + r() * 80), {}); pon('nube', Math.round(s / p.paso), q.x, q.y + r() * 60, q.z, r() * 6, 2 + r() * 3, '#ffffff'); } }
-    else { nubes(60, () => (r() * 2 - 1) * 200); if (B === 'aire') vestirValle({ p, r, T, pon, edificio, cinta, franja, sitio, piso, cerca, libre, reservar, col, densidad, lado, trozoDe, matCalle, M, dobles, solido, linea, grupo, vivos, calidad, loc, pieza, quitar }); else for (const l of [-1, 1]) alLargo(60, s => casa(s, l * (44 + r() * 30), 14 + r() * 16, 14 + r() * 12, 50 + r() * 50, 2, col(['#c4713f', '#d08a4a', '#a85a35']))); if (B === 'airecanon') sembrar(['arbol', 'roca'], 26, 10, 120, { esc: 2, color: ['#a85a35'] }); }
+    else { nubes(60, () => (r() * 2 - 1) * 200); if (B === 'aire') vestirValle({ p, r, T, pon, edificio, cinta, franja, sitio, piso, cerca, libre, reservar, col, densidad, lado, trozoDe, matCalle, M, dobles, matAgua: agua, solido, linea, grupo, vivos, calidad, loc, pieza, quitar }); else for (const l of [-1, 1]) alLargo(60, s => casa(s, l * (44 + r() * 30), 14 + r() * 16, 14 + r() * 12, 50 + r() * 50, 2, col(['#c4713f', '#d08a4a', '#a85a35']))); if (B === 'airecanon') sembrar(['arbol', 'roca'], 26, 10, 120, { esc: 2, color: ['#a85a35'] }); }
   }
 
   /* el río canalizado: placas de concreto y el agua en el fondo */
-  if (B === 'viaducto') { const ri = p.cerrada ? -1 : 1, c = C('#a9a49c'), ag = C('#5f7f74'); cinta([[ri * (L + 30), -9.2, c], [ri * (L + 37), -13.4, c], [ri * (L + 38), -13.4, ag], [ri * (L + 50), -13.4, ag], [ri * (L + 51), -13.4, c], [ri * (L + 58), -9.2, c]], dobles); }
+  if (B === 'viaducto') { const ri = p.cerrada ? -1 : 1, c = C('#a9a49c'), ag = C('#5f7f74'); cinta([[ri * (L + 30), -9.2, c], [ri * (L + 37), -13.4, c], [ri * (L + 38), -13.5, c]], dobles); cinta([[ri * (L + 38), -13.4, ag], [ri * (L + 50), -13.4, ag]], agua); cinta([[ri * (L + 50), -13.5, c], [ri * (L + 51), -13.4, c], [ri * (L + 58), -9.2, c]], dobles); }
   /* el tren elevado, al lado de la vía; el cable, por encima de la loma */
   const via = { ciudad: ['avenida', 'centro', 'urbano'].includes(p.id) ? L + 13 : 0, viaducto: L + 12, aire: 50 }[B] || 0, rl = p.cerrada ? 1 : -1;
   if (via) {
@@ -352,7 +352,7 @@ export function crearDecorado(p, { limite, calidad = 1, reves = false } = {}) {
   }
 
   return {
-    grupo, trozos, piso, lotes: () => [...lotes.values()].flat(), chocan, solido, linea, alturaEn, cerca, natural, enTunel,
+    grupo, trozos, piso, lotes: () => [...lotes.values()].flat(), chocan, solido, linea, agua, suelos: [suelo, agua], nivelAgua: { viaducto: -13.4, aire: -FONDO - 4.3 }[B], alturaEn, cerca, natural, enTunel,
     mueve(t, s) { for (const f of vivos) f(t, s); },
     actualiza(x, z, alcance) { const a = alcance + trozo * p.paso * 0.62; for (const t of trozos) t.g.visible = (t.c.x - x) ** 2 + (t.c.z - z) ** 2 < a * a; },
     libera() { const piezas = new Set(Object.values(geo)); grupo.traverse(o => { if (o.geometry && !piezas.has(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); mats.forEach(m => m.dispose()); },

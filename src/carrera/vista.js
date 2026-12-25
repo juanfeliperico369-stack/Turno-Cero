@@ -3,9 +3,10 @@
 import { THREE, U, GLSL, Pieza, material, contorno, crearCielo, color as C } from './comic.js';
 import { vestir } from './ambiente.js';
 import { crearDecorado, pieza } from './decorado.js';
+import { crearLuz } from './luz.js';
 import { crearSueltos } from './sueltos.js';
 import { crearAuto, crearRuedas, formasTrafico, apariencia, APARIENCIA } from './autos.js';
-import { enPista, limitar, mezcla, angulo, azar } from './pista.js';
+import { ubicar, enPista, limitar, mezcla, angulo, azar } from './pista.js';
 import { CAMPOS } from './corrida.js';
 
 export const CAMARAS = ['tercera', 'general', 'cenital', 'panoramica'];
@@ -17,6 +18,7 @@ export function crearVista(lienzo) {
   R.debug.checkShaderErrors = !!location.port && !/rapido/.test(location.search);   /* revisar cada programa detiene la tarjeta: solo en el servidor de pruebas */
   const escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 0.3, 2600), cielo = crearCielo(); escena.add(cielo.mesh);
   const escenaG = new THREE.Scene(), camG = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
+  const luz = crearLuz(R); let lujo = 2;
   let ancho = 1, alto = 1, calidad = 1, escala = 1, mund = null, camara = 0, sacude = 0, ms = 16, tCal = 0;
 
   function medir() { const w = lienzo.clientWidth || innerWidth, h = lienzo.clientHeight || innerHeight, r = Math.min(devicePixelRatio || 1, calidad === 0 ? 1.25 : calidad === 1 ? 1.75 : 2) * escala; ancho = w; alto = h; R.setPixelRatio(r); R.setSize(w, h, false); U.uTrama.value = Math.max(3, 4.2 * r); uV.uRes.value.set(w * r, h * r); for (const c of [cam, camG]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
@@ -105,7 +107,7 @@ export function crearVista(lienzo) {
     if (mund.guia.visible) { const o = K.rivales[0]; mund.guia.position.set(o.x, o.y + mund.riv[0].v.forma.alto + 1.6 + Math.sin(U.uT.value * 5) * 0.15, o.z); mund.guia.rotation.y += dt * 3; }
     if (K.fase !== 'salida') { const g = mund.sueltos.paso(dt, [j, ...K.rivales]); if (g && !demo) { mund.tumbo = g; sacude = Math.max(sacude, 0.12); } } humos(dt, K, j); moverEfectos(dt); moverCamara(dt, K, j, demo); mund.deco.mueve(U.uT.value, j.s); mund.deco.actualiza(cam.position.x, cam.position.z, U.uLejos.value); cerrarLotes();
     const vk = limitar((j.v / (K.auto.vmax / 3.6) - 0.62) * 1.6, 0, 1); uV.uVel.value += ((camara === 0 && !demo ? vk * 0.55 + (K.manejo.nitroT > 0 ? 0.5 : 0) : 0) - uV.uVel.value) * Math.min(1, dt * 5); uV.uGolpe.value = Math.max(0, uV.uGolpe.value - dt * 7); rayas.visible = uV.uVel.value > 0.04 || uV.uGolpe.value > 0.5;
-    if (lluvia.visible) uL.uV.value.set(Math.sin(j.c) * j.v, 0, Math.cos(j.c) * j.v); R.clear(); R.render(escena, cam); ajustar(dt);
+    if (lluvia.visible) uL.uV.value.set(Math.sin(j.c) * j.v, 0, Math.cos(j.c) * j.v); pinta(j.x, j.y, j.z, mund.h, 0); ajustar(dt);
   }
   function humos(dt, K, j) {
     const a = mund.jug, sh = Math.sin(j.h), ch = Math.cos(j.h), F = a.v.forma, x = j.x - sh * F.largo * 0.42, z = j.z - ch * F.largo * 0.42, avion = a.v.clase === 'avion'; mund.tP += dt;
@@ -146,13 +148,23 @@ export function crearVista(lienzo) {
 
   /* ---- el grabado: la carrera completa desde el aire, con la mano ---- */
   const G = { h: 0, incl: 1.35, dist: 60, x: 0, z: 0, y: 0, sigue: true };
+  /* el orden de cada cuadro: primero la sombra y el espejo (en el nivel normal se turnan, uno por cuadro) y luego la escena */
+  const astro = v3(), aq = {};
+  function pinta(x, y, z, h, radio) {
+    const K = mund.corrida, vuela = K.auto.clase === 'avion', a = cielo.u.uAstro.value, D = mund.deco, moja = U.uMojado.value > 0, t = luz.turno, hay = D.nivelAgua !== undefined || moja; astro.set(a.x, a.y, a.z).normalize(); if (a.y < 0) astro.set(0, -1, 0);
+    if (!mund.marcado) { mund.marcado = true; luz.marcar(escena, { suelos: D.suelos }); }
+    U.uLujo.value = lujo; U.uBruma.value.set(lujo ? (moja ? 0.5 : { ladera: 0.3, ciudad: 0.3, viaducto: 0.42, monte: 0.55, flores: 0.45, aire: 0.42, canon: 0.3, tunel: 0.3 }[K.p.bioma] ?? 0.22) : 0, y - (vuela && D.nivelAgua ? -D.nivelAgua : 1));
+    if (!lujo) U.uSolP.value.set(0, 0); else if (lujo > 2 || !hay || t % 2 === 0 || !U.uSolP.value.y) { const q = vuela ? 240 : radio || 78, pie = vuela ? y - 26 : y; luz.sombra(escena, x + Math.sin(h) * q * 0.62, pie, z + Math.cos(h) * q * 0.62, q, lujo > 2 ? 2048 : 1024); }
+    if (lujo < 2 || !hay) U.uEspejo.value = 0; else if (lujo > 2 || t % 2 === 1) { ubicar(K.p, x, z, aq.i ?? null, aq); const w = Math.max(2, Math.round(ancho * R.getPixelRatio() / (lujo > 2 ? 2 : 3))), e = Math.max(2, Math.round(w * alto / ancho)), m = moja ? aq.pendiente || 0 : 0; if (!luz.reflejo(escena, cam, x, (aq.y ?? y) + (moja ? 0.02 : D.nivelAgua), z, -m * Math.sin(aq.h || 0), 1, -m * Math.cos(aq.h || 0), w, e)) U.uEspejo.value = 0; }
+    luz.pintar(escena, cam, lujo, astro);
+  }
   function cuadroGrabado(dt, t) {
     alDia(); if (cam.view?.enabled) cam.clearViewOffset();
     if (!mund) return; const { corrida: K } = mund, D = K.grabado, n = D.n * CAMPOS, max = Math.floor(D.datos.length / n) - 1, u = limitar(t * D.hz, 0, max), i = Math.floor(u), f = u - i, k = Math.min(max, i + 1); U.uT.value += dt; if (t < (G.t ?? 0)) mund.sueltos.reinicia(); G.t = t; const autos = [];
     for (let q = 0; q < D.n; q++) { const a = i * n + q * CAMPOS, b = k * n + q * CAMPOS, g = e => mezcla(D.datos[a + e], D.datos[b + e], f), o = { x: g(0), y: g(1), z: g(2), h: D.datos[a + 3] + angulo(D.datos[b + 3] - D.datos[a + 3]) * f, v: g(4), inclina: g(5), fuera: !D.datos[a + 6] }; autos.push(o); acomodar(q ? mund.riv[q - 1] : mund.jug, o, dt); if (!q) { G.jx = o.x; G.jy = o.y; G.jz = o.z; if (D.datos[a + 6] === 2 && Math.random() < 0.5) chispa({ x: o.x, y: o.y + 0.5, z: o.z, tam: 0.6, vida: 0.4, forma: est.forma, c: est.c }); } }
     if (dt > 0) mund.sueltos.paso(dt, autos); if (G.sigue) { G.x += (G.jx - G.x) * Math.min(1, dt * 6); G.y = G.jy; G.z += (G.jz - G.z) * Math.min(1, dt * 6); } if (mund.trafico) mund.trafico.forEach(T => (T.m.visible = T.k.visible = false)); mund.guia.visible = false;
     const ci = Math.cos(G.incl) * G.dist, si = Math.sin(G.incl) * G.dist; cam.up.set(0, 1, 0); if (G.incl > 1.5) cam.up.set(Math.sin(G.h), 0, Math.cos(G.h)); cam.position.set(G.x - Math.sin(G.h) * ci, G.y + si, G.z - Math.cos(G.h) * ci); const y0 = mund.deco.alturaEn(cam.position.x, cam.position.z) + 1.5; if (cam.position.y < y0) cam.position.y = y0; cam.lookAt(G.x, G.y, G.z); if (cam.fov !== 45) { cam.fov = 45; cam.updateProjectionMatrix(); } U.uAbre.value = 5; U.uJug.value.set(G.jx, G.jy + 1, G.jz);
-    moverEfectos(dt); mund.deco.mueve(U.uT.value, K.jugador.s); mund.deco.actualiza(G.x, G.z, U.uLejos.value + 60); cerrarLotes(); rayas.visible = false; R.clear(); R.render(escena, cam);
+    moverEfectos(dt); mund.deco.mueve(U.uT.value, K.jugador.s); mund.deco.actualiza(G.x, G.z, U.uLejos.value + 60); cerrarLotes(); rayas.visible = false; pinta(G.x, G.y, G.z, G.h, Math.max(60, Math.min(170, G.dist * 1.5)));
   }
   function abrirGrabado() { const j = mund.corrida.grabado.datos; Object.assign(G, { h: j[3] || 0, incl: 1.05, dist: 46, x: j[0], y: j[1], z: j[2], sigue: true, t: 0 }); mund.sueltos.reinicia(); part.length = 0; }
   const moverGrabado = { orbita(dx, dy) { G.h -= dx * 0.006; G.incl = limitar(G.incl + dy * 0.005, 0.12, 1.55); }, zoom(f) { G.dist = limitar(G.dist * f, 7, 190); }, mueve(dx, dy) { G.sigue = false; const e = G.dist * 0.0022, s = Math.sin(G.h), c = Math.cos(G.h); G.x += (c * dx + s * dy) * e; G.z += (-s * dx + c * dy) * e; }, sigue() { G.sigue = true; } };
@@ -162,22 +174,23 @@ export function crearVista(lienzo) {
   const piso = new THREE.Mesh(new Pieza().cilindro(4.6, 0.4, 0, -0.2, 0, 'y', '#2a2538', 0, 40).cilindro(4.2, 0.06, 0, 0.0, 0, 'y', '#efe5cf', 0, 40).cilindro(3.9, 0.08, 0, 0.0, 0, 'y', '#5a5470', 0, 40).geometria(), material()), pisoL = new THREE.Mesh(piso.geometry, contorno(1.4)); escenaG.add(piso, pisoL);
   let gar = null, giraG = 0.7, vG = 0.25; const luzG = { sol: v3(0.45, 0.75, 0.5).normalize() };
   function garaje(id, equipo, estilo) { if (gar) { escenaG.remove(gar.grupo); gar.libera(); } gar = crearAuto(id, apariencia(equipo)); escenaG.add(gar.grupo); U.uEstilo.value = estilo || 0; }
-  function cuadroGaraje(dt, { arriba: ar = 0.56, lado = 0, fondos } = {}) {
+  function cuadroGaraje(dt, { arriba: ar = 0.56, lado = 0, fondos, quieta = false } = {}) {
     alDia();
     if (!gar) return; U.uT.value += dt; const g = { s: U.uSol.value.clone(), l: U.uLuz.value.clone(), o: U.uSombra.value.clone(), n: U.uNiebla.value.clone(), f: U.uFuerza.value, x: U.uLejos.value, a: U.uAbre.value, m: U.uMojado.value }; U.uSol.value.copy(luzG.sol); U.uLuz.value.copy(C('#fff6e0')); U.uSombra.value.copy(C('#4a3f8a')); U.uNiebla.value.copy(C('#f7d9a0')); U.uFuerza.value = 0.6; U.uLejos.value = 900; U.uAbre.value = 0; U.uMojado.value = 0;
     if (fondos) { fondo.material.uniforms.uA.value.copy(C(fondos[0])); fondo.material.uniforms.uB.value.copy(C(fondos[1])); } giraG += vG * dt; vG += (0.25 - vG) * Math.min(1, dt * 1.2); const avion = gar.v.clase === 'avion', f = gar.v.forma; gar.grupo.position.y = avion ? 1.15 : 0; gar.grupo.rotation.y = giraG; if (gar.helice) gar.helice.rotation.z += dt * 6; if (gar.arcoiris) gar.u.uNeon.value.setHSL((U.uT.value * 0.25) % 1, 1, 0.6, THREE.LinearSRGBColorSpace);
-    fondo.material.uniforms.uAlto.value = alto > ancho ? 0.72 : 0.56; escenaG.add(ruedas.malla, ruedas.linea, sombras); ponerRuedas(gar, 0.3); sombra(0, 0.06, 0, giraG, f.ancho * 1.3, f.largo * 1.12); cerrarLotes(); const d = Math.max(f.largo, f.ancho * 1.05, 2.7) * (alto > ancho ? 3.5 * Math.min(1.25, alto / ancho / 1.75) : 2.5); camG.position.set(0, d * 0.32 + 0.7, d); camG.lookAt(0, f.alto * 0.45, 0); camG.setViewOffset(ancho, alto, lado * ancho, (ar - 0.5) * alto, ancho, alto); R.clear(); R.render(escenaG, camG); escena.add(ruedas.malla, ruedas.linea, sombras);
+    fondo.material.uniforms.uAlto.value = alto > ancho ? 0.72 : 0.56; escenaG.add(ruedas.malla, ruedas.linea, sombras); ponerRuedas(gar, 0.3); sombra(0, 0.06, 0, giraG, f.ancho * 1.3, f.largo * 1.12); cerrarLotes(); const d = Math.max(f.largo, f.ancho * 1.05, 2.7) * (alto > ancho ? 3.5 * Math.min(1.25, alto / ancho / 1.75) : 2.5); camG.position.set(0, d * 0.32 + 0.7, d); camG.lookAt(0, f.alto * 0.45, 0); camG.setViewOffset(ancho, alto, lado * ancho, (ar - 0.5) * alto, ancho, alto); U.uLujo.value = Math.min(1, lujo); U.uSolP.value.set(0, 0); U.uBruma.value.set(0, 0); luz.pintar(escenaG, camG, quieta ? 1 : lujo, null); escena.add(ruedas.malla, ruedas.linea, sombras);
     U.uSol.value.copy(g.s); U.uLuz.value.copy(g.l); U.uSombra.value.copy(g.o); U.uNiebla.value.copy(g.n); U.uFuerza.value = g.f; U.uLejos.value = g.x; U.uAbre.value = g.a; U.uMojado.value = g.m;
   }
   /** Una lámina quieta del vehículo, para la tienda y las viñetas. */
-  function retrato(id, equipo, w = 256, h = 160) { const g0 = gar, a0 = ancho, b0 = alto; garaje(id, equipo, U.uEstilo.value); giraG = 0.75; R.setPixelRatio(1); R.setSize(w, h, false); ancho = w; alto = h; camG.aspect = w / h; uV.uRes.value.set(w, h); cuadroGaraje(0); const url = lienzo.toDataURL('image/webp', 0.8); if (g0) { escenaG.remove(gar.grupo); gar = g0; escenaG.add(gar.grupo); } ancho = a0; alto = b0; medir(); return url; }
+  function retrato(id, equipo, w = 256, h = 160) { const g0 = gar, a0 = ancho, b0 = alto; garaje(id, equipo, U.uEstilo.value); giraG = 0.75; R.setPixelRatio(1); R.setSize(w, h, false); ancho = w; alto = h; camG.aspect = w / h; uV.uRes.value.set(w, h); cuadroGaraje(0, { quieta: true }); const url = lienzo.toDataURL('image/webp', 0.8); if (g0) { escenaG.remove(gar.grupo); gar = g0; escenaG.add(gar.grupo); } ancho = a0; alto = b0; medir(); return url; }
 
   /* la calidad se ajusta sola para no bajar de 30 cuadros */
-  function ajustar(dt) { ms += (dt * 1000 - ms) * 0.05; tCal += dt; if (tCal < 2.5) return; tCal = 0; if (ms > 27 && escala > 0.55) { escala = Math.max(0.55, escala * 0.86); porMedir = true; } else if (ms < 17.6 && escala < 1) { escala = Math.min(1, escala * 1.08); porMedir = true; } }
+  const fijo = location.port ? /lujo=(\d)/.exec(location.search)?.[1] : null;   /* solo en el servidor de pruebas: mirar un nivel sin que el regulador lo baje */
+  function ajustar(dt) { if (fijo) { lujo = +fijo; return; } ms += (dt * 1000 - ms) * 0.05; tCal += dt; if (tCal < 2.5) return; tCal = 0; if (ms > 27 && lujo > 0) { lujo--; ms = 22; return; } if (ms > 27 && escala > 0.55) { escala = Math.max(0.55, escala * 0.86); porMedir = true; } else if (ms < 17.6 && escala < 1) { escala = Math.min(1, escala * 1.08); porMedir = true; } }
   let porMedir = false; addEventListener('resize', () => { porMedir = true; }); medir();   /* al girar el teléfono se mide y se dibuja en el mismo cuadro: nunca se ve en negro */
   const alDia = () => { if (!porMedir) return false; porMedir = false; medir(); return true; };
   return {
     R, U, CAMARAS, montar, desmontar, cuadro, evento, cuadroGrabado, abrirGrabado, moverGrabado, garaje, cuadroGaraje, /* en pausa no se dibuja, salvo que giren el teléfono */ quieto() { if (porMedir && mund && !mund.compila) cuadro(0.0001); }, retrato, medir, fijarEstela, girarGaraje(dx) { vG = limitar(dx * 0.9, -6, 6); giraG += dx * 0.012; },
-    fijarClases(V) { for (const v of V) crearClase[v.id] = v.clase; }, fijarCalidad(q) { calidad = q; escala = 1; medir(); }, fijarEstilo(e) { U.uEstilo.value = e; }, tumbo() { const g = mund?.tumbo || 0; if (g) mund.tumbo = 0; return g; }, get camara() { return camara; }, set camara(q) { camara = q; }, get mundo() { return mund; }, get ms() { return ms; }, /* ya bajó la nitidez hasta el fondo y aun así va por debajo de 30 cuadros */ get apurada() { return escala <= 0.55 && ms > 32; }, foto() { R.render(escena, cam); return lienzo.toDataURL('image/jpeg', 0.85); }, info: () => R.info.render,
+    fijarClases(V) { for (const v of V) crearClase[v.id] = v.clase; }, fijarCalidad(q) { calidad = q; escala = 1; lujo = fijo ? +fijo : [0, 2, 3][q] ?? 2; luz.soltar(); medir(); }, fijarEstilo(e) { U.uEstilo.value = e; }, tumbo() { const g = mund?.tumbo || 0; if (g) mund.tumbo = 0; return g; }, get camara() { return camara; }, set camara(q) { camara = q; }, get mundo() { return mund; }, get ms() { return ms; }, /* ya bajó la nitidez hasta el fondo y aun así va por debajo de 30 cuadros */ get apurada() { return escala <= 0.55 && ms > 32; }, get lujo() { return lujo; }, foto() { luz.pintar(escena, cam, lujo, astro); return lienzo.toDataURL('image/jpeg', 0.85); }, info: () => R.info.render,
   };
 }
