@@ -9,7 +9,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), mal = [];
-const js = d => fs.readdirSync(path.join(RAIZ, d), { recursive: true }).filter(f => /\.m?js$/.test(f) && !/node_modules|android/.test(f)).map(f => path.join(RAIZ, d, f));
+const js = d => fs.readdirSync(path.join(RAIZ, d), { recursive: true }).filter(f => /\.m?js$/.test(f) && !/node_modules|android|escritorio.juego/.test(f)).map(f => path.join(RAIZ, d, f));
 const fuentes = js('src'), herramientas = js('herramientas');
 
 for (const f of [...fuentes, ...herramientas]) {

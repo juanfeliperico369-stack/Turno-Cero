@@ -17,3 +17,7 @@ export async function abrir(viewport, { raiz = RAIZ, pagina = '', ...mas } = {})
   p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error') errores.push(m.text()); });
   return { p, errores, url: `http://localhost:${srv.address().port}/${pagina}`, cierra: async () => { await nav.close(); srv.close(); } };
 }
+/** Lo que se mide en cada pantalla: nada se sale por los lados, ningún texto se corta y todo botón se deja tocar (44 px). */
+export async function medir(p) {
+  return p.evaluate(() => { const o = []; for (const b of document.querySelectorAll('#pantalla button,#pantalla a,#pantalla select,#pantalla input:not([type=file]),#hud:not([hidden]) button')) { const c = b.getBoundingClientRect(); if (!c.width) continue; if (c.height < 43.5 || c.width < 43.5) o.push('chico ' + Math.round(c.width) + '×' + Math.round(c.height) + ' ' + b.textContent.trim().slice(0, 24)); if (!b.closest('.fichas') && (c.left < -1 || c.right > innerWidth + 1)) o.push('fuera ' + b.textContent.trim().slice(0, 24)); if (!b.classList.contains('pu') && b.scrollWidth > b.clientWidth + 2) o.push('texto cortado ' + b.textContent.trim().slice(0, 24)); } if (document.documentElement.scrollWidth > innerWidth) o.push('la página se desborda'); return o; });
+}

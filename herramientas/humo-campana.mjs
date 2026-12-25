@@ -3,13 +3,13 @@
    `TURNO_CERO.estado()` solo se lee. Falla con errores en la consola, algo que se sale de la pantalla o un botón menor de 44 px.
    Uso: node herramientas/humo-campana.mjs [carpeta de capturas] [carpeta armada por construir-web.mjs]   (necesita Playwright con Chromium; no corre en la CI) */
 import { join } from 'node:path';
-import { abrir } from './servir.mjs';
+import { abrir, medir } from './servir.mjs';
 const [dir, raiz] = process.argv.slice(2), { p, errores, cierra, url } = await abrir({ width: 412, height: 860 }, raiz ? { raiz } : {});
 const est = () => p.evaluate(() => window.TURNO_CERO?.estado()), foto = n => dir && p.screenshot({ path: join(dir, n + '.png') }), mal = [];
 const toca = q => p.click(`[data-a="${q}"]:visible`, { timeout: 8000 }), pantalla = q => p.waitForFunction(x => window.TURNO_CERO?.estado().pantalla === x, q, { timeout: 60000 });
 /* lo que se mide en cada pantalla: nada se sale por los lados y todo botón se deja tocar */
 async function mide(n) {
-  const r = await p.evaluate(() => { const o = []; for (const b of document.querySelectorAll('#pantalla button,#pantalla a,#pantalla select,#pantalla input:not([type=file]),#hud:not([hidden]) button')) { const c = b.getBoundingClientRect(); if (!c.width) continue; if (c.height < 43.5 || c.width < 43.5) o.push('chico ' + Math.round(c.width) + '×' + Math.round(c.height) + ' ' + b.textContent.trim().slice(0, 24)); if (!b.closest('.fichas') && (c.left < -1 || c.right > innerWidth + 1)) o.push('fuera ' + b.textContent.trim().slice(0, 24)); if (!b.classList.contains('pu') && b.scrollWidth > b.clientWidth + 2) o.push('texto cortado ' + b.textContent.trim().slice(0, 24)); } if (document.documentElement.scrollWidth > innerWidth) o.push('la página se desborda'); return o; });
+  const r = await medir(p);
   r.forEach(x => mal.push(n + ': ' + x)); await foto(n);
 }
 async function correr(espera = 420000) {
