@@ -56,7 +56,7 @@ El autor (20‑dic): «haz lo que mejor convenga». Las propuestas quedan **adop
 | 19‑dic | Forma de trabajar: profesional, original, divertido; ahorro; plan vivo; relevo al día | `PLAN-FASES.md` (modo de trabajo), la skill `turno-cero` | Completado |
 | 20‑dic | Repositorio propio `Turno-Cero` | T1.0b | Completado |
 | 20‑dic | Plan único con el motor: cada IA en su fase | § 3b | Completado |
-| 22‑dic | Estabilizar y mejorar: unir lo de todas las secciones y arrancar la T1 | PR #2, #3 y #4 unidos en una rama; un solo plan (este); el arreglo de la carga | En proceso |
+| 22‑dic | Estabilizar y mejorar: unir lo de todas las secciones y arrancar la T1 | PR #2, #3 y #4 unidos en una rama; un solo plan (este); el arreglo de la carga | Completado: PR #6 unido en `main` (22‑dic); CI y revisión rápida en verde |
 
 ## 5. Lo que queda pendiente fuera de la T1
 | Qué | Estado |
