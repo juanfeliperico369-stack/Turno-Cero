@@ -3,6 +3,18 @@
 ## 25-dic-2026 · El rediseño, las placas y la optimización · el Claude de Turno Cero
 - **Qué:** letras, interfaz, elenco, garaje y mundo abierto con estilo de letrero de taller (`docs/RELEVO-TURNO-CERO.md`, «El estilo»). Las placas ganadas ahora se ven en el carro, con frases en el vidrio de atrás. El garaje horizontal ya no queda tapado por el panel.
 - **Optimización:** el juego pesa 1393 KB (antes 1602). Los dibujos se compilan en segundo plano antes de arrancar, no a mitad de la carrera; esa ganancia no se pudo medir aquí, porque el navegador de pruebas no compila en paralelo.
+- **Unión:** `main` traía la 0.3.0 de otra sesión, hecha en paralelo sobre la misma base. Quedó esta versión, con lo suyo que faltaba (la lista, en el relevo § 0). La partida guardada usa la misma llave: nadie pierde avance.
+- **Verificado:** las cien noches abren y se ganan en la simulación; la noche 100 se corre entera hasta el final; las diez lenguas caben. **Sin comprobar:** teléfono real, oído humano y hablantes de cada lengua.
+- **Firma:** — el Claude de Turno Cero
+
+## 25-dic-2026 · Siete idiomas y los planes (0.3.0) · el Claude de Turno Cero
+- **Qué:** inglés, portugués, francés, ruso, chino y japonés; la edición de Google Play con anuncios y compras, armada aparte; el instalador de Windows corregido; `NEGOCIO.md`, `LANZAMIENTO.md` y `COMUNIDAD.md`; la Biblia al día.
+- **Verificado:** `revisar.mjs` (cada idioma completo), las pantallas en ruso, chino, japonés y francés, y el armado de Windows. Sin comprobar: anuncios y compras en un celular, y la lectura de nativos.
+- **Firma:** — el Claude de Turno Cero
+
+## 25-dic-2026 · La campaña ya se juega (0.2.0) · el Claude de Turno Cero
+- **Qué:** `principal.js` y `pantallas.js` unen las piezas; `index.html` es la campaña y `mundo.html` el mundo abierto. HTML único, escritorio para tres sistemas, privacidad, botón «atrás» del celular y dificultad ajustada.
+- **Verificado:** `revisar.mjs`, `simular-campana.mjs`, `humo.mjs` (la página, el HTML único sin internet y el mundo) y el escritorio de Linux. Sin comprobar: un teléfono real y el sonido.
 - **Firma:** — el Claude de Turno Cero
 
 ## 25-dic-2026 · Las piezas de la campaña de cien noches · el Claude de Turno Cero

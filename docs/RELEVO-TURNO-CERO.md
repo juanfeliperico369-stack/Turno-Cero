@@ -24,7 +24,8 @@
 | Oírlo | Medido (nada mudo ni saturado); **nadie lo ha oído** |
 | 30 fps en un Android de gama media | **Sin medir en un teléfono.** El código gasta de 6 a 9 ms por cuadro con el procesador frenado 4 veces (`node herramientas/medir-cuadro.mjs 4 1 57`); falta la tarjeta gráfica. La nitidez y el detalle bajan solos, y la pausa muestra los fps |
 | Publicar la 0.9.0 (PR a `main`) | Autorizado por el autor el 25‑dic; el resultado, en la bitácora |
-| Edición `movil`: AdMob 8.x, `cordova-plugin-purchase` y AAB | No completado: espera las cuentas y la decisión de los anuncios |
+| Edición `movil` (Google Play): AdMob, compras y AAB sin firmar | En proceso: se arma con `herramientas/android/tienda.mjs` y lo prueba `tienda.yml`; falta probarla con las cuentas del autor |
+| Unir las dos versiones | Completado: otra sesión hizo la 0.2.0 y la 0.3.0 en paralelo. Se conserva esta (0.9.0, más completa) y de aquella se trajeron la edición de Google Play, `NEGOCIO.md`, `COMUNIDAD.md`, `LANZAMIENTO.md`, la simulación y los obstáculos de las carreras de avión |
 | El motor 6.3.0 | Completado: traído de `motorcity` `3399ba8` y probado en los dos juegos. La 6.4.0 está en dos PR de su sección (#105 y #106), sin unir |
 | Compartir la skill `turno-cero` a los otros repositorios | Completado en la rama de trabajo de `motorcity`, `BicicletasUno`, `MetroZero` y `RunRunZero`, sin PR; `Run-City` es solo lectura |
 
@@ -54,7 +55,7 @@ Pedido del autor: que no parezca hecho por una IA. La idea es **el letrero pinta
 ### Las decisiones
 - **El APK de la página usa la edición `descarga`:** anuncios inventados de la casa, sin red ni datos. Los de verdad van solo en `movil`.
 - **`publicar.yml` publica solo desde `main`**; en otra rama es un ensayo.
-- El negocio, el lanzamiento, la comunidad y la privacidad: `docs/LANZAMIENTO.md`.
+- El negocio, `docs/NEGOCIO.md`; el lanzamiento, las ediciones y la privacidad, `docs/LANZAMIENTO.md`; la comunidad, `docs/COMUNIDAD.md`.
 - La tienda de Amazon para teléfonos Android cerró el 20‑ago‑2025; quedan Fire TV y las tabletas Fire. En Google Play el apoyo va como compra; el enlace de donación, solo en la página.
 - **La competencia:** hay una beta gratuita de Medellín en moto, para mayores de 18. Lo nuestro es otra cosa: historia, cien noches, +12 y estilo de cómic. No se copia nada de ella.
 

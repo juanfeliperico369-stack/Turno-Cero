@@ -69,6 +69,8 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
   }
   if (modo === 'aros') for (let s = 260, q = 0; s < p.largo - 120; s += 150 + r() * 60, q++) cosas.push({ tipo: 'aro', s, d: (r() * 2 - 1) * p.medio * 0.55, alt: 8 + r() * 24, hecho: 0 });
   if (modo === 'esquivar') for (let s = 220; s < p.largo - 60; s += nivel.cada || 42) cosas.push({ tipo: r() < 0.45 ? 'globo' : r() < 0.6 ? 'dron' : 'fuego', s, d: (r() * 2 - 1) * p.medio * 0.7, alt: 6 + r() * 26, hecho: 0, fase: r() * 6.28 });
+  /* las carreras del aire también tienen qué esquivar, y aros que cargan el nitro: volar derecho no gana */
+  if (vuela && modo !== 'aros' && modo !== 'esquivar') for (let s = 240, q = 0; s < p.largo - 80; s += 62 + r() * 24, q++) cosas.push(q % 4 === 3 ? { tipo: 'aro', s, d: (r() * 2 - 1) * p.medio * 0.5, alt: 8 + r() * 22, hecho: 0 } : { tipo: r() < 0.7 ? 'globo' : 'dron', s, d: (r() * 2 - 1) * p.medio * 0.24, alt: 11 + r() * 7, hecho: 0, fase: r() * 6.28 });
   const aros = cosas.filter(q => q.tipo === 'aro').length;
 
   /* ---- las metas (1, 2 y 3 estrellas) ---- */
@@ -95,7 +97,7 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
     let e = 0;
     if (gano) {
       e = 1;
-      if (modo === 'crono') e = C.t <= metas[2] ? 3 : C.t <= metas[1] ? 2 : 1;
+      if (modo === 'crono') e = C.t <= metas[2] && j.golpes <= 2 ? 3 : C.t <= metas[1] ? 2 : 1;
       else if (modo === 'derrape') e = j.puntos >= metas[2] ? 3 : j.puntos >= metas[1] ? 2 : 1;
       else if (modo === 'aros') e = j.aros >= metas[2] ? 3 : j.aros >= metas[1] ? 2 : 1;
       else if (modo === 'trafico') e = j.casis >= metas[2] && j.vida === 3 ? 3 : j.casis >= metas[1] ? 2 : 1;
@@ -146,8 +148,8 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
       const sg = Math.sign(L.d), rel = angulo(j.c - L.h), vn = Math.abs(Math.sin(rel)) * j.v;
       const q = enPista(p, L.s, sg * limite, mira); j.x = q.x; j.z = q.z; L.d = sg * limite;
       if (-Math.sin(rel) * sg > 0) {   /* iba hacia el muro (la derecha es rumbo que baja) */
-        if (vn > 5 && j.inmune <= 0) { j.golpes++; j.inmune = 0.7; ev('choque', vn); perderCombo(); }
-        j.v *= 1 - Math.min(0.42, vn / 45); const al = L.h - sg * -0.03; j.c = al; j.h = al + angulo(j.h - al) * 0.3;
+        if (vn > 5 && j.inmune <= 0) { j.golpes++; j.inmune = 0.7; ev('choque', vn); perderCombo(); j.v *= 0.74; }
+        j.v *= 1 - Math.min(0.5, vn / 30); const al = L.h - sg * -0.03; j.c = al; j.h = al + angulo(j.h - al) * 0.3;
       }
     }
     j.i = L.i; j.d = L.d; j.k = L.k; j.y = L.y; j.pend = L.pendiente; j.fuera = fuera; avanzar(j, L.s);
@@ -195,7 +197,7 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
       if (o.hecho || Math.abs(o.s - s) > 14) continue;
       const dx = o.d - j.d, da = o.alt + (o.mov || 0) - j.alt;
       if (o.tipo === 'aro') { if (o.s <= s) { const ok = Math.hypot(dx, da) < 7.5; o.hecho = ok ? 1 : -1; if (ok) { j.aros = (j.aros || 0) + 1; man.nitro = Math.min(1, man.nitro + 0.12); ev('aro', j.aros); } else ev('aroPerdido'); } }
-      else if (Math.abs(o.s - s) < 4) { const e = Math.hypot(dx, da); if (e < 3.6 && j.inmune <= 0) { o.hecho = -1; j.golpes++; j.vida--; j.inmune = 1.6; j.v *= 0.7; ev('choque', 14); if (j.vida <= 0 && modo === 'esquivar') terminar(false, 'vidas'); } else if (e < 7 && !o.rozo) { o.rozo = 1; j.casis++; casiYa = true; ev('casi'); } }
+      else if (Math.abs(o.s - s) < 4) { const e = Math.hypot(dx, da); if (e < 3.6 && j.inmune <= 0) { o.hecho = -1; j.golpes++; j.vida--; j.inmune = 1.6; j.v *= 0.55; ev('choque', 14); if (j.vida <= 0 && modo === 'esquivar') terminar(false, 'vidas'); } else if (e < 7 && !o.rozo) { o.rozo = 1; j.casis++; casiYa = true; ev('casi'); } }
     }
   }
 

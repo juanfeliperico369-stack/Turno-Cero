@@ -1,8 +1,20 @@
-# Turno Cero · el negocio y el lanzamiento, en corto (25‑dic‑2026)
+# Turno Cero · el lanzamiento escalonado (25‑dic‑2026)
 
-El mercado y los riesgos, a fondo: `MERCADO-FUTURO-Y-LANZAMIENTO.md`. Aquí va lo que cambia con la campaña de cien noches.
+> Cada escalón se abre cuando el anterior cumple su **puerta**. Las fechas son una propuesta; las puertas, no: si algo no cumple, se arregla antes de seguir. El detalle del dinero: `NEGOCIO.md`. La gente: `COMUNIDAD.md`.
 
-## 1. Las ediciones
+| Escalón | Cuándo | Qué sale | La puerta para seguir |
+|---|---|---|---|
+| **0 · En casa** | Fin de diciembre | La campaña completa en web, APK y computador (ya está) | Tú juegas las diez primeras noches en tu celular y lo apruebas; cinco conocidos la juegan sin que les expliques |
+| **1 · La loma** | Enero de 2027 | Página oficial abierta y grupo de probadores | 30 personas la prueban; 4 de cada 10 pasan de la noche 5; nada se cierra solo |
+| **2 · Prueba cerrada** | Febrero | Google Play con al menos 12 probadores durante 14 días seguidos | La prueba completa, los anuncios y las compras funcionando de verdad |
+| **3 · Colombia** | Marzo | Google Play solo en Colombia; página de Steam para listas de deseos | 30 fps en gama media; menos del 1 % de sesiones con cierre; 4,3 estrellas o más |
+| **4 · América Latina y Brasil** | Abril y mayo | Los demás países de la región; gamescom latam (22 al 25 de abril) | 15 % vuelve al día siguiente; 2 000 listas de deseos |
+| **5 · El mundo y App Store** | Junio | Todos los idiomas; demo en el Steam Next Fest (14 al 21 de junio) | Traducciones revisadas por nativos; 5 000 listas de deseos |
+| **6 · Computador de pago** | Septiembre u octubre | Steam, Epic y Microsoft Store el mismo día | — |
+
+**Por qué así:** tu competencia ya tiene público, así que lo gratis sale primero y rápido. Lo de pago espera a juntar listas de deseos, que es lo que decide cómo le va en Steam.
+
+## Las ediciones
 | Edición | Dónde | Qué trae | Datos personales |
 |---|---|---|---|
 | `web` | Página oficial | Todo se puede abrir gratis; descargas y donación | Ninguno |
@@ -10,42 +22,42 @@ El mercado y los riesgos, a fondo: `MERCADO-FUTURO-Y-LANZAMIENTO.md`. Aquí va l
 | `movil` | Google Play y App Store | Gratis; anuncios de verdad (uno por noche ganada) y compras | Los usa la red de anuncios: pide consentimiento y otra política |
 | `pago` | Steam, Epic, Microsoft Store | Todo abierto, sin anuncios | Ninguno |
 
-## 2. La simulación del primer año
-Se corre con `node herramientas/simular-negocio.mjs`. **Los datos de entrada son supuestos, no mediciones**; se cambian en el archivo.
-
-| Caso | Descargas | Anuncios | Compras | Versión de pago | Total, antes de impuestos |
-|---|---|---|---|---|---|
-| Prudente | 20.000 | US$135 | US$157 | US$314 | **US$605** |
-| Medio | 120.000 | US$2.165 | US$2.691 | US$2.512 | **US$7.367** |
-| Bueno | 600.000 | US$24.008 | US$26.908 | US$16.744 | **US$67.660** |
-
-Lo que enseña:
-- **Con pocas descargas, los anuncios casi no pagan** (US$135) y son lo único que obliga a recoger datos. Conviene lanzar sin ellos y ponerlos cuando haya público.
-- Pesan sobre todo las descargas y cuántas noches juega cada persona: la comunidad va antes que la tienda.
-
-## 3. El lanzamiento, por escalones
-| Paso | Qué | Se pasa al siguiente cuando | Estado |
-|---|---|---|---|
-| 1 | Página oficial y APK: la 0.9.0 | El autor la jugó en su teléfono y la oyó | Espera al autor |
-| 2 | Prueba con 20 a 50 personas; se corrige | Más de la mitad pasa la noche 10 y nadie reporta un cierre | No completado |
-| 3 | itch.io y las descargas de escritorio | La página tiene visitas constantes | No completado |
-| 4 | Google Play: prueba cerrada y salida en Colombia | Calificación de 4,2 o más y sin cierres graves | No completado |
-| 5 | Google Play en todos los países, con los 10 idiomas revisados por hablantes | | No completado |
-| 6 | Steam y las demás tiendas de pago; App Store | | No completado |
-
-## 4. La comunidad
-- **Dónde:** un canal de videos cortos y un Discord. Una sola persona los puede llevar.
-- **Qué se publica:** la repetición de una carrera por semana (el juego ya la graba y tiene cámara libre), una viñeta de la historia y un reto: «la noche 22, sin una sola caída».
-- **Lo que no se hace:** compararse con otros juegos, usar sus nombres ni prometer fechas.
-- **Quien reporta un fallo** sale en los créditos con su apodo, si quiere.
-
-## 5. La privacidad
+## La privacidad
 - La política está en `privacidad.html` y dice la verdad de hoy: no se recoge ningún dato y la partida vive en el aparato.
 - **La edición `movil` la cambia:** la red de anuncios usa el identificador del teléfono. Antes de publicarla hacen falta una política nueva, el consentimiento y la ficha de datos de cada tienda.
 - El juego es para mayores de 12: así se declara la edad en las tiendas.
 
-## 6. Lo que decide el autor
-1. ¿Se lanza sin anuncios de verdad (recomendado) o con ellos?
-2. Las cuentas de las tiendas y el enlace de donación.
-3. Activar Pages (rama `gh-pages`) para que la página exista.
-4. La firma propia del APK, como secreto del repositorio.
+## Lo que solo puedes hacer tú
+| Qué | Para qué | Cuesta |
+|---|---|---|
+| Activar Pages: Settings → Pages → rama `gh-pages` | Que abra la página oficial | Gratis |
+| Verificar tu identidad de desarrollador de Android | Que la APK se siga instalando en 2027 | Gratis |
+| Cuenta de Google Play | Escalón 2 | US$ 25, una vez |
+| Cuenta de AdMob y sus dos identificadores | Que los anuncios paguen | Gratis |
+| Enlace de donación | El botón «Donar» de la web | Según el servicio |
+| Steam | Escalón 3 | US$ 100 por juego |
+| App Store | Escalón 5; además hace falta un Mac | US$ 99 al año |
+| Epic Games Store | Escalón 6 | US$ 100 por juego |
+| Registro de la obra (DNDA) y de la marca (SIC) | Antes del escalón 3 | Consultar tarifas |
+| Contador | Antes de la primera venta | — |
+
+Verifica los precios al abrir cada cuenta: cambian.
+
+## Amazon
+Amazon **cerró su tienda para celulares Android el 20 de agosto de 2025**. Solo queda para sus aparatos Fire, así que va al final, si vale la pena. [Fuente](https://techcrunch.com/2025/02/20/amazon-is-shutting-down-its-app-store-on-android/).
+
+## La ficha de la tienda
+- **Nombre:** Turno Cero
+- **Frase corta (es):** Cien noches de carreras en Medellín, en estilo cómic. Gratis y sin conexión.
+- **Frase corta (en):** A hundred nights of comic-style racing in Medellín. Free and offline.
+- **Texto largo (es):** Una noche, el carro de un cliente amaneció con un rayón. Ahora el taller tiene cien noches para pagar la deuda y encontrar las diez piezas de La Cero, el carro que armó tu mamá antes de desaparecer. Corre piques, derrapes, fugas y contrarrelojes por las lomas, la autopista, el túnel, el óvalo y el cielo. Maneja carros, motos, monoplazas y aviones. Gana 150 premios jugando: nadie compra la victoria. Tu partida se queda en tu aparato.
+- **Texto largo (en):** One night, a customer’s car woke up with a scratch. Now the garage has a hundred nights to pay the debt and find the ten parts of La Cero, the car your mother built before she disappeared. Run drag races, drifts, getaways and time trials through hillsides, freeways, a tunnel, an oval and the open sky. Drive cars, bikes, formula racers and planes. Win 150 prizes by playing: nobody buys a victory. Your save stays on your device.
+- **Edad:** 12 o más. **Categoría:** carreras. **Declarar:** contiene anuncios y compras.
+- **Los productos para copiar en la consola:** `node herramientas/productos-tienda.mjs > productos.csv` (154).
+
+## El día de cada salida
+1. Las pruebas en verde y una hora de juego en un celular modesto.
+2. Subir primero al 10 % de la gente, y al 100 % a los tres días si no hay cierres.
+3. Un video nuevo ese día, no una captura.
+4. Contestar todos los comentarios las primeras 48 horas.
+5. Arreglo grave: versión nueva el mismo día. Lo demás, el viernes.
