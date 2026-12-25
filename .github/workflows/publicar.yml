@@ -162,7 +162,8 @@ jobs:
 
   publicar:
     needs: [version, apk, escritorio]
-    if: github.ref == 'refs/heads/main'
+    # a GitHub a veces le faltan computadores Mac: eso no frena lo demás. Al repetir el trabajo de macOS, este vuelve a correr y suma su descarga
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -175,5 +176,8 @@ jobs:
         shell: bash
         run: |
           v="${{ needs.version.outputs.version }}"
+          test -f todo/TurnoCero.apk && test -f todo/TurnoCero-Windows.zip && test -f todo/TurnoCero-Linux.zip
+          test -f todo/TurnoCero-macOS.zip || echo "::warning::Falta la descarga de macOS: repite ese trabajo cuando haya computadores Mac disponibles."
+          if gh release view "v${v}-${GITHUB_RUN_NUMBER}" >/dev/null 2>&1; then gh release upload "v${v}-${GITHUB_RUN_NUMBER}" todo/* --clobber; exit 0; fi
           gh release create "v${v}-${GITHUB_RUN_NUMBER}" todo/* --target "$GITHUB_SHA" --latest \
             --title "Turno Cero ${v}" --notes "Turno Cero ${v}: la campaña de cien noches. Android: descarga TurnoCero.apk e instálalo. Computador: descomprime el de tu sistema y abre TurnoCero (no lleva firma de tienda, así que el sistema puede pedir confirmación). TurnoCero.html es la campaña en un solo archivo, sin internet. La web: https://juanfeliperico369-stack.github.io/Turno-Cero/"
