@@ -83,7 +83,8 @@ export function crearVista(lienzo) {
   function acomodar(a, o, dt, giro = 0) {
     a.grupo.visible = !o.fuera; if (o.fuera) return; a.grupo.position.set(o.x, o.y, o.z); a.grupo.rotation.set(-Math.atan(o.pend || 0), o.h, 0, 'YXZ'); const cl = a.v.clase, avion = cl === 'avion';
     a.cuerpo.rotation.z = cl === 'moto' || avion ? -(o.inclina || 0) : (o.inclina || 0) * 0.7; a.cuerpo.rotation.x = avion ? (o.cabeceo || 0) : (o.cabecea || 0) + (a.vA !== undefined ? limitar((a.vA - o.v) / Math.max(dt, 0.008) * 0.0022, -0.045, 0.045) : 0); a.vA = mezcla(a.vA ?? o.v, o.v, 0.35);
-    a.cuerpo.position.y = avion ? 0 : Math.sin(U.uT.value * 31 + o.x) * Math.min(0.018, o.v * 0.0004) * (mund?.p.tierra ? 3 : 1); a.gira += o.v * dt; if (a.helice) a.helice.rotation.z += dt * 40; ponerRuedas(a, giro); const f = a.v.forma; if (!avion) sombra(o.x, o.y, o.z, o.h, f.ancho * 1.35, f.largo * 1.16);
+    const cab = cl === 'moto' ? (o.caballo || 0) * 0.95 : 0; if (cab) a.cuerpo.rotation.x -= cab;
+    a.cuerpo.position.y = cab ? Math.sin(cab) * 0.72 : avion ? 0 : Math.sin(U.uT.value * 31 + o.x) * Math.min(0.018, o.v * 0.0004) * (mund?.p.tierra ? 3 : 1); a.gira += o.v * dt; if (a.helice) a.helice.rotation.z += dt * 40; ponerRuedas(a, giro); const f = a.v.forma; if (!avion) sombra(o.x, o.y, o.z, o.h, f.ancho * 1.35, f.largo * 1.16);
     if (a.arcoiris) a.u.uNeon.value.setHSL((U.uT.value * 0.25) % 1, 1, 0.6, THREE.LinearSRGBColorSpace);
   }
 

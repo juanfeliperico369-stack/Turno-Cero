@@ -116,7 +116,11 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
     if (j.pits) return enPits(j, dt, A.vmax, L);
     const fuera = Math.abs(L.d) > p.medio, agarre = A.agarre * suelo * (fuera ? 0.72 : 1), v = j.v;
     const giro = limitar(c.giro || 0, -1, 1); j.giro += (giro - j.giro) * Math.min(1, dt * (Math.abs(giro) > Math.abs(j.giro) ? 7 : 11));
-    const m = pasoManejo(man, { v, w: j.w, lat: v * j.w, agarreMax: agarre * 1.6 }, { giro: j.giro, frenoMano: !!c.derrape, nitro: !!c.nitro, adelantar: !!c.nitro }, dt,
+    /* la moto en recta, con el derrape sostenido, se levanta: carga nitro y suma, pero si se pasa del punto se cae */
+    const alza = auto.clase === 'moto' && c.derrape && v > 11 && Math.abs(giro) < 0.35 && Math.abs(L.k) < 0.012 && !fuera && !(j.cae > 0);
+    j.caballo = limitar((j.caballo || 0) + (alza ? 0.62 : -2.4) * dt, 0, 1); if (j.cae > 0) j.cae -= dt;
+    if (j.caballo > 0.22) { man.nitro = Math.min(1, man.nitro + 0.17 * dt); j.combo += 95 * dt; j.comboT = 1.1; if (!j.alzada) { j.alzada = true; ev('caballito'); } if (j.caballo >= 0.97) { j.caballo = 0; j.cae = 1.2; j.golpes++; j.v *= 0.55; perderCombo(); ev('caida', 12); } } else j.alzada = false;
+    const m = pasoManejo(man, { v, w: j.w, lat: v * j.w, agarreMax: agarre * 1.6 }, { giro: j.giro, frenoMano: !!c.derrape && !alza && !j.alzada, nitro: !!c.nitro, adelantar: !!c.nitro }, dt,
       { rebufo: rebufo({ x: j.x, z: j.z, rumbo: j.c, v }, cerca, perfil), casi: casiYa, vuelta: j.vuelta + 1, deteccion: perfil === 'pista' && j.i === 0, brecha_s: brecha(), zona: Math.abs(L.k) < 0.003 });
     casiYa = false; C.rebufa = m.aire < 0.93;
     for (const e of m.eventos) if (e === 'nitro') { j.nitros++; ev('nitro'); } else if (e !== 'casi') ev(e);

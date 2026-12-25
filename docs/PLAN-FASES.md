@@ -2,6 +2,8 @@
 
 > Lo dejó el Claude central (el motor) para la sección de Turno Cero. Es flexible: las ideas nuevas y los fallos entran en la fase que toque. El detalle de la T1 está en `docs/PLAN-T1.md`; si choca con este, manda `PLAN-T1.md`.
 
+> **25‑dic‑2026:** el autor pidió una campaña de 100 niveles, gratis y para todas las tiendas. Lo vigente y su orden: `docs/RELEVO-TURNO-CERO.md`, § 0.
+
 | Fase | Qué | Estado |
 |---|---|---|
 | **0 · Bases** | Biblia, 200 canciones, mercado y este repositorio | Completado (15 y 19‑dic) |
