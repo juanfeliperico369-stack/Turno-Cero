@@ -17,7 +17,7 @@ export function crearVista(lienzo) {
   const escenaG = new THREE.Scene(), camG = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
   let ancho = 1, alto = 1, calidad = 1, escala = 1, mund = null, camara = 0, sacude = 0, ms = 16, tCal = 0;
 
-  function medir() { const w = lienzo.clientWidth || innerWidth, h = lienzo.clientHeight || innerHeight, r = Math.min(devicePixelRatio || 1, calidad === 0 ? 1.25 : calidad === 1 ? 1.75 : 2) * escala; ancho = w; alto = h; R.setPixelRatio(r); R.setSize(w, h, false); U.uTrama.value = Math.max(3, 4.2 * r); uV.uRes.value.set(w * r, h * r); for (const c of [cam, camG]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
+  function medir() { const w = lienzo.clientWidth || innerWidth, h = lienzo.clientHeight || innerHeight, r = calidad < 0 ? 0.24 : Math.min(devicePixelRatio || 1, calidad === 0 ? 1.25 : calidad === 1 ? 1.75 : 2) * escala; ancho = w; alto = h; R.setPixelRatio(r); R.setSize(w, h, false); U.uTrama.value = Math.max(3, 4.2 * r); uV.uRes.value.set(w * r, h * r); for (const c of [cam, camG]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
 
   /* ---- los efectos: un solo lote de láminas que miran a la cámara ---- */
   const gp = new THREE.InstancedBufferGeometry(); gp.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
