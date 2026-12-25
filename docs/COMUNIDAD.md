@@ -1,6 +1,6 @@
 # Turno Cero · la comunidad (25‑dic‑2026)
 
-**La idea:** la gente de Medellín quiere verse. Metrallo City lo demostró: un solo video tuvo 3.138 «me gusta» y 2.715 comentarios. No vamos a competir por quién se parece más a la calle, sino por **quién tiene la historia, el estilo y el juego terminado**. No se menciona ni se ataca a nadie.
+**La idea:** la gente de Medellín quiere verse. Otro juego ambientado aquí ya lo demostró: un solo video juntó miles de comentarios. No vamos a competir por quién se parece más a la calle, sino por **quién tiene la historia, el estilo y el juego terminado**. No se menciona ni se ataca a nadie.
 
 ## Qué nos hace distintos (repetirlo siempre)
 1. Parece un cómic, no otro juego de carros.

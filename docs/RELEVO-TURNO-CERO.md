@@ -23,7 +23,7 @@ El autor pidió el juego **terminado y completo** y cambió el rumbo: una campa�
 
 ### Lo siguiente, en orden
 1. **Lo que diga el autor** después de jugarlo: manejo, dificultad, sonido y rendimiento en su celular.
-2. **La tienda:** con las cuentas del autor, poner sus identificadores en `configuracion.js` y `ADMOB_APP`, crear los 148 productos y probar anuncio, compra y restaurar en un celular.
+2. **La tienda:** con las cuentas del autor, poner sus identificadores en `configuracion.js` y `ADMOB_APP`, crear los 154 productos y probar anuncio, compra y restaurar en un celular.
 3. **Exportar la repetición como video corto:** es lo que más ayuda a la comunidad.
 4. **Más idiomas** (alemán, italiano, coreano): copiar `es.js`, traducir en el mismo orden y sumarlo en `indice.js`; `revisar.mjs` avisa si falta algo.
 5. **El escalón 1 del lanzamiento:** `docs/LANZAMIENTO.md`.

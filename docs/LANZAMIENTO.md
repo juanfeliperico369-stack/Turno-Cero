@@ -40,7 +40,7 @@ Amazon **cerró su tienda para celulares Android el 20 de agosto de 2025**. Solo
 - **Texto largo (es):** Una noche, el carro de un cliente amaneció con un rayón. Ahora el taller tiene cien noches para pagar la deuda y encontrar las diez piezas de La Cero, el carro que armó tu mamá antes de desaparecer. Corre piques, derrapes, fugas y contrarrelojes por las lomas, la autopista, el túnel, el óvalo y el cielo. Maneja carros, motos, monoplazas y aviones. Gana 150 premios jugando: nadie compra la victoria. Tu partida se queda en tu aparato.
 - **Texto largo (en):** One night, a customer’s car woke up with a scratch. Now the garage has a hundred nights to pay the debt and find the ten parts of La Cero, the car your mother built before she disappeared. Run drag races, drifts, getaways and time trials through hillsides, freeways, a tunnel, an oval and the open sky. Drive cars, bikes, formula racers and planes. Win 150 prizes by playing: nobody buys a victory. Your save stays on your device.
 - **Edad:** 12 o más. **Categoría:** carreras. **Declarar:** contiene anuncios y compras.
-- **Los productos para copiar en la consola:** `node herramientas/productos-tienda.mjs > productos.csv` (148).
+- **Los productos para copiar en la consola:** `node herramientas/productos-tienda.mjs > productos.csv` (154).
 
 ## El día de cada salida
 1. Las pruebas en verde y una hora de juego en un celular modesto.
