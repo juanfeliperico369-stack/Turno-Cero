@@ -135,4 +135,6 @@ function arrancar() {
   const desvio = (C, j) => { const m = enPista(C.p, j.s + 8 + j.v * 0.55, 0, {}); return angulo(Math.atan2(m.x - j.x, m.z - j.z) - j.h); };
   window.TURNO_CERO = { estado: () => { const C = J.C, j = C?.jugador; return { modo: J.modo, pantalla: P.actual, noche: J.n, fallo: J.fallo, ms: V.ms, dibujos: V.info().calls, triangulos: V.info().triangles, paso: S.e.paso, lucas: S.e.lucas, carrera: C && { fase: C.fase, t: C.t, v: j.v, s: j.s, d: j.d, desvio: C.nivel.modo === 'pique' ? 0 : desvio(C, j), golpes: j.golpes, posicion: C.posicion, prog: j.prog / C.total, rpm: j.rpm, nitro: C.manejo.nitro, resultado: C.resultado } }; } };
   J.temporada(nivel(Math.min(100, S.e.paso)).temporada); document.fonts?.ready.finally(() => { P.portada(); carga.hidden = true; }); requestAnimationFrame(cuadro);
+  /* la web armada se guarda para jugar sin internet y se puede instalar */
+  if (globalThis.TC_VERSION && ed.id === 'web' && !globalThis.TC_SOLO && location.protocol === 'https:') navigator.serviceWorker?.register('sw.js').catch(() => {});
 }

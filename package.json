@@ -1,0 +1,11 @@
+{
+  "name": "turno-cero",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "revisar": "node herramientas/revisar.mjs",
+    "armar": "node herramientas/construir-web.mjs",
+    "humo": "node herramientas/humo-campana.mjs"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

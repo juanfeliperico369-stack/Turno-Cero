@@ -1,10 +1,10 @@
 /* Turno Cero · la prueba de humo de la campaña (uno o dos minutos, a 412 × 860): empieza una partida nueva, lee el prólogo,
    corre una noche entera con las flechas del teclado, y abre cada pantalla. Espera por estado y no mueve nada por dentro:
    `TURNO_CERO.estado()` solo se lee. Falla con errores en la consola, algo que se sale de la pantalla o un botón menor de 44 px.
-   Uso: node herramientas/humo-campana.mjs [carpeta de capturas]   (necesita Playwright con Chromium; no corre en la CI) */
+   Uso: node herramientas/humo-campana.mjs [carpeta de capturas] [carpeta armada por construir-web.mjs]   (necesita Playwright con Chromium; no corre en la CI) */
 import { join } from 'node:path';
 import { abrir } from './servir.mjs';
-const dir = process.argv[2], { p, errores, cierra, url } = await abrir({ width: 412, height: 860 });
+const [dir, raiz] = process.argv.slice(2), { p, errores, cierra, url } = await abrir({ width: 412, height: 860 }, raiz ? { raiz } : {});
 const est = () => p.evaluate(() => window.TURNO_CERO?.estado()), foto = n => dir && p.screenshot({ path: join(dir, n + '.png') }), mal = [];
 const toca = q => p.click(`[data-a="${q}"]:visible`, { timeout: 8000 }), pantalla = q => p.waitForFunction(x => window.TURNO_CERO?.estado().pantalla === x, q, { timeout: 60000 });
 /* lo que se mide en cada pantalla: nada se sale por los lados y todo botón se deja tocar */

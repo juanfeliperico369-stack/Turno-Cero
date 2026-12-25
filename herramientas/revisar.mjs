@@ -16,7 +16,7 @@ for (const f of [...fuentes, ...herramientas]) {
   try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); } catch (e) { mal.push('sintaxis: ' + path.relative(RAIZ, f) + '\n' + e.stderr); }
 }
 /* los módulos que no tocan el navegador al cargarse: si un nombre importado no existe, Node falla al enlazar */
-for (const f of fuentes.filter(f => !/(arranque|principal)\.js$/.test(f))) {
+for (const f of fuentes.filter(f => !/(arranque|principal|sw)\.js$/.test(f))) {
   try { await import(pathToFileURL(f).href); } catch (e) { mal.push('enlace: ' + path.relative(RAIZ, f) + ': ' + e.message); }
 }
 for (const f of fuentes) for (const [, imp] of fs.readFileSync(f, 'utf8').matchAll(/from '(\.[^']+)'/g)) {
