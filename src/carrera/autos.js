@@ -125,7 +125,7 @@ void main(){ vec3 n=normalize(vN); vec3 b=vC; float lz=0.,ex=0.; vec3 ojo=normal
   if(uAcabado==0||uAcabado==1) ex=step(uAcabado==1?.86:.95,br)*(uAcabado==1?1.:.5); else if(uAcabado==3){ ex=step(.9,br)*.8+step(.9,azar2(floor(vL.zx*38.)+floor(vL.y*38.)))*.35; } else if(uAcabado==4) b=mix(b,b.gbr*1.1+.08,smoothstep(.25,.75,fr)*.7),ex=step(.93,br)*.6;
   else if(uAcabado==5){ float o=ruido(vL.zy*4.+vL.x*3.); b=mix(b,mix(vec3(.45,.2,.09),vec3(.72,.38,.16),ruido(vL.zx*11.)),smoothstep(.46,.54,o)); } else if(uAcabado==6){ float h=r.y*2.2+ruido(vW.xz*.05)*.6; b=mix(b*.35,vec3(.95,.97,1.),smoothstep(-.1,.0,h)*(1.-smoothstep(.5,.55,h)*.45)); }
   else if(uAcabado==7) b=mix(b,.55+.45*cos(6.28*(fr*1.4+vL.z*.12+vec3(0.,.33,.67))),.75); else if(uAcabado==8){ float o=ruido(vL.zy*2.6+vec2(uT*.5,vL.x*2.-uT*.3)); b=mix(b,uTinta,smoothstep(.5,.53,o)); }
- } else if(vZ>4.5) b=vZ<5.5?uChaqueta:uCasco; else if(vZ>3.5){ vec3 r=reflect(-ojo,n); b=mix(vC,uNiebla*1.7,step(.35,r.y)*.6)+step(.9,dot(r,uSol))*.5; } else if(vZ>2.5){ lz=1.; b=vC.g<.5?vC*(.55+uFreno*.6):vC; }
+ } else if(vZ>4.5) b=vZ<5.5?uChaqueta:uCasco; else if(vZ>3.5){ vec3 r=reflect(-ojo,n); b=mix(vC,uNiebla*1.7,step(.35,r.y)*.32)+step(.95,dot(r,uSol))*.4; } else if(vZ>2.5){ lz=1.; b=vC.g<.5?vC*(.55+uFreno*.6):vC; }
  vec3 c=mix(iluminar(b,n,.05),b,lz)+ex*uLuz*.7; float abajo=smoothstep(.55,.1,vL.y)*step(vZ,2.5); c=mix(c,uNeon,abajo*step(.01,dot(uNeon,uNeon))*.55);
  if(uFantasma>0.){ if(fract((gl_FragCoord.x+gl_FragCoord.y)*.25)<uFantasma) discard; c=mix(c,vec3(.75,.95,1.),.45); }
  gl_FragColor=vec4(tinta(aire(c,vD)),1.); }`;
