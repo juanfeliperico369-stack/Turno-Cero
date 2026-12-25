@@ -2,6 +2,7 @@ name: Turno Cero · publicar la web y el APK
 # Cuando main cambia (o a mano), con la revisión rápida en verde:
 # - LA WEB: arma el juego (herramientas/construir-web.mjs) y lo sube a la rama gh-pages, con un commit normal (nunca se fuerza).
 #   Se juega en https://juanfeliperico369-stack.github.io/Turno-Cero/
+# - EL ESCRITORIO: Windows, macOS y Linux (herramientas/escritorio), en la misma versión del APK.
 # - EL APK: lo arma con Capacitor (herramientas/android) y lo deja en una versión de GitHub. El enlace fijo para el celular es
 #   https://github.com/juanfeliperico369-stack/Turno-Cero/releases/latest/download/TurnoCero.apk
 #   Un APK por versión: si la versión de VERSION.json ya tiene su TurnoCero.apk, no se arma otro (se sube la versión en
@@ -61,6 +62,9 @@ jobs:
     needs: revisar
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      publicar: ${{ steps.version.outputs.publicar }}
+      etiqueta: v${{ steps.version.outputs.version }}-${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -97,7 +101,8 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
           cd herramientas/android && npm ci
-          node ../construir-web.mjs "$PWD/www"
+          # el APK que se baja de aquí no es el de la tienda: todo se puede abrir gratis y no lleva anuncios de terceros
+          node ../construir-web.mjs "$PWD/www" descarga
           ./node_modules/.bin/cap sync android
           cd android && ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/TurnoCero.apk"
@@ -109,4 +114,41 @@ jobs:
         run: |
           v="${{ steps.version.outputs.version }}"
           gh release create "v${v}-${GITHUB_RUN_NUMBER}" "$RUNNER_TEMP/TurnoCero.apk" --target "$GITHUB_SHA" --latest \
-            --title "Turno Cero ${v}" --notes "Turno Cero ${v} (T1 · El Poblado). Para el celular: descarga TurnoCero.apk e instálalo. La web: https://juanfeliperico369-stack.github.io/Turno-Cero/"
+            --title "Turno Cero ${v}" --notes "Turno Cero ${v} · la campaña de cien noches. Celular: TurnoCero.apk. Computador: TurnoCero-Windows.zip, TurnoCero-macOS.zip o TurnoCero-Linux.zip. Un solo archivo sin internet: TurnoCero.html. La web: https://juanfeliperico369-stack.github.io/Turno-Cero/"
+
+  # EL ESCRITORIO: el mismo juego en una ventana (herramientas/escritorio), sin internet, en la misma versión del APK.
+  escritorio:
+    needs: apk
+    if: needs.apk.outputs.publicar == 'si'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { so: ubuntu-latest, plataforma: linux, arq: x64, nombre: Linux }
+          - { so: ubuntu-latest, plataforma: win32, arq: x64, nombre: Windows }
+          - { so: macos-latest, plataforma: darwin, arq: universal, nombre: macOS }
+    runs-on: ${{ matrix.so }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Armar y sumar a la versión
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd herramientas/escritorio && npm ci
+          node armar.mjs ${{ matrix.plataforma }} ${{ matrix.arq }} "$RUNNER_TEMP/sale"
+          cd "$RUNNER_TEMP/sale" && zip="$RUNNER_TEMP/TurnoCero-${{ matrix.nombre }}.zip"
+          if [[ "${{ matrix.plataforma }}" == darwin ]]; then
+            app="$(ls -d TurnoCero-darwin-*/TurnoCero.app)"; codesign --force --deep --sign - "$app"; codesign --verify --deep "$app"
+            ditto -c -k --keepParent "$app" "$zip"
+          else
+            zip -qry "$zip" TurnoCero-${{ matrix.plataforma }}-*
+          fi
+          gh release upload "${{ needs.apk.outputs.etiqueta }}" "$zip" --clobber --repo "$GITHUB_REPOSITORY"
+          if [[ "${{ matrix.plataforma }}" == linux ]]; then
+            cd "$GITHUB_WORKSPACE" && ESBUILD="$PWD/herramientas/escritorio/node_modules/esbuild" node herramientas/empaquetar.mjs "$RUNNER_TEMP/TurnoCero.html" descarga
+            gh release upload "${{ needs.apk.outputs.etiqueta }}" "$RUNNER_TEMP/TurnoCero.html" --clobber --repo "$GITHUB_REPOSITORY"
+          fi
