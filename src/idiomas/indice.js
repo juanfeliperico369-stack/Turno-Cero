@@ -2,7 +2,8 @@
    lengua sale en español. Para sumar otra: copiar es.js, traducirla en el mismo orden y ponerla aquí. */
 import { COSMETICOS, VEHICULOS, TIPOS, cosa } from '../juego/catalogo.js';
 import es from './es.js';
-export const IDIOMAS = { es };
+import en from './en.js';
+export const IDIOMAS = { es, en };
 export const elegir = (lista = globalThis.navigator?.languages || []) => { for (const q of lista) { const k = String(q).slice(0, 2).toLowerCase(); if (IDIOMAS[k]) return k; } return IDIOMAS.en ? 'en' : 'es'; };
 const POS = {}; for (const [t, l] of [['vehiculo', VEHICULOS], ...TIPOS.map(t => [t, COSMETICOS.filter(o => o.tipo === t)])]) l.forEach((o, i) => (POS[t + '.' + o.id] = i));
 export function crearLengua(id) {
