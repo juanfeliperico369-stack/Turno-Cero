@@ -26,3 +26,9 @@
 - **Qué:** `src/principal.js` y las pantallas unen todo; diez idiomas; un solo HTML con cuatro ediciones; web, APK, Linux, Windows y macOS en la CI; pruebas nuevas (noches, lenguas, sonido). Se quitó una barra negra que tapaba la cuenta regresiva, la fuga ya dice a cuántos metros viene la patrulla y la música subió 4 dB.
 - **Verificado:** las cien noches abren sin errores en el navegador; las diez lenguas caben a 360 y 412 px; el ensayo de la CI armó los cinco paquetes.
 - **Sin verificar:** nadie lo ha oído, ni se ha medido en un teléfono, ni se han abierto el APK, Windows y macOS en un aparato.
+
+## 25-dic-2026 · El motor 6.3.0, el detalle que baja solo y la historia para leer · el Claude de Turno Cero
+- **Qué:** la pantalla final con Abril y Cero; el motor 6.3.0; si el teléfono no llega a 30 cuadros ni con la nitidez al mínimo, el detalle baja un nivel al terminar la noche; la pausa muestra los fps; `medir-cuadro.mjs`; `historia-web.mjs`; publicar ya no se frena si a GitHub le faltan computadores Mac.
+- **Verificado:** `revisar.mjs`; la campaña, el mundo abierto y las noches 55 a 64 en el navegador. El código gasta de 6 a 9 ms por cuadro con el procesador frenado 4 veces.
+- **Sin verificar:** los fps en un teléfono; el cambio de `publicar.yml` solo corre de verdad al publicar.
+- **Firma:** — el Claude de Turno Cero

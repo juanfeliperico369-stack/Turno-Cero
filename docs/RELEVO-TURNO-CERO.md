@@ -23,8 +23,8 @@
 | 30 fps en un Android de gama media | **Sin medir en un teléfono.** El código gasta de 6 a 9 ms por cuadro con el procesador frenado 4 veces (`node herramientas/medir-cuadro.mjs 4 1 57`); falta la tarjeta gráfica. La nitidez y el detalle bajan solos, y la pausa muestra los fps |
 | Publicar la 0.9.0 (PR a `main`) | Espera al autor |
 | Edición `movil`: AdMob 8.x, `cordova-plugin-purchase` y AAB | No completado: espera las cuentas y la decisión de los anuncios |
-| El motor 6.2.0 | No completado; no hace falta para la 0.9.0 |
-| Compartir la skill `turno-cero` a los otros repositorios | No completado |
+| El motor 6.3.0 | Completado: traído de `motorcity` `3399ba8` y probado en los dos juegos. La 6.4.0 está en dos PR de su sección (#105 y #106), sin unir |
+| Compartir la skill `turno-cero` a los otros repositorios | Completado en la rama de trabajo de `motorcity`, `BicicletasUno`, `MetroZero` y `RunRunZero`, sin PR; `Run-City` es solo lectura |
 
 ### Las pruebas (cada una dura cerca de un minuto)
 | Comando | Qué mira |
@@ -37,6 +37,7 @@
 | `node herramientas/humo-sonido.mjs` | Graba y mide emisoras, motores, golpes y pitos. Sola, sin otras a la vez |
 | `node herramientas/humo-final.mjs` | Corre la noche 100 entera y llega al epílogo; tarda dos minutos |
 | `node herramientas/historia-web.mjs > historia.html` | La historia en viñetas, para leer |
+| `node herramientas/medir-cuadro.mjs 4 1 57` | Los milisegundos de procesador por cuadro, con el equipo frenado 4 veces |
 | `node herramientas/ver-noches.mjs <carpeta> 22:0:9:Space` | Capturas para mirar |
 
 ### Las decisiones
