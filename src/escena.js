@@ -15,7 +15,7 @@ import { normalizarIndice } from '../motor/src/mundo/sector-formato.js';
 import { MarcoTerritorial } from '../motor/src/mundo/marco-territorial.js';
 import { Bucle, mezclar } from '../motor/src/nucleo/bucle.js';
 import { Calidad } from '../motor/src/nucleo/calidad.js';
-import { Camara } from '../motor/src/camara/camara.js';
+import { Camara, PERFIL_CAMARA } from '../motor/src/camara/camara.js';
 import { aplicarPose } from '../motor/src/camara/three.js';
 import { Obstaculos, proyectar } from '../motor/src/camara/geometria.js';
 import { crearOclusion } from '../motor/src/render/oclusion.js';
@@ -34,6 +34,7 @@ import { Calles } from './calles.js';
 import { crearGPS, seguirRuta, enCuadras } from './gps.js';
 import { texto, lenguajeSuave, fijarLenguaje, nombreLenguaje } from './textos.js';
 import { crearPersecucion } from './persecucion.js';
+import { crearDibujo, suelosAtras } from './dibujo-mundo.js';
 import { crearTrafico } from './trafico.js';
 
 const $ = id => document.getElementById(id);
@@ -65,8 +66,8 @@ export async function iniciar({ datos }) {
   /* ---- el dibujo ---- */
   const renderer = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: false, powerPreference: 'high-performance' });
   const nivelLuz = v => (v >= 1 ? 'alta' : v >= 0.75 ? 'media' : 'baja');
-  let luz = null;
-  const calidad = new Calidad({ maximo: Math.min(1.5, devicePixelRatio || 1), alCambiar: v => { renderer.setPixelRatio(v); renderer.setSize(innerWidth, innerHeight, false); luz?.calidad(nivelLuz(v)); } });
+  let luz = null, porMedir = false, nitidez = 0;   /* todo cambio de tamaño espera al próximo cuadro: así nunca se ve un cuadro en negro */
+  const calidad = new Calidad({ maximo: Math.min(1.5, devicePixelRatio || 1), alCambiar: v => { nitidez = v; porMedir = true; luz?.calidad(nivelLuz(v)); } });
   renderer.setPixelRatio(calidad.valor);
   const escena = new THREE.Scene();
   const marco = new MarcoTerritorial({ norteCorrecto: true });
@@ -93,7 +94,7 @@ export async function iniciar({ datos }) {
     opcionesCarga: { baseURL: base, tope: Math.min(44, indice.sectores.length), concurrencia: 3,
       alCargar: (id, s) => { vestirSector(s); lagunas.poner(id, s); }, alExpulsar: id => lagunas.quitar(id) },
     generico: ({ sector }) => ({ objetos: [], arboles: arbolesDeParques(sector, AGUA) }),
-    alCrearMalla: (tipo, malla) => { if (tipo === 'edificio') oc.fantasma(malla); },
+    alCrearMalla: (tipo, malla) => { if (tipo === 'edificio') oc.fantasma(malla); if (tipo === 'suelo') suelosAtras(malla.material); },
   });
   mundoEscena.add(mundo.raiz);
   /* el agua: solo si el índice trae un nivel de mar (el valle no lo trae; el río y las quebradas llegan con su sector) */
@@ -137,7 +138,10 @@ export async function iniciar({ datos }) {
   vestirAvatar();
 
   /* ---- la cámara y lo que choca: los edificios, los troncos de los árboles y los carros estacionados ---- */
+  /* con el celular parado la pantalla es angosta: la cámara se aleja para que el carro no la llene ni quede bajo los botones */
+  const PARADO = Object.freeze({ ...PERFIL_CAMARA, cerca: Object.freeze({ ...PERFIL_CAMARA.cerca, distancia: 8 }), carrera: Object.freeze({ ...PERFIL_CAMARA.carrera, distancia: 19.6, altura: 0.7, inclinacion: 0.17, fov: 1.13 }) });
   const threeCam = new THREE.PerspectiveCamera(50, 1, 0.3, 2000);
+  const dibujo = crearDibujo({ renderer, escena, camara: threeCam, luz });
   const obst = new Obstaculos(), troncos = new Obstaculos({ celda: 16 }), autos = new Obstaculos({ celda: 16 });
   const cam = new Camara({ colisiones: obst, terreno: (x, z) => mundo.altura(x, z), aspecto: innerWidth / innerHeight, norteCorrecto: true });
   const calles = new Calles(), barrios = crearBarrios(indice.barrios);
@@ -155,8 +159,8 @@ export async function iniciar({ datos }) {
     zonas = zonasDeRespeto(objetos);
     calles.reconstruir(mundo.cargador.cache.values()); trafico.rehacer();
   }
-  const medir = () => { renderer.setSize(innerWidth, innerHeight, false); cam.aspecto = innerWidth / innerHeight; threeCam.aspect = cam.aspecto; threeCam.updateProjectionMatrix(); };
-  addEventListener('resize', medir); medir();
+  const medir = () => { renderer.setSize(innerWidth, innerHeight, false); cam.aspecto = innerWidth / innerHeight; cam.p = cam.aspecto < 0.8 ? PARADO : PERFIL_CAMARA; threeCam.aspect = cam.aspecto; threeCam.updateProjectionMatrix(); };
+  addEventListener('resize', () => { porMedir = true; }); medir();
 
   /* ---- el suelo: el relieve, las vías (y sus puentes) y el agua. Sin referencia se elige lo de abajo, no el puente ---- */
   function pisoInfo(x, z, ref = y) {
@@ -430,7 +434,7 @@ export async function iniciar({ datos }) {
     huida.dibujar(dt, estado, pA.y, avatar, threeCam); trafico.dibujar(alfa, bucle.t); huida.interfaz(!aPie(V), listo);
     oc.actualizar(marco.oclusion(pose.oclusion));
     luz.seguir(avatar.position.x, avatar.position.y, avatar.position.z, threeCam);
-    renderer.render(escena, threeCam); cuadros++;
+    if (porMedir) { porMedir = false; if (nitidez) { renderer.setPixelRatio(nitidez); nitidez = 0; } medir(); } dibujo.dibujar(bucle.t); cuadros++;
     /* las medidas honestas de cada cuadro, para las pruebas: la cámara dentro de un edificio y el jugador fuera de la pantalla */
     if (listo) {
       if (obst.contiene(pose.ojo, 0) !== null) medidas.dentro++;
@@ -446,7 +450,7 @@ export async function iniciar({ datos }) {
     if (cuadros - calleEn > 15) { calleEn = cuadros; cercaDe = aPie(V) && listo ? cercano() : null; poner('calle', $('calle'), fijarTexto, calles.cercana(estado.x, estado.z, 14)?.via.nombre || ''); }
     const falla = fallaCarga(estadoMundo);
     poner('vel', $('vel'), fijarTexto, listo ? `${Math.round(estado.velocidad * 3.6)} km/h · ${V.nombre}` : falla ? 'El Poblado no cargó' : 'Cargando El Poblado…');
-    poner('subir', $('subir'), (el, v) => { el.hidden = v === 'no'; el.textContent = v === 'bajar' ? '🚶 Bajar' : '🚗 Subir'; el.setAttribute('aria-label', v === 'bajar' ? 'Bajarse del vehículo' : 'Subirse al vehículo'); },
+    poner('subir', $('subir'), (el, v) => { el.hidden = v === 'no'; el.textContent = v === 'bajar' ? 'Bajar' : 'Subir'; el.setAttribute('aria-label', v === 'bajar' ? 'Bajarse del vehículo' : 'Subirse al vehículo'); },
       !listo ? 'no' : !aPie(V) ? 'bajar' : cercaDe ? 'subir' : 'no');
     poner('correr', $('correr'), (el, v) => { el.hidden = !v; }, listo && aPie(V) && !enRespeto);
     poner('freno', $('freno'), (el, v) => { el.hidden = !v; }, listo && !aPie(V));

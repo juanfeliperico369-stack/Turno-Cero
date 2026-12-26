@@ -14,6 +14,19 @@
 
 **Por qué así:** tu competencia ya tiene público, así que lo gratis sale primero y rápido. Lo de pago espera a juntar listas de deseos, que es lo que decide cómo le va en Steam.
 
+## Las ediciones
+| Edición | Dónde | Qué trae | Datos personales |
+|---|---|---|---|
+| `web` | Página oficial | Todo se puede abrir gratis; descargas y donación | Ninguno |
+| `descarga` | Windows, macOS, Linux y el APK de la página | Gratis, sin internet; anuncios inventados de la casa | Ninguno |
+| `movil` | Google Play y App Store | Gratis; anuncios de verdad (uno por noche ganada) y compras | Los usa la red de anuncios: pide consentimiento y otra política |
+| `pago` | Steam, Epic, Microsoft Store | Todo abierto, sin anuncios | Ninguno |
+
+## La privacidad
+- La política está en `privacidad.html` y dice la verdad de hoy: no se recoge ningún dato y la partida vive en el aparato.
+- **La edición `movil` la cambia:** la red de anuncios usa el identificador del teléfono. Antes de publicarla hacen falta una política nueva, el consentimiento y la ficha de datos de cada tienda.
+- El juego es para mayores de 12: así se declara la edad en las tiendas.
+
 ## Lo que solo puedes hacer tú
 | Qué | Para qué | Cuesta |
 |---|---|---|

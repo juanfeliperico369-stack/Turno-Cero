@@ -1,8 +1,0 @@
-#!/usr/bin/env node
-/* Turno Cero · herramientas/escritorio/armar.mjs — arma el juego de escritorio.
-   Uso (después de npm ci en esta carpeta): node armar.mjs <win32|darwin|linux> <x64|arm64|universal> <salida> [descarga|pago] */
-import { packager } from '@electron/packager'; import { execFileSync } from 'node:child_process'; import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { createRequire } from 'node:module';
-const aqui = import.meta.dirname, raiz = join(aqui, '../..'), [, , platform, arch, out, ed = 'descarga'] = process.argv, { version } = JSON.parse(readFileSync(join(raiz, 'VERSION.json'), 'utf8')), dir = mkdtempSync(join(tmpdir(), 'tc-')); mkdirSync(out, { recursive: true });
-execFileSync(process.execPath, [join(raiz, 'herramientas/empaquetar.mjs'), join(dir, 'turno-cero.html'), ed], { stdio: 'inherit', env: { ...process.env, ESBUILD: createRequire(import.meta.url).resolve('esbuild') } });
-copyFileSync(join(aqui, 'principal.cjs'), join(dir, 'principal.cjs')); copyFileSync(join(raiz, 'herramientas/android/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'), join(dir, 'icono.png')); writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'turno-cero', productName: 'Turno Cero', version, author: 'Turno Cero', main: 'principal.cjs' }));
-const [ruta] = await packager({ dir, out, platform, arch, name: 'TurnoCero', appBundleId: 'com.turnocero.juego', appVersion: version, electronVersion: JSON.parse(readFileSync(join(aqui, 'package.json'), 'utf8')).devDependencies.electron, overwrite: true, prune: false, asar: true, appCopyright: '© Turno Cero' }); console.log('✓ ' + ruta);

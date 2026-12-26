@@ -4,15 +4,15 @@
 
 > **25‑dic‑2026:** el autor pidió una campaña de 100 niveles, gratis y para todas las tiendas. Lo vigente y su orden: `docs/RELEVO-TURNO-CERO.md`, § 0.
 
-| Pedido del 25‑dic | Estado |
+| Fase de la campaña | Estado |
 |---|---|
-| Campaña de 100 noches, 150 premios, historia y estilo de cómic | Completado; falta que la juegue gente |
-| Web, APK, HTML único, macOS y Linux; Windows desde la 0.3.0 | Completado; falta activar Pages |
-| Idiomas: inglés, portugués, francés, ruso, chino y japonés | Completado; falta la revisión de nativos |
-| Más idiomas: alemán, italiano y coreano | No completado |
-| Anuncios y compras de Google Play | En proceso: escritos y con su armado (`herramientas/android/tienda.mjs`); faltan las cuentas del autor y probarlos en un celular |
-| App Store, Steam, Epic y Microsoft Store | No completado: necesitan las cuentas del autor |
-| Negocio, lanzamiento y comunidad | Completado (`NEGOCIO.md`, `LANZAMIENTO.md`, `COMUNIDAD.md`) |
+| **C1 · El juego:** cien noches, diez modos, historia, garaje, repetición | Completado (25‑dic) |
+| **C2 · Diez idiomas** | Completado; falta que los lean hablantes |
+| **C3 · Web, APK y escritorio** | Completado en ensayo; falta publicar |
+| **C4 · El autor lo juega y se corrige** | En proceso: espera al autor |
+| **C5 · Tiendas** (`docs/LANZAMIENTO.md`) | No completado: espera cuentas y decisiones |
+
+La tabla de abajo es la del mundo abierto, que sigue después de la campaña.
 
 | Fase | Qué | Estado |
 |---|---|---|

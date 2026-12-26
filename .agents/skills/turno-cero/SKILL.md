@@ -6,7 +6,7 @@ description: Trabajar en Turno Cero, el juego de carreras 3D de Medellín sobre 
 
 1. **Lee primero:** `CLAUDE.md`, `docs/RELEVO-TURNO-CERO.md` (lo último y el prompt), `docs/PLAN-T1.md` (el plan vivo con estados) y `docs/BIBLIA-TURNO-CERO.md` (el juego entero).
 2. **Dónde va cada cosa:**
-   - el juego: `index.html` y `src/` de este repositorio (`Turno-Cero`); se sirve desde su raíz;
+   - la campaña de cien noches: `index.html`, `src/principal.js`, `src/carrera/`, `src/juego/`, `src/idiomas/` y `src/sonido/`; el mundo abierto: `mundo.html` y `src/arranque.js`;
    - el motor: `motor/`, la copia exacta de `motorcity/motor-v6/src`, traída con `node herramientas/traer-motor.mjs`; nunca se edita aquí (`--comprobar`). Lo que sirve a más de un juego (vistas, grabado, moto, vuelo, emisoras, circuitos) se hace en `motorcity/motor-v6/` con su prueba, por PR, sin romper Run City (su cámara única no se toca), y se trae;
    - el mundo: `mundo/valle/`, traído de Run City con `node herramientas/traer-mundo.mjs`; nunca se edita a mano (`--comprobar`);
    - las demos viejas de motorcity (`juegos/getaway/` y `juegos/turno-cero/`): se toma de ellas, no se editan.

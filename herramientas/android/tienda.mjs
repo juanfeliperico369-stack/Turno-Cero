@@ -10,7 +10,7 @@ if (!/^ca-app-pub-\d{16}~\d{10}$/.test(app)) { console.error('ADMOB_APP no tiene
 const corre = (c, a, cwd = dir) => execFileSync(c, a, { cwd, stdio: 'inherit' });
 cpSync(aqui, dir, { recursive: true, filter: f => !['node_modules', 'www', 'build', '.gradle'].includes(basename(f)) });
 corre('npm', ['ci']); corre('npm', ['i', '--save-exact', '@capacitor-community/admob@8.5.1', 'cordova-plugin-purchase@13.20.1']);
-corre(process.execPath, [join(aqui, '../construir-web.mjs'), join(dir, 'www'), 'movil']); corre('./node_modules/.bin/cap', ['sync', 'android']);
+corre(process.execPath, [join(aqui, '../construir-web.mjs'), join(dir, 'www'), '--edicion', 'movil']); corre('./node_modules/.bin/cap', ['sync', 'android']);
 const m = join(dir, 'android/app/src/main/AndroidManifest.xml'), x = readFileSync(m, 'utf8'); writeFileSync(m, x.replace('    </application>', () => `        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${app}" />\n    </application>`));
 if (!readFileSync(m, 'utf8').includes(app)) { console.error('No se pudo poner la app de AdMob en el manifiesto'); process.exit(1); }
 corre('./gradlew', ['--no-daemon', 'assembleDebug', 'bundleRelease'], join(dir, 'android')); mkdirSync(salida, { recursive: true });

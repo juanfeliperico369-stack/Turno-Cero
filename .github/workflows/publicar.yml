@@ -1,14 +1,15 @@
-name: Turno Cero · publicar la web y el APK
+name: Turno Cero · publicar la web, el APK y el escritorio
 # Cuando main cambia (o a mano), con la revisión rápida en verde:
 # - LA WEB: arma el juego (herramientas/construir-web.mjs) y lo sube a la rama gh-pages, con un commit normal (nunca se fuerza).
 #   Se juega en https://juanfeliperico369-stack.github.io/Turno-Cero/
-# - EL ESCRITORIO: Windows, macOS y Linux (herramientas/escritorio), en la misma versión del APK.
-# - EL APK: lo arma con Capacitor (herramientas/android) y lo deja en una versión de GitHub. El enlace fijo para el celular es
-#   https://github.com/juanfeliperico369-stack/Turno-Cero/releases/latest/download/TurnoCero.apk
-#   Un APK por versión: si la versión de VERSION.json ya tiene su TurnoCero.apk, no se arma otro (se sube la versión en
-#   VERSION.json y en versionName/versionCode de android/app/build.gradle).
-#   La firma es de depuración y se guarda en la caché del flujo para que cada APK se instale encima del anterior. Como en Run
-#   City, la llave vive en ~/.android (ANDROID_USER_HOME). Para la tienda, la firma del titular va aparte y nunca se sube.
+# - LAS DESCARGAS, en una versión de GitHub: TurnoCero.apk (Capacitor, herramientas/android), TurnoCero-Windows.zip,
+#   TurnoCero-macOS.zip y TurnoCero-Linux.zip (Electron, herramientas/escritorio) y TurnoCero.html (la campaña en un solo
+#   archivo). El enlace fijo: https://github.com/juanfeliperico369-stack/Turno-Cero/releases/latest/download/<archivo>
+#   Una sola vez por versión: si la de VERSION.json ya está publicada, no se arma otra. Para sacar una nueva se sube en
+#   VERSION.json, en herramientas/escritorio/package.json y en versionName/versionCode de android/app/build.gradle.
+#   La firma del APK es de depuración y se guarda en la caché del flujo para que cada APK se instale encima del anterior. Para la
+#   tienda, la firma del titular va aparte y nunca se sube.
+# Desde otra rama (a mano, «Run workflow») es un ensayo: arma todo, lo deja como artefactos y no publica nada.
 on:
   push:
     branches: [main]
@@ -16,7 +17,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: publicar
+  group: publicar-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   revisar:
@@ -27,6 +28,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node herramientas/revisar.mjs
+      - run: node herramientas/revisar-ciudad.mjs
+      - run: node herramientas/simular-campana.mjs
 
   web:
     needs: revisar
@@ -39,7 +42,9 @@ jobs:
       - name: Armar y subir a gh-pages
         shell: bash
         run: |
+          npm ci
           node herramientas/construir-web.mjs "$RUNNER_TEMP/web"
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then echo "::notice::Ensayo: la web se armó y no se publica."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
@@ -58,97 +63,122 @@ jobs:
           git commit -qm "Publicar Turno Cero $(node -p "require('$GITHUB_WORKSPACE/VERSION.json').version") (${GITHUB_SHA::7})"
           git push origin gh-pages
 
-  apk:
+  version:
     needs: revisar
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     outputs:
-      publicar: ${{ steps.version.outputs.publicar }}
-      etiqueta: v${{ steps.version.outputs.version }}-${{ github.run_number }}
+      version: ${{ steps.v.outputs.version }}
+      publicar: ${{ steps.v.outputs.publicar }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - name: ¿Esta versión ya tiene su APK?
-        id: version
+      - name: ¿Esta versión ya está publicada?
+        id: v
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           version="$(node -p "require('./VERSION.json').version")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          ya="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq ".[] | select(.tag_name | startswith(\"v${version}-\")) | select(any(.assets[]; .name == \"TurnoCero.apk\")) | .tag_name" | head -1)"
-          if [[ -n "$ya" ]]; then echo "publicar=no" >> "$GITHUB_OUTPUT"; echo "::notice::Turno Cero ${version} ya tiene su APK en ${ya}."; else echo "publicar=si" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/setup-java@v4
-        if: steps.version.outputs.publicar == 'si'
-        with: { distribution: temurin, java-version: '21' }
-      - name: La misma firma de depuración de una versión a otra
-        if: steps.version.outputs.publicar == 'si'
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: turno-cero-firma-depuracion-v1
-      - name: Armar el APK
-        if: steps.version.outputs.publicar == 'si'
-        shell: bash
-        env:
-          ANDROID_USER_HOME: /home/runner/.android
-        run: |
-          mkdir -p "$HOME/.android"
-          if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
-            echo "::warning::No había llave de depuración en la caché: se crea una nueva."
-            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
-          cd herramientas/android && npm ci
-          # el APK que se baja de aquí no es el de la tienda: todo se puede abrir gratis y no lleva anuncios de terceros
-          node ../construir-web.mjs "$PWD/www" descarga
-          ./node_modules/.bin/cap sync android
-          cd android && ./gradlew --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/TurnoCero.apk"
-      - name: Publicar la versión con el APK
-        if: steps.version.outputs.publicar == 'si'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          v="${{ steps.version.outputs.version }}"
-          gh release create "v${v}-${GITHUB_RUN_NUMBER}" "$RUNNER_TEMP/TurnoCero.apk" --target "$GITHUB_SHA" --latest \
-            --title "Turno Cero ${v}" --notes "Turno Cero ${v} · la campaña de cien noches. Celular: TurnoCero.apk. Computador: TurnoCero-Windows.zip, TurnoCero-macOS.zip o TurnoCero-Linux.zip. Un solo archivo sin internet: TurnoCero.html. La web: https://juanfeliperico369-stack.github.io/Turno-Cero/"
+          ya="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq ".[] | select(.tag_name | startswith(\"v${version}-\")) | .tag_name" | head -1)"
+          if [[ -n "$ya" ]]; then echo "publicar=no" >> "$GITHUB_OUTPUT"; echo "::notice::Turno Cero ${version} ya está en ${ya}."; else echo "publicar=si" >> "$GITHUB_OUTPUT"; fi
 
-  # EL ESCRITORIO: el mismo juego en una ventana (herramientas/escritorio), sin internet, en la misma versión del APK.
-  escritorio:
-    needs: apk
-    if: needs.apk.outputs.publicar == 'si'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { so: ubuntu-latest, plataforma: linux, arq: x64, nombre: Linux }
-          - { so: ubuntu-latest, plataforma: win32, arq: x64, nombre: Windows }
-          - { so: macos-latest, plataforma: darwin, arq: universal, nombre: macOS }
-    runs-on: ${{ matrix.so }}
+  apk:
+    needs: version
+    if: needs.version.outputs.publicar == 'si'
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Armar y sumar a la versión
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: La misma firma de depuración de una versión a otra
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: turno-cero-firma-depuracion-v1
+      - name: Armar el APK y el archivo único
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          ANDROID_USER_HOME: /home/runner/.android
         run: |
+          mkdir -p "$HOME/.android" salida
+          if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
+            echo "::warning::No había llave de depuración en la caché: se crea una nueva."
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          npm ci
+          node herramientas/construir-web.mjs "$RUNNER_TEMP/solo" --solo --edicion descarga && cp "$RUNNER_TEMP/solo/index.html" salida/TurnoCero.html
+          cd herramientas/android && npm ci
+          node ../construir-web.mjs "$PWD/www" --edicion descarga
+          ./node_modules/.bin/cap sync android
+          cd android && ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/salida/TurnoCero.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: salida/ }
+
+  escritorio:
+    needs: version
+    if: needs.version.outputs.publicar == 'si'
+    strategy:
+      matrix:
+        include:
+          - { sistema: ubuntu-latest, plataforma: linux, arquitectura: x64, nombre: Linux }
+          - { sistema: windows-latest, plataforma: win32, arquitectura: x64, nombre: Windows }
+          - { sistema: macos-latest, plataforma: darwin, arquitectura: universal, nombre: macOS }
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Armar
+        shell: bash
+        run: |
+          npm ci
+          node herramientas/construir-web.mjs herramientas/escritorio/juego --edicion descarga
           cd herramientas/escritorio && npm ci
-          node armar.mjs ${{ matrix.plataforma }} ${{ matrix.arq }} "$RUNNER_TEMP/sale"
-          cd "$RUNNER_TEMP/sale" && zip="$RUNNER_TEMP/TurnoCero-${{ matrix.nombre }}.zip"
-          if [[ "${{ matrix.plataforma }}" == darwin ]]; then
-            app="$(ls -d TurnoCero-darwin-*/TurnoCero.app)"; codesign --force --deep --sign - "$app"; codesign --verify --deep "$app"
-            ditto -c -k --keepParent "$app" "$zip"
-          else
-            zip -qry "$zip" TurnoCero-${{ matrix.plataforma }}-*
-          fi
-          gh release upload "${{ needs.apk.outputs.etiqueta }}" "$zip" --clobber --repo "$GITHUB_REPOSITORY"
-          if [[ "${{ matrix.plataforma }}" == linux ]]; then
-            cd "$GITHUB_WORKSPACE" && ESBUILD="$PWD/herramientas/escritorio/node_modules/esbuild" node herramientas/empaquetar.mjs "$RUNNER_TEMP/TurnoCero.html" descarga
-            gh release upload "${{ needs.apk.outputs.etiqueta }}" "$RUNNER_TEMP/TurnoCero.html" --clobber --repo "$GITHUB_REPOSITORY"
-          fi
+          npx electron-packager . "TurnoCero" --platform=${{ matrix.plataforma }} --arch=${{ matrix.arquitectura }} --out=armado --asar --overwrite --app-bundle-id=com.turnocero.juego --app-category-type=public.app-category.racing-games
+          mkdir -p ../../salida
+      - name: Abrirlo una vez (Linux)
+        if: matrix.plataforma == 'linux'
+        run: xvfb-run -a herramientas/escritorio/armado/TurnoCero-linux-x64/TurnoCero --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --prueba
+      - name: Comprimir (macOS, con firma local para que abra en los chips de Apple)
+        if: matrix.plataforma == 'darwin'
+        run: |
+          cd herramientas/escritorio/armado/TurnoCero-darwin-universal
+          codesign --force --deep --sign - TurnoCero.app
+          ditto -c -k --keepParent TurnoCero.app ../../../../salida/TurnoCero-macOS.zip
+      - name: Comprimir (Linux)
+        if: matrix.plataforma == 'linux'
+        run: cd herramientas/escritorio/armado && zip -qry ../../../salida/TurnoCero-Linux.zip TurnoCero-linux-x64
+      - name: Comprimir (Windows)
+        if: matrix.plataforma == 'win32'
+        run: 7z a -tzip -bso0 salida/TurnoCero-Windows.zip ./herramientas/escritorio/armado/TurnoCero-win32-x64
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.nombre }}", path: salida/ }
+
+  publicar:
+    needs: [version, apk, escritorio]
+    # a GitHub a veces le faltan computadores Mac: eso no frena lo demás. Al repetir el trabajo de macOS, este vuelve a correr y suma su descarga
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.apk.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: todo, merge-multiple: true }
+      - name: Publicar la versión con todas las descargas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          v="${{ needs.version.outputs.version }}"
+          test -f todo/TurnoCero.apk && test -f todo/TurnoCero-Windows.zip && test -f todo/TurnoCero-Linux.zip
+          test -f todo/TurnoCero-macOS.zip || echo "::warning::Falta la descarga de macOS: repite ese trabajo cuando haya computadores Mac disponibles."
+          if gh release view "v${v}-${GITHUB_RUN_NUMBER}" >/dev/null 2>&1; then gh release upload "v${v}-${GITHUB_RUN_NUMBER}" todo/* --clobber; exit 0; fi
+          gh release create "v${v}-${GITHUB_RUN_NUMBER}" todo/* --target "$GITHUB_SHA" --latest \
+            --title "Turno Cero ${v}" --notes "Turno Cero ${v}: la campaña de cien noches. Android: descarga TurnoCero.apk e instálalo. Computador: descomprime el de tu sistema y abre TurnoCero (no lleva firma de tienda, así que el sistema puede pedir confirmación). TurnoCero.html es la campaña en un solo archivo, sin internet. La web: https://juanfeliperico369-stack.github.io/Turno-Cero/"
