@@ -53,7 +53,7 @@ const PIEZAS = {
   roca: P(q => { q.cilindro(1.2, 1.1, 0, 0.45, 0, 'y', W, 0, 6, 0.7).cilindro(0.7, 0.7, 1.1, 0.25, 0.4, 'y', W, 0, 5, 0.35); }),
   persona: P(q => { q.caja(0.34, 0.75, 0.24, 0, 0.42, 0, '#2f2d3a').caja(0.46, 0.62, 0.28, 0, 1.08, 0, W).cilindro(0.15, 0.26, 0, 1.54, 0, 'y', '#a8714f', 0, 7).caja(0.33, 0.12, 0.33, 0, 1.68, 0, '#241c22').caja(0.12, 0.55, 0.14, 0.3, 1.32, 0, W).caja(0.12, 0.55, 0.14, -0.3, 1.02, 0, W); }),
   grada: P(q => { for (let i = 0; i < 6; i++) q.caja(12, 0.9, 1.3, 0, 0.45 + i * 0.9, i * 1.3, i % 2 ? '#8a8396' : '#a49db0'); q.caja(12.4, 0.2, 7, 0, 9.2, 4, W, 0).caja(0.3, 9, 0.3, -5.8, 4.5, 7, N).caja(0.3, 9, 0.3, 5.8, 4.5, 7, N); }),
-  hincha: P(q => { for (let f = 0; f < 6; f++) for (let i = 0; i < 9; i++) { const k = (i * 7 + f * 5) % 6; q.caja(0.5, 0.75 + (k % 3) * 0.12, 0.4, -5.2 + i * 1.3, 1.3 + f * 0.9, f * 1.3 - 0.1, ['#d7263d', '#f7d046', '#efe5cf', '#2f8f9d', '#ff8a1f', '#6b5bb0'][k]).cilindro(0.19, 0.3, -5.2 + i * 1.3, 1.95 + f * 0.9, f * 1.3 - 0.1, 'y', k % 2 ? '#a8714f' : '#7a4a35', 0, 5); } }),
+  hincha: P(q => { for (let f = 0; f < 6; f++) for (let i = 0; i < 9; i++) { const k = (i * 7 + f * 5) % 6; q.caja(0.5, 0.75 + (k % 3) * 0.12, 0.4, -5.2 + i * 1.3, 1.3 + f * 0.9, f * 1.3 - 0.1, ['#d7263d', '#f7d046', '#efe5cf', '#2f8f9d', '#ff8a1f', '#6b5bb0'][k], 0, { tx: 0.8, abierta: true }).caja(0.34, 0.34, 0.3, -5.2 + i * 1.3, 1.95 + f * 0.9, f * 1.3 - 0.1, k % 2 ? '#a8714f' : '#7a4a35', 0, { tx: 0.8, abierta: true }); } }),
   carpa: P(q => { q.cilindro(3.2, 2.6, 0, 3.6, 0, 'y', W, 0, 8, 0.1); for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + 0.78; q.cilindro(0.08, 2.4, Math.cos(a) * 2.8, 1.2, Math.sin(a) * 2.8, 'y', N, 0, 5); } q.caja(3.4, 1, 1.2, 0, 0.5, 0.8, '#e2b04a'); }),
   tarima: P(q => { q.caja(16, 1.6, 8, 0, 0.8, 0, '#2a2538').caja(0.8, 11, 0.8, -7.6, 6, -3, '#3a3450').caja(0.8, 11, 0.8, 7.6, 6, -3, '#3a3450').caja(16, 0.9, 0.9, 0, 11.4, -3, '#3a3450').caja(13.5, 7.5, 0.3, 0, 6.4, -3.4, W, 0); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) q.caja(1.9, 1.4, 1.4, s * 6.2, 2.4 + i * 1.45, 2.4, '#1b1826').cilindro(0.5, 0.1, s * 6.2, 2.4 + i * 1.45, 3.15, 'z', '#5a5470', 0, 9); }),
   rueda: P(q => { q.cilindro(0.35, 0.8, 0, 13, 0, 'z', '#f7d046', 0, 8); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, b = (i + 1) / 12 * 6.283, c = Math.cos(a), s = Math.sin(a); q.caja(0.18, 0.18, 0.18, c * 6, 13 + s * 6, 0, '#ff5fa2').tri([0, 13, 0.1], [c * 11, 13 + s * 11, 0.1], [c * 11 + s * 0.4, 13 + s * 11 - c * 0.4, 0.1], C('#efe5cf')).tri([0, 13, -0.1], [c * 11 + s * 0.4, 13 + s * 11 - c * 0.4, -0.1], [c * 11, 13 + s * 11, -0.1], C('#efe5cf')); const x = Math.cos((a + b) / 2) * 11, y = Math.sin((a + b) / 2) * 11; q.caja(1.5, 1.5, 1.4, c * 11, 12 + s * 11, 0, ['#ff3d54', '#f7d046', '#28e0ff', '#a7c833'][i % 4]).caja(0.3, 0.3, 0.3, x, 13 + y, 0, '#fff7df'); } for (const s of [-1, 1]) q.caja(0.5, 14, 0.5, s * 3.2, 6.6, 0.9, '#6b5bb0', 0, { dz: 0 }); }),
@@ -92,12 +92,13 @@ let laminaAvisos = null;
 function avisos() {
   if (laminaAvisos) return laminaAvisos;
   const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const g = c.getContext('2d');
-  const A = [['TALLER\nTURNO CERO', '#e2703a', '#fff3d6', 0], ['NONPLUS', '#0f1422', '#e9f4ff', 1], ['RADIO TURNO\n00.0 FM', '#28304f', '#ffd24a', 2], ['TINTO\nDOÑA FLOR', '#7b3f24', '#ffe9c4', 3], ['EL RELEVO', '#f7d046', '#17151c', 4], ['PANDEQUESO\nEXPRESS', '#2f8f9d', '#fff3d6', 5], ['DESPACIO,\nQUE AQUÍ\nVIVIMOS', '#efe5cf', '#b23a2e', 6], ['VUELVE,\nABRIL', '#b23a2e', '#efe5cf', 7]];
+  const A = [['TALLER\nTURNO CERO', '#ff8fb8', '#15131a', 0], ['NONPLUS', '#0f1422', '#e9f4ff', 1], ['RADIO TURNO\n00.0 FM', '#28304f', '#ffd24a', 2], ['TINTO\nDOÑA FLOR', '#7b3f24', '#ffe9c4', 3], ['EL RELEVO', '#f7d046', '#17151c', 4], ['PANDEQUESO\nEXPRESS', '#2f8f9d', '#fff3d6', 5], ['DESPACIO,\nQUE AQUÍ\nVIVIMOS', '#efe5cf', '#b23a2e', 6], ['VUELVE,\nABRIL', '#b23a2e', '#efe5cf', 7]];
   A.forEach(([t, f, l, i]) => {
-    const x = (i % 2) * 512, y = Math.floor(i / 2) * 256; g.save(); g.beginPath(); g.rect(x, y, 512, 256); g.clip(); g.fillStyle = f; g.fillRect(x, y, 512, 256); g.fillStyle = l; g.globalAlpha = 0.16;
-    for (let a = 0; a < 20; a++) for (let b = 0; b < 10; b++) { g.beginPath(); g.arc(x + a * 27, y + b * 27, 1 + b * 1.25, 0, 7); g.fill(); } g.globalAlpha = 1;
+    const x = (i % 2) * 512, y = Math.floor(i / 2) * 256; g.save(); g.beginPath(); g.rect(x, y, 512, 256); g.clip(); g.fillStyle = f; g.fillRect(x, y, 512, 256); g.fillStyle = l;
+    /* pintado a mano en la pared: el zócalo de otro color, el chorreado y el filete torcido */
+    g.globalAlpha = 0.2; g.beginPath(); g.moveTo(x, y + 212); for (let a = 0; a <= 16; a++) g.lineTo(x + a * 32, y + 208 + Math.sin(a * 1.7 + i) * 4); g.lineTo(x + 512, y + 256); g.lineTo(x, y + 256); g.fill(); for (let a = 0; a < 5; a++) g.fillRect(x + 40 + ((a * 137 + i * 61) % 440), y + 210, 4, 14 + (a * 29 + i * 11) % 30); g.globalAlpha = 1;
     g.strokeStyle = l; g.lineWidth = 9; if (i === 1) { g.beginPath(); g.arc(x + 256, y + 70, 34, 0, 7); g.moveTo(x + 232, y + 94); g.lineTo(x + 280, y + 46); g.stroke(); } if (i === 0) { g.beginPath(); g.arc(x + 440, y + 190, 40, 0, 7); g.moveTo(x + 440, y + 190); g.lineTo(x + 440, y + 162); g.moveTo(x + 440, y + 190); g.lineTo(x + 422, y + 178); g.stroke(); } if (i === 4) { g.beginPath(); g.moveTo(x + 20, y + 214); g.lineTo(x + 492, y + 194); g.stroke(); }
-    const R = t.split('\n'), tam = Math.min(R.length > 2 ? 62 : 82, 880 / Math.max(...R.map(q => q.length))); g.font = `900 ${tam}px "Dela Gothic One",Impact,"Arial Black",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const y0 = y + (i === 1 ? 172 : 128) - (R.length - 1) * tam * 0.52;
+    const R = t.split('\n'), tam = Math.min(R.length > 2 ? 62 : 82, 880 / Math.max(...R.map(q => q.length))); g.font = `${tam * 1.12}px Rotulo,Impact,"Arial Black",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const y0 = y + (i === 1 ? 172 : 128) - (R.length - 1) * tam * 0.52;
     R.forEach((q, k) => { g.save(); g.translate(x + 256, y0 + k * tam * 1.05); g.transform(1, i % 2 ? 0 : -0.05, i === 1 ? 0 : -0.12, 1, 0, 0); g.fillText(q, 0, 0, 470); g.restore(); }); g.strokeStyle = '#17151c'; g.lineWidth = 12; g.strokeRect(x + 5, y + 5, 502, 246); g.restore();
   });
   laminaAvisos = new THREE.CanvasTexture(c); laminaAvisos.anisotropy = 4; return laminaAvisos;
@@ -118,9 +119,9 @@ void main(){ float s=vS.x,d=vS.y,a=abs(d),fino=smoothstep(170.,40.,vD); vec3 b=u
   if(uTipo>=2&&a>uMedio-.1){ b=mix(vec3(.95,.92,.85),uAcento,step(.5,fract(s/5.))); }
   if(uTipo==2){ float pul=smoothstep(.12,.0,abs(a-uMedio+.45)); brillo=pul*(.6+.4*sin(s*.09-uT*7.+uPulso*3.)); }
  }
- if(uFarol>0.){ float ls=(fract(s/15.)-.5)*15.; float po=1.-length(vec2(ls,(a-uMedio)*1.15))/8.5; b=mix(b,b*1.5+vec3(.34,.2,.06),step(.5,trama(clamp(po*1.1,0.,1.),uTrama*1.3))*uNoche*.6*fino); }
+ if(uFarol>0.){ float ls=(fract(s/15.)-.5)*15.; float po=1.-length(vec2(ls,(a-uMedio)*1.15))/8.5; b=mix(b,b*1.5+vec3(.34,.2,.06),step(.5,trama(clamp(po*1.9-.5,0.,1.),uTrama*1.3))*uNoche*.6*fino); }
  float m=min(s,uLargo-s); if(uTipo!=1||true){ if(a<uMedio&&(s<1.6||(uLargo-s)<41.6&&(uLargo-s)>40.)) { vec2 q=floor(vec2(d,s*1.25)*1.25); b=mix(vec3(.08),vec3(.97),mod(q.x+q.y,2.)); } }
- vec3 c=iluminar(b,normalize(vN),.36); if(uMojado>0.){ float ch=smoothstep(.46,.56,ruido(vW.xz*vec2(.13,.09)+2.)); vec3 lz=mix(uNiebla*1.5,uAcento,step(.6,ruido(vec2(d*1.6,s*.05+uT*.3)))*.75); c=mix(c,lz,ch*.62); c=mix(c,vec3(.85,1.,1.),step(.985,azar2(floor(vW.xz*3.)+floor(uT*9.)))*.6*fino); }
+ vec3 nn=normalize(vN); if(nn.y<0.) nn=-nn; vec3 c=iluminar(b,nn,.3); if(uMojado>0.){ float ch=smoothstep(.46,.56,ruido(vW.xz*vec2(.13,.09)+2.)); vec3 lz=mix(uNiebla*1.5,uAcento,step(.6,ruido(vec2(d*1.6,s*.05+uT*.3)))*.75); c=mix(c,lz,ch*.62); c=mix(c,vec3(.85,1.,1.),step(.985,azar2(floor(vW.xz*3.)+floor(uT*9.)))*.6*fino); }
  c=mix(c,uAcento*1.25,brillo*.9); gl_FragColor=vec4(tinta(aire(c,vD)),1.); }` });
 const matLuz = () => new THREE.ShaderMaterial({ uniforms: { ...U }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying float vY,vD; void main(){ vY=position.y; vec4 v=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); vD=-v.z; gl_Position=projectionMatrix*v; }', fragmentShader: GLSL + 'varying float vY,vD; void main(){ if(uEstilo!=0&&uEstilo!=5&&uEstilo!=8) discard; float a=uNoche*.13*smoothstep(0.,6.,vY)*smoothstep(260.,60.,vD); a*=.6+.8*trama(.4,uTrama); gl_FragColor=vec4(vec3(1.,.72,.36)*a,1.); }' });
 
@@ -293,7 +294,7 @@ export function crearDecorado(p, { limite, calidad = 1, reves = false } = {}) {
   for (const t of trozos) for (const [tipo, l] of Object.entries(t.cosas)) {
     let g = tipo === 'casa' ? caja.clone() : pieza(tipo); if (tipo === 'casa') g.setAttribute('aTipo', new THREE.InstancedBufferAttribute(new Float32Array(l.map(q => q[2])), 1));
     const m = new THREE.InstancedMesh(g, tipo === 'casa' ? edif : tipo === 'luz' ? luzM : ['palma', 'rueda', 'escalera', 'atirantado', 'templo'].includes(tipo) ? dobles : solido, l.length); l.forEach(([mm, c], i) => { m.setMatrixAt(i, mm); m.setColorAt(i, c); }); m.computeBoundingSphere(); if (tipo === 'luz') m.renderOrder = 3; t.g.add(m);
-    if (!sinLinea.has(tipo)) { const k = new THREE.InstancedMesh(g, linea, l.length); k.instanceMatrix = m.instanceMatrix; k.boundingSphere = m.boundingSphere; t.g.add(k); }
+    if (!sinLinea.has(tipo)) { const k = new THREE.InstancedMesh(g, linea, l.length); k.instanceMatrix = m.instanceMatrix; k.boundingSphere = m.boundingSphere; t.g.add(k); (t.linea ||= []).push(k); }
   }
   /* el arco de salida y el de llegada */
   if (!aire) for (const s of p.cerrada ? [0] : [30, p.largo - 40]) {
@@ -304,7 +305,8 @@ export function crearDecorado(p, { limite, calidad = 1, reves = false } = {}) {
   return {
     grupo, trozos, alturaEn, cerca, natural, enTunel,
     mueve(t, s) { for (const f of vivos) f(t, s); },
-    actualiza(x, z, alcance) { const a = alcance + TROZO * p.paso * 0.62; for (const t of trozos) t.g.visible = (t.c.x - x) ** 2 + (t.c.z - z) ** 2 < a * a; },
+    /* de cerca a lejos, para que lo de atrás no se pinte dos veces; en lo que ya se come la niebla no hace falta contorno */
+    actualiza(x, z, alcance) { const a = alcance + TROZO * p.paso * 0.62, l = alcance * (calidad ? 0.8 : 0.5) + TROZO * p.paso * 0.4; for (const t of trozos) { const d = Math.hypot(t.c.x - x, t.c.z - z); if ((t.g.visible = d < a)) { t.g.renderOrder = 10 + Math.round(d); const v = d < l; if (t.v !== v) { t.v = v; t.linea?.forEach(k => (k.visible = v)); } } } },
     libera() { const piezas = new Set(Object.values(geo)); grupo.traverse(o => { if (o.geometry && !piezas.has(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); mats.forEach(m => m.dispose()); },
   };
 }

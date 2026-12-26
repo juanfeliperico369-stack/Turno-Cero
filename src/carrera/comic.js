@@ -1,5 +1,5 @@
-/* Turno Cero · src/carrera/comic.js — el dibujo de novela gráfica hecho en la tarjeta, sin imágenes: sombra partida con
-   trama de puntos, contorno de tinta de grosor parejo, y las «tintas» (estilos) que cambian toda la imagen. Todo material
+/* Turno Cero · src/carrera/comic.js — el dibujo de novela gráfica hecho en la tarjeta, sin imágenes: sombra partida a plumilla
+   (rayada, cruzada o de puntos según la hora), contorno de tinta que engorda y adelgaza como hecho a pulso, y las «tintas» (estilos) que cambian toda la imagen. Todo material
    de la carrera sale de aquí y comparte los mismos uniformes, así un estilo o una hora del día cambia el mundo entero. */
 import * as THREE from '../../motor/src/render/three.js';
 
@@ -7,18 +7,22 @@ const C = h => new THREE.Color().setStyle(h, THREE.LinearSRGBColorSpace);   /* l
 export const color = C;
 export const U = {
   uSol: { value: new THREE.Vector3(0.4, 0.8, 0.3).normalize() }, uLuz: { value: C('#fff1d6') }, uSombra: { value: C('#3b3f77') }, uFuerza: { value: 0.62 },
-  uNiebla: { value: C('#2a2350') }, uLejos: { value: 420 }, uTinta: { value: C('#120f1a') }, uEstilo: { value: 0 }, uTrama: { value: 5 }, uT: { value: 0 }, uNoche: { value: 1 }, uPulso: { value: 0 }, uAcento: { value: C('#ff6a3d') }, uMojado: { value: 0 },
+  uNiebla: { value: C('#2a2350') }, uLejos: { value: 420 }, uTinta: { value: C('#120f1a') }, uEstilo: { value: 0 }, uTrama: { value: 5 }, uT: { value: 0 }, uNoche: { value: 1 }, uPluma: { value: 1 }, uPulso: { value: 0 }, uAcento: { value: C('#ff6a3d') }, uMojado: { value: 0 },
   uJug: { value: new THREE.Vector3(0, -999, 0) }, uAbre: { value: 0 },
 };
 
 /* lo común de los fragmentos: la trama, la sombra partida, la niebla y las tintas */
 export const GLSL = /* glsl */`
-uniform vec3 uSol,uLuz,uSombra,uNiebla,uTinta,uAcento; uniform float uFuerza,uLejos,uTrama,uT,uNoche,uPulso,uMojado; uniform int uEstilo; uniform vec3 uJug; uniform float uAbre;
+uniform vec3 uSol,uLuz,uSombra,uNiebla,uTinta,uAcento; uniform float uFuerza,uLejos,uTrama,uT,uNoche,uPulso,uMojado; uniform int uEstilo,uPluma; uniform vec3 uJug; uniform float uAbre;
 float azar2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 /* lo que se mete entre la cámara y el jugador se abre en puntos */
 void tapa(vec3 w){ if(uAbre<=0.) return; vec3 a=uJug-cameraPosition; float l=length(a); a/=l; float t=dot(w-cameraPosition,a); if(t<0.||t>l-3.) return; if(uAbre>8.&&t<l*.62&&w.y>uJug.y+1.) discard; float r=length(w-cameraPosition-a*t); if(r<uAbre){ float q=smoothstep(uAbre*.35,uAbre,r); if(length(fract(gl_FragCoord.xy/uTrama)-.5)>q*.75) discard; } }
 float ruido(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(azar2(i),azar2(i+vec2(1,0)),f.x),mix(azar2(i+vec2(0,1)),azar2(i+vec2(1,1)),f.x),f.y); }
-float trama(float osc,float tam){ vec2 q=mat2(.82,.57,-.57,.82)*gl_FragCoord.xy/tam; float d=length(fract(q)-.5); return smoothstep(d-.09,d+.09,osc*.78); }
+/* la plumilla: 0 puntos · 1 rayas a pulso · 2 rayas cruzadas en lo más oscuro */
+float trama(float osc,float tam){ if(osc<=.03) return 0.; vec2 p=gl_FragCoord.xy/tam;
+  if(uPluma==0){ vec2 q=mat2(.82,.57,-.57,.82)*p; float d=length(fract(q)-.5); return smoothstep(d-.09,d+.09,osc*.78); }
+  float o=sin(p.x*.37+p.y*.21)*.3+sin(p.y*.63-p.x*.19)*.2, g=osc*.56+sin(p.x*.83-p.y*.47)*.05; float d=abs(fract((p.x*.5+p.y*.86)*.8+o)-.5), k=smoothstep(d-.11,d+.11,g);
+  if(uPluma==2&&osc>.5){ float e=abs(fract((p.x*.86-p.y*.5)*.8+o)-.5); k=max(k,smoothstep(e-.11,e+.11,(osc-.45)*.6)); } return k; }
 float lum(vec3 c){ return dot(c,vec3(.3,.59,.11)); }
 vec3 tinta(vec3 c){
   if(uEstilo==0) return c; float l=lum(c); vec2 f=gl_FragCoord.xy;
@@ -115,28 +119,29 @@ void main(){ mat4 m=modelMatrix;
 #ifdef USE_INSTANCING
   m=modelMatrix*instanceMatrix;
 #endif
-  vec3 e=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)); vec4 w=m*vec4(position,1.); vec3 n=normalize(mat3(m)*(aSuave/e)); float d=max(1.,-(viewMatrix*w).z); w.xyz+=n*(.012+.0021*d*uGrueso)*step(.0001,e.x); vW=w.xyz; vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }`,
+  vec3 e=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)); vec4 w=m*vec4(position,1.); vec3 n=normalize(mat3(m)*(aSuave/e)); float d=max(1.,-(viewMatrix*w).z); float pulso=.92+.5*sin(position.x*4.1+position.y*6.3+position.z*2.7+e.y); w.xyz+=n*(.014+.0023*d*uGrueso)*pulso*step(.0001,e.x); vW=w.xyz; vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }`,
   fragmentShader: GLSL + `varying float vD; varying vec3 vW; void main(){ tapa(vW); gl_FragColor=vec4(tinta(aire(uTinta,vD*1.15)),1.); }` });
 
 /* el cielo: degradado con trama, astro, estrellas, montañas del valle con sus luces y nubes de tinta */
 export function crearCielo() {
   const u = { uAlto: { value: C('#141336') }, uMedio: { value: C('#54306b') }, uBajo: { value: C('#e2703a') }, uAstro: { value: new THREE.Vector4(0.3, 0.35, -0.9, 0.06) }, uAstroC: { value: C('#fff0c2') }, uMonte: { value: C('#1c1838') }, uAlturaM: { value: 0.16 }, uLuces: { value: 1 }, uNubes: { value: 0.5 }, uForma: { value: 0 } };
-  const m = new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, side: THREE.BackSide, depthWrite: false, depthTest: false,
+  const m = new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth,
     vertexShader: 'varying vec3 vP; void main(){ vP=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
     fragmentShader: GLSL + `uniform vec3 uAlto,uMedio,uBajo,uAstroC,uMonte; uniform vec4 uAstro; uniform float uAlturaM,uLuces,uNubes,uForma; varying vec3 vP;
 float cerro1(float q,float s){ if(uForma>.5&&uForma<1.5) return ruido(vec2(q*.7,s))*.6; if(uForma>1.5) return floor(ruido(vec2(q*1.3,s))*5.)/6.; return ruido(vec2(q,s))*.65+ruido(vec2(q*2.7,s+3.))*.28+ruido(vec2(q*7.,s))*.07; }
-float cerro(float a,float e,float s){ float k=smoothstep(14.3,16.3,a); return mix(cerro1(a*e+s,s),cerro1((a-16.336)*e+s,s),k); }
+float cerro(float a,float e,float s){ float c=cerro1(a*e+s,s); return a<14.3?c:mix(c,cerro1((a-16.336)*e+s,s),smoothstep(14.3,16.3,a)); }
 float nubes(float a,float y){ return ruido(vec2(a*1.6+uT*.004+90.,y*9.))*.6+ruido(vec2(a*4.+90.,y*20.))*.4; }
 void main(){ vec3 d=normalize(vP); float a=(atan(d.x,-d.z)+3.14159)*2.6; float y=d.y;
  float q=clamp(y*1.7+.02,0.,1.); vec3 c=q<.4?mix(uBajo,uMedio,smoothstep(0.,.4,q)):mix(uMedio,uAlto,smoothstep(.4,1.,q)); c=mix(c,uAlto,trama(clamp((q-.28)*.9,0.,.5),uTrama*1.7)*.5);
  float s=distance(d,normalize(uAstro.xyz)); c=mix(c,uAstroC,step(s,uAstro.w)); c=mix(c,mix(c,uAstroC,.5),step(s,uAstro.w*1.55)*trama(.5,uTrama*1.4));
  if(uNoche>.5){ vec2 g=vec2(a*22.,y*46.); c=mix(c,vec3(1.,.96,.85),step(.985,azar2(floor(g)))*step(length(fract(g)-.5),.16)*step(.3,y)); }
- float nb=mix(nubes(a,y),nubes(a-16.336,y),smoothstep(14.3,16.3,a)); float nn=smoothstep(.62-uNubes*.25,.64-uNubes*.25,nb)*smoothstep(.05,.2,y)*smoothstep(.75,.35,y); c=mix(c,mix(uMedio,uAstroC,.35),nn*.55); c=mix(c,uTinta,nn*step(nb,.655-uNubes*.25)*.5);
- for(int i=0;i<3;i++){ float fi=float(i); float h=(cerro(a,1.5+fi*.8,fi*5.3+1.)*(1.25-fi*.33)-.12*fi)*uAlturaM+.012; vec3 mc=mix(mix(uMonte,uMedio,.55),uMonte,fi*.5); float en=smoothstep(h+.0015,h,y); c=mix(c,mc,en); c=mix(c,uTinta,en*smoothstep(h-.006,h-.003,y));
+ float nb=y>.05&&y<.75?nubes(a,y):0.; if(a>14.3) nb=mix(nb,nubes(a-16.336,y),smoothstep(14.3,16.3,a)); float nn=smoothstep(.62-uNubes*.25,.64-uNubes*.25,nb)*smoothstep(.05,.2,y)*smoothstep(.75,.35,y); c=mix(c,mix(uMedio,uAstroC,.35),nn*.55); c=mix(c,uTinta,nn*step(nb,.655-uNubes*.25)*.5);
+ if(y<uAlturaM*1.26+.02) for(int i=0;i<3;i++){ float fi=float(i); float h=(cerro(a,1.5+fi*.8,fi*5.3+1.)*(1.25-fi*.33)-.12*fi)*uAlturaM+.012; vec3 mc=mix(mix(uMonte,uMedio,.55),uMonte,fi*.5); float en=smoothstep(h+.0015,h,y); c=mix(c,mc,en); c=mix(c,uTinta,en*smoothstep(h-.006,h-.003,y));
   if(uLuces>0.&&fi<2.5){ vec2 g=vec2(a*(70.+fi*22.),y*(210.+fi*30.)); float r=azar2(floor(g)+fi*7.); float den=smoothstep(h,h*.15,y)*uLuces; c=mix(c,mix(vec3(1.,.8,.42),vec3(1.,.95,.8),fract(r*9.)),en*step(1.-.42*den,r)*step(length(fract(g)-.5),.24+.1*sin(uT*2.+r*40.)*step(.97,r))); } }
  c=mix(c,uNiebla,smoothstep(.02,-.05,y)); gl_FragColor=vec4(tinta(c),1.); }` });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), m); mesh.frustumCulled = false; mesh.renderOrder = -10;
-  return { mesh, u };
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), m); mesh.frustumCulled = false;
+  /* el cielo va de último entre lo sólido: así solo se pinta donde de verdad se ve */
+  const g = new THREE.Group(); g.renderOrder = 9000; g.add(mesh); return { mesh: g, u };
 }
 
 /* ---- un constructor de mallas con piezas simples: color por vértice, «zona» (qué se pinta) y normales para el contorno ----
@@ -145,12 +150,12 @@ export class Pieza {
   constructor() { this.p = []; this.c = []; this.z = []; }
   tri(a, b, c, col, zona = 0) { this.p.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) { this.c.push(col.r, col.g, col.b); this.z.push(zona); } return this; }
   cuad(a, b, c, d, col, zona) { this.tri(a, b, c, col, zona); return this.tri(a, c, d, col, zona); }
-  /** Una caja con la tapa a otro tamaño (tx, tz: la escala de arriba; dz: el corrimiento de la tapa). */
-  caja(w, h, l, x, y, z, col, zona = 0, { tx = 1, tz = 1, dz = 0 } = {}) {
+  /** Una caja con la tapa a otro tamaño (tx, tz: la escala de arriba; dz: el corrimiento de la tapa; abierta: sin fondo ni espalda, para lo que nunca se ve por detrás). */
+  caja(w, h, l, x, y, z, col, zona = 0, { tx = 1, tz = 1, dz = 0, abierta = false } = {}) {
     col = typeof col === 'string' ? C(col) : col; const a = w / 2, b = l / 2, y0 = y - h / 2, y1 = y + h / 2;
     const B = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([i, k]) => [x + i, y0, z + k]), T = [[-a * tx, -b * tz + dz], [a * tx, -b * tz + dz], [a * tx, b * tz + dz], [-a * tx, b * tz + dz]].map(([i, k]) => [x + i, y1, z + k]);
-    this.cuad(T[3], T[2], T[1], T[0], col, zona); this.cuad(B[0], B[1], B[2], B[3], col, zona);
-    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.cuad(B[j], B[i], T[i], T[j], col, zona); }
+    this.cuad(T[3], T[2], T[1], T[0], col, zona); if (!abierta) this.cuad(B[0], B[1], B[2], B[3], col, zona);
+    for (let i = 0; i < 4; i++) { if (abierta && i === 2) continue; const j = (i + 1) % 4; this.cuad(B[j], B[i], T[i], T[j], col, zona); }
     return this;
   }
   /** Un cuerpo por secciones a lo largo de z: [z, medio ancho, y0, y1, medio ancho arriba]. */

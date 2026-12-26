@@ -18,7 +18,7 @@ export default {
     t1: '矢印をタップして曲がる。アクセルは自動。', t2: 'コーナーで「ドリフト」を長押し。ニトロがたまる。', t3: 'ニトロが満タン？直線で使おう。', t4: 'カメラはいつでも切り替えられる。', t1k: '矢印キーかA・Dで曲がる。アクセルは自動。', t2k: 'スペースでドリフト。ニトロがたまる。', t3k: 'Shiftでニトロ。Cでカメラ切り替え。', tp: '緑まで「アクセル」を押し、「GO！」で離す。', tv: 'スワイプか矢印キーで、上昇・下降・旋回。',
     casa: 'フロールおばさんのコーヒー：時計だって目を覚ます。|奇跡のタイヤ店：転がるなら治せる。|朝霧洗車場：あなたの良心よりきれいに。|丘のエンパナーダ：10分で届く。遅れたら自分で走ってくる。|Radio Turno：どの下り坂でも聞こえる唯一の放送局。|アイ・オンベ保険：あなたがぶつかり、私たちがため息。',
     copiar: 'コピー', copiado: 'コピーした', pegar: 'ここにセーブを貼り付け', archivo: 'ファイルを開く', cargando: 'エンジン始動中…', sinMotor: 'この端末では3Dを表示できなかった。別のブラウザを試して。', caballito: 'ウイリー！', rival: 'ライバル', rendirse: 'レースをやめる',
-    completo: '百の夜', completoTxt: '物語をクリアした。コンプリートまであと星{n}個。', historia: '物語', repetirHistoria: 'もう一度見る', velocidadR: '速度', pixel: 'ピクセル', seguirCarro: '車を追う', foto: '写真', ficcion: '人物・ブランド・イベントはすべて架空のもの。本物の道では制限速度を守ろう。',
+    completo: '百の夜', completoTxt: '物語をクリアした。コンプリートまであと星{n}個。', historia: '物語', repetirHistoria: 'もう一度見る', velocidadR: '速度', pixel: 'ピクセル', seguirCarro: '車を追う', foto: '写真', video: '動画', ficcion: '人物・ブランド・イベントはすべて架空のもの。本物の道では制限速度を守ろう。',
   },
   tipos: { vehiculo: 'マシン', color: 'カラー', acabado: '仕上げ', patron: '模様', rin: 'ホイール', neon: 'ネオン', estela: '軌跡', pito: 'ホーン', tinta: 'インク', traje: 'スーツ', voz: '擬音', marco: 'メーター', placa: 'ナンバー' },
   cosas: {

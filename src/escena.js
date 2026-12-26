@@ -9,6 +9,7 @@
    - la primera vez se arranca en el carro propio, en el Parque El Poblado: manejar se siente bien desde el primer segundo;
    - la persecución con los agentes de tránsito (persecucion.js), de habilidad y sin armas.
    Este archivo no sabe nada de Run City: nada de Turno Cero entra a los juegos de la familia. */
+import { crearEntintado } from './entintado.js';
 import * as THREE from '../motor/src/render/three.js';
 import { MundoSectores } from '../motor/src/mundo/sectores-3d.js';
 import { normalizarIndice } from '../motor/src/mundo/sector-formato.js';
@@ -66,6 +67,7 @@ export async function iniciar({ datos }) {
   const renderer = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: false, powerPreference: 'high-performance' });
   const nivelLuz = v => (v >= 1 ? 'alta' : v >= 0.75 ? 'media' : 'baja');
   let luz = null;
+  const entinta = crearEntintado(renderer);
   const calidad = new Calidad({ maximo: Math.min(1.5, devicePixelRatio || 1), alCambiar: v => { renderer.setPixelRatio(v); renderer.setSize(innerWidth, innerHeight, false); luz?.calidad(nivelLuz(v)); } });
   renderer.setPixelRatio(calidad.valor);
   const escena = new THREE.Scene();
@@ -430,7 +432,7 @@ export async function iniciar({ datos }) {
     huida.dibujar(dt, estado, pA.y, avatar, threeCam); trafico.dibujar(alfa, bucle.t); huida.interfaz(!aPie(V), listo);
     oc.actualizar(marco.oclusion(pose.oclusion));
     luz.seguir(avatar.position.x, avatar.position.y, avatar.position.z, threeCam);
-    renderer.render(escena, threeCam); cuadros++;
+    entinta(escena, threeCam); cuadros++;
     /* las medidas honestas de cada cuadro, para las pruebas: la cámara dentro de un edificio y el jugador fuera de la pantalla */
     if (listo) {
       if (obst.contiene(pose.ojo, 0) !== null) medidas.dentro++;
@@ -446,7 +448,7 @@ export async function iniciar({ datos }) {
     if (cuadros - calleEn > 15) { calleEn = cuadros; cercaDe = aPie(V) && listo ? cercano() : null; poner('calle', $('calle'), fijarTexto, calles.cercana(estado.x, estado.z, 14)?.via.nombre || ''); }
     const falla = fallaCarga(estadoMundo);
     poner('vel', $('vel'), fijarTexto, listo ? `${Math.round(estado.velocidad * 3.6)} km/h · ${V.nombre}` : falla ? 'El Poblado no cargó' : 'Cargando El Poblado…');
-    poner('subir', $('subir'), (el, v) => { el.hidden = v === 'no'; el.textContent = v === 'bajar' ? '🚶 Bajar' : '🚗 Subir'; el.setAttribute('aria-label', v === 'bajar' ? 'Bajarse del vehículo' : 'Subirse al vehículo'); },
+    poner('subir', $('subir'), (el, v) => { el.hidden = v === 'no'; el.textContent = v === 'bajar' ? 'Bajar' : 'Subir'; el.setAttribute('aria-label', v === 'bajar' ? 'Bajarse del vehículo' : 'Subirse al vehículo'); },
       !listo ? 'no' : !aPie(V) ? 'bajar' : cercaDe ? 'subir' : 'no');
     poner('correr', $('correr'), (el, v) => { el.hidden = !v; }, listo && aPie(V) && !enRespeto);
     poner('freno', $('freno'), (el, v) => { el.hidden = !v; }, listo && !aPie(V));
@@ -471,7 +473,7 @@ export async function iniciar({ datos }) {
   function pausar(si = !pausa) {
     pausa = si; if (pausa) { bucle.pausar(); sonido.actualizar(0, conMotor(V)); if (listo) escribirPartida(); } else bucle.reanudar();
     controles.pausar(pausa); frenoTactil = correrTactil = false; anterior = { ...estado }; yAnterior = y;
-    $('pausa').setAttribute('aria-pressed', String(pausa)); $('pausa').textContent = pausa ? '▶' : '❚❚'; $('pausa').setAttribute('aria-label', pausa ? 'Seguir' : 'Pausa'); $('velo').hidden = !pausa;
+    $('pausa').setAttribute('aria-pressed', String(pausa)); $('pausa').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pausa ? 'M5 2L21 12 5 22Z' : 'M4 3h6v18H4ZM14 3h6v18h-6Z'}"/></svg>`; $('pausa').setAttribute('aria-label', pausa ? 'Seguir' : 'Pausa'); $('velo').hidden = !pausa;
   }
   const escribirPartida = () => guardado.escribir({ mundo: MUNDO, x: estado.x, z: estado.z, rumbo: estado.rumbo, vehiculo: V.id, color: pintura, destino: destino?.id || null, recorrido });
   function guardar() {

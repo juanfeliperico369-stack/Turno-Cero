@@ -5,7 +5,7 @@
      van encima y lo encierran;
    - perderlos: si ninguno lo ve (lejos o detrás de un edificio) durante unos segundos, se cobran los puntos;
    - lo paran: si se queda casi quieto con un agente al lado; la multa se paga trabajando en el taller;
-   - el nitro 🔥 (se carga derrapando y con el tiempo) y el derrape: frenar girando a buena velocidad desliza la cola, con
+   - el nitro (se carga derrapando y con el tiempo) y el derrape: frenar girando a buena velocidad desliza la cola, con
      humo, y gira más cerrado; los golpes sacuden la cámara.
    Nada se pinta en el suelo: el derrape deja humo, no marcas. Sin insignias reales: los carros de los agentes son blancos,
    con una franja verde y una barra de luces ámbar, sin letreros. */
@@ -25,24 +25,24 @@ export function crearPersecucion({ THREE, escena, marco, crearModelo, conSombra,
   let mejor = 0; try { mejor = +localStorage.getItem(GUARDADO) || 0; } catch { /* sin almacenamiento: solo esta partida */ }
   const patrullas = [], rastro = [];
 
-  /* ---- la interfaz: las estrellas, los puntos, el cartel, 🚦 y 🔥 (botones de 48 px, como los del juego) ---- */
+  /* ---- la interfaz: las estrellas, los puntos, el cartel, la persecución y el nitro (botones de 48 px, como los del juego) ---- */
   const css = document.createElement('style');
-  css.textContent = `#buscado{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);z-index:3;pointer-events:none;
-background:#11161dd9;border:1px solid #3a4452;border-radius:12px;padding:4px 12px;text-align:center;font-variant-numeric:tabular-nums}
-#buscado b{display:block;font-size:20px;letter-spacing:2px;color:#ffd166}#buscado small{display:block;font-weight:600;color:#c9d1dc}
-#buscado .huyendo{color:#9fe0a8}
-#cartel{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:4;pointer-events:none;text-align:center;font:900 30px/1.1 system-ui,sans-serif;
-color:#fff;text-shadow:0 3px 0 #000a,0 0 18px #000c;letter-spacing:.02em;width:max-content;max-width:calc(100vw - 24px)}
-#cartel small{display:block;font-size:16px;font-weight:700;color:#ffd166}
-#huida{background:#8a5a12;border-color:#ffc861;font-weight:800}#nitro{position:relative;overflow:hidden;font-weight:800}
-#nitro i{position:absolute;left:0;bottom:0;height:5px;background:#ff8a2a;transition:width .15s linear}#nitro[aria-pressed=true]{background:#ff8a2a;color:#1b0f05}
+  css.textContent = `#buscado{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 76px);transform:translateX(-50%);z-index:3;pointer-events:none;
+background:var(--tinta);padding:6px 16px;text-align:center;font-variant-numeric:tabular-nums;clip-path:polygon(0 0,100% 4px,calc(100% - 4px) 100%,3px calc(100% - 3px))}
+#buscado b{display:block;font-size:20px;letter-spacing:2px;color:var(--papel)}#buscado small{display:block;font-size:16px}
+#buscado .huyendo{color:#a9dc56}
+#cartel{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:4;pointer-events:none;text-align:center;font:400 52px/.95 Rotulo,system-ui,sans-serif;
+color:var(--papel);-webkit-text-stroke:8px var(--tinta);paint-order:stroke fill;width:max-content;max-width:calc(100vw - 24px)}
+#cartel small{display:block;font:800 20px/1.2 Aviso,system-ui,sans-serif;color:var(--cal);-webkit-text-stroke-width:5px;margin-top:8px}
+#huida{background:var(--papel);font:400 22px/1 Rotulo;padding:0 16px}#nitro{position:relative;overflow:hidden;font:400 22px/1 Rotulo}
+#nitro i{position:absolute;left:0;bottom:0;height:7px;background:var(--papel);transition:width .15s linear}.acciones #nitro[aria-pressed=true]{background:var(--papel);color:var(--tinta)}
 @media (prefers-reduced-motion:reduce){#nitro i{transition:none}}`;
   document.head.append(css);
   const hudB = document.createElement('div'); hudB.id = 'buscado'; hudB.hidden = true; hudB.setAttribute('role', 'status'); hudB.innerHTML = '<b></b><small></small>';
   const cartel = document.createElement('div'); cartel.id = 'cartel'; cartel.hidden = true; cartel.setAttribute('aria-live', 'assertive');
   document.body.append(hudB, cartel);
-  const bHuida = document.createElement('button'); bHuida.id = 'huida'; bHuida.hidden = true; bHuida.textContent = '🚦 Persecución'; bHuida.setAttribute('aria-label', 'Empezar la persecución: los agentes de tránsito te siguen');
-  const bNitro = document.createElement('button'); bNitro.id = 'nitro'; bNitro.hidden = true; bNitro.innerHTML = '🔥 Nitro<i></i>'; bNitro.setAttribute('aria-label', 'Nitro'); bNitro.setAttribute('aria-pressed', 'false');
+  const bHuida = document.createElement('button'); bHuida.id = 'huida'; bHuida.hidden = true; bHuida.textContent = 'Persecución'; bHuida.setAttribute('aria-label', 'Empezar la persecución: los agentes de tránsito te siguen');
+  const bNitro = document.createElement('button'); bNitro.id = 'nitro'; bNitro.hidden = true; bNitro.innerHTML = 'Nitro<i></i>'; bNitro.setAttribute('aria-label', 'Nitro'); bNitro.setAttribute('aria-pressed', 'false');
   const acciones = document.querySelector('.acciones'); acciones?.prepend(bHuida, bNitro);
   let pedirHuida = false, pedirNitro = false;
   bHuida.addEventListener('click', () => { pedirHuida = true; });

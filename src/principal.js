@@ -69,7 +69,8 @@ function cuadroCarrera(dt) {
   if (C.fase === 'fin') { finT += dt; if (finT > 0.4) T.mostrar(false); if (finT > (C.gano ? 2.4 : 1.5) && !tocaFin) { tocaFin = true; terminar(); } }
 }
 function terminar() {
-  const n = C.nivel.n, r = C.resultado; sonido.apagar(); T.ocultar();
+  const n = C.nivel.n, r = C.resultado, aj = S.e.ajustes; sonido.apagar(); T.ocultar();
+  if (V.apurada && aj.calidad > 0) { aj.calidad--; V.fijarCalidad(aj.calidad); }   /* ya bajó la nitidez y aun así no llega a 30 cuadros: la que sigue va con menos detalle */
   if (r.gano) { const a = S.e.niveles[n]?.t; if (C.nivel.modo === 'crono' && (!a || r.t < a)) S.e.fantasmas[n] = fantasma; P.resultado(C, S.ganar(n, r)); } else P.resultado(C, null, S.perder(n));
 }
 function parar() { if (que !== 'carrera' || C.fase === 'fin' || pausa) return; pausa = true; T.mostrar(false); sonido.apagar(); sonido.bajar(true); P.pausa(); }

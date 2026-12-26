@@ -17,6 +17,7 @@ for (const f of [...fuentes, ...herramientas]) {
 }
 /* los módulos que no tocan el navegador al cargarse: si un nombre importado no existe, Node falla al enlazar */
 for (const f of fuentes.filter(f => !/(arranque|principal)\.js$/.test(f))) {
+  if (f.endsWith('sw.js')) continue;   /* corre en el navegador, no en una página ni en Node */
   try { await import(pathToFileURL(f).href); } catch (e) { mal.push('enlace: ' + path.relative(RAIZ, f) + ': ' + e.message); }
 }
 for (const f of fuentes) for (const [, imp] of fs.readFileSync(f, 'utf8').matchAll(/from '(\.[^']+)'/g)) {
