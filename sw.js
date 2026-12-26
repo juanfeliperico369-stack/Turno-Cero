@@ -1,0 +1,5 @@
+/* Turno Cero · guarda la campaña (un solo archivo) para que la web también juegue sin internet. Primero la red; si no hay, la copia. */
+const CAJA = 'turno-cero-0.9.0-1458849';
+self.addEventListener('install', e => e.waitUntil(caches.open(CAJA).then(c => c.addAll(['./', 'app.webmanifest', 'icono-512.png'])).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('turno-cero-') && k !== CAJA).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const u = new URL(e.request.url), base = new URL('./', self.registration.scope).pathname; if (e.request.method !== 'GET' || u.origin !== location.origin) return; if (e.request.mode === 'navigate' && (u.pathname === base || u.pathname === base + 'index.html')) e.respondWith(fetch(e.request).catch(() => caches.match('./'))); else if (/\/(app\.webmanifest|icono-512\.png)$/.test(u.pathname)) e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); });

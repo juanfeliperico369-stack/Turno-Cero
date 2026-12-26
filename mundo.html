@@ -2,55 +2,62 @@
 <html lang="es-CO"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11161D">
-<title>Turno Cero · El Poblado</title><link rel="icon" href="data:,">
+<title>Turno Cero · El Poblado</title><link rel="icon" href="src/icono.svg">
 <!-- Turno Cero · la escena jugable de la T1: manejar, bajarse y caminar por El Poblado y Las Palmas, sobre motor-v6.
      Se sirve desde la raíz de motorcity (los módulos del motor están en /motor-v6/src). Ver turno-cero/README.md. -->
 <style>
-:root{--panel:#11161dd9;--borde:#3a4452;--texto:#f6f3ee;--texto2:#c9d1dc;--foco:#ffd166;--primario:#243241;--accion:#c4452b;--ambar:#e0a43a;--abajo:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#9fb4c0;color:var(--texto);font:600 15px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* la misma interfaz de la campaña (src/estilo.css): letrero pintado, placas esmaltadas y pared con zócalo */
+@font-face{font-family:Titulo;src:url(src/fuentes/ranchers-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Mano;font-weight:400 600;src:url(src/fuentes/alegreya-sans-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Mano;font-weight:700 900;src:url(src/fuentes/alegreya-sans-latin-800-normal.woff2) format('woff2');font-display:swap}
+:root{--tinta:#17131c;--panel:#17131ce6;--texto:#fbfdf8;--texto2:#c2d0c8;--cal:#d9e4dc;--pet:#1c4350;--accion:#c4452b;--ambar:#ffc14d;--a:#e2703a;--abajo:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;font-variant-numeric:lining-nums!important}html,body{margin:0;height:100%;background:#9fb4c0;color:var(--texto);font:500 17px/1.25 Mano,'Trebuchet MS',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;width:100vw;height:100dvh;touch-action:none}
-button{font:inherit;color:var(--texto);background:var(--primario);border:1px solid #66788c;border-radius:12px;min-width:48px;min-height:48px;padding:0 12px;cursor:pointer;touch-action:manipulation}
-button[aria-pressed=true]{background:var(--ambar);color:#17120a}button:disabled{background:#2c3642;color:#d9dee5;border-color:#5b6878}
-button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+button{--pl:var(--pet);--li:#8fc7c0;--ca:#0b1f27;font:inherit;font-weight:800;color:var(--texto);background:var(--pl);border:0;border-radius:5px;box-shadow:inset 0 0 0 4px var(--pl),inset 0 0 0 6px var(--li),0 4px 0 var(--ca);min-width:52px;min-height:52px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:active{translate:0 3px;box-shadow:inset 0 0 0 4px var(--pl),inset 0 0 0 6px var(--li),0 1px 0 var(--ca)}
+button[aria-pressed=true]{--pl:var(--ambar);--li:var(--tinta);--ca:#8a6114;color:var(--tinta)}button:disabled{--pl:#4d5c5f;--li:#7d8c8c;color:#e3e9e5}
+button:focus-visible{outline:4px solid var(--ambar);outline-offset:2px}button svg{display:block;width:22px;height:22px;margin:auto}
 .hud{position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:3}
-.estado{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:6px 10px;min-width:0;max-width:58vw}
-.estado b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.estado small{display:block;font-weight:500;color:var(--texto2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.estado{background:var(--panel);border-left:7px solid var(--ambar);padding:6px 12px 7px;min-width:0;max-width:56vw}
+.estado b{display:block;font:400 26px/1 Titulo,Impact,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.estado small{display:block;font-size:15px;color:var(--texto2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .estado small:empty{display:none}
-.arriba{display:flex;gap:8px;pointer-events:auto}
-.gps{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:6px 12px;z-index:2;pointer-events:none}
+.arriba{display:flex;gap:7px;pointer-events:auto}.arriba button{padding:0}
+.gps{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 84px);transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px);background:var(--panel);padding:7px 14px;z-index:2;pointer-events:none}
 .gps span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#flecha{display:inline-block;font-size:22px;line-height:1;color:var(--ambar);transition:transform .2s ease-out}
-.acciones{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(16px + var(--abajo));display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:3}
-#subir{background:var(--ambar);color:#17120a;border-color:#ffe2a8;font-weight:700}
-#freno{background:var(--accion)}
-.panel{position:fixed;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 64px);margin-left:auto;max-width:400px;background:#11161df5;border:1px solid var(--borde);border-radius:14px;padding:10px;z-index:5}
-.panel h2{margin:2px 4px 8px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
-.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rejilla .ancho{grid-column:1/-1}
-#listaDestinos{max-height:min(46dvh,330px);overflow:auto;touch-action:pan-y;padding:2px;margin-bottom:8px}#listaDestinos button{touch-action:pan-y;padding:4px 8px}
+#flecha{display:inline-block;width:24px;height:24px;flex:none;color:var(--ambar);transition:transform .2s ease-out}#flecha svg{display:block;width:100%;height:100%}
+.acciones{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(18px + var(--abajo));display:flex;flex-direction:column;gap:11px;align-items:flex-end;z-index:3}
+#subir{--pl:var(--ambar);--li:var(--tinta);--ca:#8a6114;color:var(--tinta)}
+#freno{--pl:var(--accion);--li:#ffd2b8;--ca:#5e1c10}
+.panel,.aviso,.tarjeta{--zo:var(--ambar);color:var(--tinta);background:conic-gradient(from 146deg at 50% 0,var(--zo) 0 68deg,#0000 0) 0 calc(100% - 25px)/22px 15px repeat-x,linear-gradient(var(--zo),var(--zo)) 0 100%/100% 26px no-repeat,var(--cal)}
+.panel{position:fixed;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 72px);margin-left:auto;max-width:400px;padding:12px 12px 48px;z-index:5}
+.panel h2{margin:0 2px 10px;font:400 32px/1 Titulo,Impact,sans-serif;display:flex;justify-content:space-between;align-items:center}
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:11px 9px}.rejilla .ancho{grid-column:1/-1}
+#listaDestinos{max-height:min(44dvh,330px);overflow:auto;touch-action:pan-y;padding:2px 2px 6px;margin-bottom:10px}#listaDestinos button{touch-action:pan-y;padding:8px 10px;line-height:1.1}
 #quitarDestino{width:100%}
-.creditos{margin:10px 4px 2px;font-size:11px;font-weight:500;color:var(--texto2)}
-.aviso{position:fixed;left:50%;bottom:calc(170px + var(--abajo));transform:translateX(-50%);width:min(380px,calc(100vw - 24px));background:#11161df5;border:1px solid var(--borde);border-radius:14px;padding:10px 12px;text-align:center;z-index:6}
-.aviso div{display:flex;gap:8px;justify-content:center;margin-top:8px}
-#carga{position:fixed;top:40%;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:12px 16px;z-index:4;text-align:center}#carga button{display:block;margin:10px auto 0}
-#velo{position:fixed;inset:0;background:#05090e80;pointer-events:none;z-index:1}
-.puerta{position:fixed;inset:0;display:grid;place-items:center;background:#0b0f14;z-index:10;padding:16px}
-.tarjeta{width:min(420px,100%);background:#141b24;border:1px solid var(--borde);border-radius:16px;padding:18px}
-.tarjeta h1{margin:0 0 10px;font-size:26px;letter-spacing:.02em}
-.tarjeta p{margin:0 0 10px;font-weight:500;line-height:1.4}.tarjeta .nota{font-size:13px;color:var(--texto2)}
-.botones{display:flex;flex-direction:column;gap:8px;margin:14px 0 6px}.botones .primario{background:var(--ambar);color:#17120a;border-color:#ffe2a8;font-weight:700}
+.creditos{margin:14px 4px 2px;font-size:13px;line-height:1.3;color:#40434e}
+.aviso{position:fixed;left:50%;bottom:calc(170px + var(--abajo));transform:translateX(-50%);width:min(380px,calc(100vw - 24px));padding:14px 14px 44px;text-align:center;z-index:6}
+.aviso div{display:flex;gap:9px;justify-content:center;margin-top:12px}
+#carga{position:fixed;top:40%;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--panel);border-left:7px solid var(--ambar);font-weight:800;padding:13px 18px;z-index:4;text-align:center}#carga button{display:block;margin:12px auto 4px}
+#velo{position:fixed;inset:0;background:#17131c99;pointer-events:none;z-index:1}
+.puerta{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#5a3f86,#c8527a 40%,#ff9a5a 72%,#ffd98a);z-index:10;padding:16px}
+.tarjeta{width:min(420px,100%);padding:22px 20px 58px}
+.tarjeta h1{margin:0 0 12px;font:400 64px/.85 Titulo,Impact,sans-serif}
+.tarjeta p{margin:0 0 10px;line-height:1.35}.tarjeta .nota{font-size:15px;color:#40434e}
+.botones{display:flex;flex-direction:column;gap:11px;margin:16px 0 6px}.botones .primario{--pl:var(--a);--li:var(--ambar);--ca:#7a3415;font:400 32px/1 Titulo,Impact,sans-serif;min-height:66px;text-shadow:0 2px 0 #5a2510}.botones a{display:block;text-align:center;color:var(--tinta);font-weight:800;padding:13px 0}
 [hidden]{display:none!important}
-@media (orientation:landscape){.panel{top:8px;right:72px;left:auto;width:min(400px,calc(100vw - 160px))}.gps{top:max(8px,env(safe-area-inset-top));}}
+@media (orientation:landscape) and (max-height:520px){.acciones{display:grid;grid-template-columns:auto auto;justify-items:end;align-items:end;gap:10px}#huida{grid-column:1/-1}}
+@media (orientation:landscape){.panel{top:8px;right:72px;left:auto;width:min(400px,calc(100vw - 160px));max-height:calc(100dvh - 16px);overflow:auto}.gps{top:max(8px,env(safe-area-inset-top))}}
 </style></head><body>
 <canvas id="cv" aria-label="El Poblado en 3D"></canvas>
 <div class="hud"><div class="estado" aria-live="polite"><b id="barrio">El Poblado</b><small id="calle"></small><small id="vel">Cargando El Poblado…</small></div>
-  <div class="arriba"><button id="destinos" aria-label="Elegir un destino">🧭</button><button id="pausa" aria-pressed="false" aria-label="Pausa">❚❚</button><button id="ajustes" aria-label="Opciones">⚙</button></div></div>
-<div id="gps" class="gps" hidden aria-live="polite"><span id="flecha" aria-hidden="true">⬆</span><span id="gpsTexto"></span></div>
+  <div class="arriba"><button id="destinos" aria-label="Elegir un destino"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg></button><button id="pausa" aria-pressed="false" aria-label="Pausa">❚❚</button><button id="ajustes" aria-label="Opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h9v3H3zM16 3h3v7h-3zM21 5h1v3h-1zM3 16h2v3H3zM8 14h3v7H8zM13 16h9v3h-9z"/></svg></button></div></div>
+<div id="gps" class="gps" hidden aria-live="polite"><span id="flecha" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1l9 12h-6v10H9V13H3z"/></svg></span><span id="gpsTexto"></span></div>
 <div class="acciones">
-  <button id="subir" hidden aria-label="Subirse al vehículo">🚗 Subir</button>
-  <button id="correr" hidden aria-label="Correr (sostén)">🏃</button>
-  <button id="centrar" aria-label="Centrar la cámara">◎</button>
-  <button id="freno" hidden aria-label="Frenar">✋</button>
+  <button id="subir" hidden aria-label="Subirse al vehículo">Subir</button>
+  <button id="correr" hidden aria-label="Correr (sostén)">Correr</button>
+  <button id="centrar" aria-label="Centrar la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 1h4v5h-4zM10 18h4v5h-4zM1 10h5v4H1zM18 10h5v4h-5zM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg></button>
+  <button id="freno" hidden aria-label="Frenar">Freno</button>
 </div>
 <div id="panelDestinos" class="panel" hidden role="dialog" aria-label="Destinos"><h2>Destino del GPS <button id="cerrarDestinos" aria-label="Cerrar los destinos">✕</button></h2>
   <div id="listaDestinos" class="rejilla"></div><button id="quitarDestino" disabled>Quitar el destino</button></div>
@@ -73,7 +80,8 @@ button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
     <h1 id="tituloPortada">Turno Cero</h1>
     <p><b>Medellín, la hora de los piques.</b> Cuando acaba el turno de la noche, la ciudad queda quieta y la loma es suya.</p>
     <p class="nota">El Poblado y Las Palmas. Sin armas ni drogas; persecuciones con los agentes de tránsito. No se recoge ningún dato personal.</p>
-    <div class="botones"><button id="jugar" class="primario">Jugar</button><button id="pLenguaje" aria-pressed="false">Lenguaje: de calle</button></div>
+    <div class="botones"><button id="jugar" class="primario">Jugar</button>
+<p style="margin:0;order:9"><a href="index.html">Volver a las cien noches</a></p><button id="pLenguaje" aria-pressed="false">Lenguaje: de calle</button></div>
   </div>
 </div>
 <noscript><p style="padding:16px">Turno Cero necesita JavaScript.</p></noscript>

@@ -5,6 +5,7 @@
    - animarPersona(modelo, t, velocidad): las piernas y los brazos al paso (nada se anima si va quieto).
    - sentar(persona): la postura de quien va en la moto. */
 import * as THREE from '../motor/src/render/three.js';
+import { formaPintada } from './carrera/autos.js';
 
 const materiales = new Map();
 const M = (color, { rugosidad = 0.62, metal = 0.08, brillo = null } = {}) => {
@@ -56,24 +57,6 @@ function persona() {
   return g;
 }
 
-function sedan(color, alto = 1.45, largo = 4.7) {
-  const g = new THREE.Group(), pintura = M(color, { rugosidad: 0.38, metal: 0.25 }), a = 1.85;
-  pieza(g, caja(a, 0.62, largo), pintura, 0, 0.58, 0, 'carroceria');
-  pieza(g, caja(a - 0.22, alto - 0.95, largo * 0.48), VIDRIO(), 0, alto - (alto - 0.95) / 2, -0.15);
-  pieza(g, caja(a - 0.3, 0.06, largo * 0.44), pintura, 0, alto - 0.02, -0.15);
-  for (const lado of [-1, 1]) {
-    pieza(g, caja(0.32, 0.12, 0.05), FARO(), lado * 0.6, 0.66, largo / 2 + 0.005);
-    pieza(g, caja(0.32, 0.12, 0.05), STOP(), lado * 0.62, 0.7, -largo / 2 - 0.005);
-  }
-  ruedas(g, a, [largo * 0.31, -largo * 0.31]);
-  return g;
-}
-function taxi(color) {
-  const g = sedan(color, 1.5, 4.9);
-  /* la luz del techo, sin letrero */
-  pieza(g, caja(0.7, 0.18, 0.28), M('#fff3c4', { rugosidad: 0.4, brillo: '#ffe9a6' }), 0, 1.59, -0.15);
-  return g;
-}
 function moto(color) {
   const g = new THREE.Group(), pintura = M(color, { rugosidad: 0.35, metal: 0.3 }), negro = M('#1d1c1b');
   pieza(g, G('rueda-moto', () => new THREE.CylinderGeometry(0.31, 0.31, 0.12, 16).rotateZ(Math.PI / 2)), LLANTA(), 0, 0.31, 0.72);
@@ -100,7 +83,10 @@ function furgon(color) {
   return g;
 }
 
-const FORMAS = { persona, sedan, taxi, moto, furgon };
+/* los carros son los mismos del garaje de la campaña, a la medida de cada vehículo del mundo */
+const PINTADO = () => { if (!materiales.has('pintado')) materiales.set('pintado', new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05 })); return materiales.get('pintado'); };
+const delTaller = (tipo, largo, extra) => color => { const g = new THREE.Group(), geo = G('taller:' + tipo + color, () => { const q = formaPintada(tipo, color, '#efe5cf'), b = q.boundingBox, k = largo / (b.max.z - b.min.z); q.scale(k, k, k); return q; }); pieza(g, geo, PINTADO(), 0, 0, 0, 'carroceria'); extra?.(g); return g; };
+const FORMAS = { persona, moto, furgon, sedan: delTaller('compacto', 4.5), taxi: delTaller('cajon', 4.6, g => pieza(g, caja(0.7, 0.18, 0.28), M('#fff3c4', { rugosidad: 0.4, brillo: '#ffe9a6' }), 0, 1.6, -0.2)) };
 /** Un modelo nuevo de la forma pedida. */
 export function crearModelo(forma, { color = '#8a8f96' } = {}) {
   const f = FORMAS[forma];

@@ -6,7 +6,7 @@ import { vehiculo, cosa } from '../juego/catalogo.js';
 const NEGRO = '#17151c', CAUCHO = '#1d1b22', METAL = '#9aa0ab', CREMA = '#efe5cf', LUZ = '#ffeeb8', STOP = '#ff3b2e', VID = '#1b2740';
 const faros = (P, w, y, z, zs, aw = 0.34, ah = 0.13) => { for (const s of [-1, 1]) { P.caja(aw, ah, 0.08, s * w, y, z, LUZ, 3); P.caja(aw, ah * 0.8, 0.08, s * w, y + 0.03, zs, STOP, 3); } };
 const alero = (P, w, y, z, h = 0.28) => { P.caja(w, 0.06, 0.32, 0, y + h, z, C('#ffffff'), 2); for (const s of [-1, 1]) P.caja(0.06, h, 0.2, s * w * 0.36, y + h / 2, z, NEGRO); };
-const B = C('#ffffff');
+const B = C('#ffffff'), PUERTA = { platon: 1.0, campero: 1.12, cuna: 0.84, hiper: 0.8, descapotado: 0.78 };   /* a qué altura llega la lata de la puerta */
 /* cada forma: { pinta(P), ruedas: [[x, z, radio, ancho]…] } · S: [z, medio ancho, y0, y1, medio ancho arriba] */
 const FORMAS = {
   cajon(P) {
@@ -107,7 +107,7 @@ function avion(P, t) {
 /* ---- la pintura: color, patrón y acabado sobre las zonas pintables ---- */
 const VERT = `attribute vec3 color; attribute float aZona; varying vec3 vC,vN,vW,vL,vNL; varying float vD,vZ;
 void main(){ vC=color; vZ=aZona; vL=position; vNL=normal; vec4 w=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vW=w.xyz; vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }`;
-const FRAG = GLSL + `uniform vec3 uC1,uC2,uNeon,uChaqueta,uCasco; uniform int uAcabado,uPatron; uniform float uLargo,uNitro,uFantasma,uFreno; varying vec3 vC,vN,vW,vL,vNL; varying float vD,vZ;
+const FRAG = GLSL + `uniform vec3 uC1,uC2,uNeon,uChaqueta,uCasco; uniform int uAcabado,uPatron; uniform float uLargo,uNitro,uFantasma,uFreno,uPuerta; varying vec3 vC,vN,vW,vL,vNL; varying float vD,vZ;
 float patron(vec3 p){ float x=p.x,y=p.y,z=p.z,u=z/uLargo+.5; bool lado=abs(vNL.x)>.6; float a=abs(x);
  if(uPatron==1) return step(a,.16); if(uPatron==2) return step(abs(a-.24),.1); if(uPatron==3) return step(.5,fract((floor(z*2.6)+floor((lado?y:x)*2.6))*.5))*step(u,.55);
  if(uPatron==4){ float f=ruido(vec2(z*2.4,(lado?y:a)*5.))*.5; return step(.62-(lado?y*.12:0.),u+f*.55-.12); }
@@ -120,15 +120,17 @@ float patron(vec3 p){ float x=p.x,y=p.y,z=p.z,u=z/uLargo+.5; bool lado=abs(vNL.x
  if(uPatron==16){ float b=floor((lado?y*7.:a*7.)); return mod(b,2.)*step(.2,fract(z*2.+b*.3)); } if(uPatron==17) return step(.0,sin(z*3.+sin((lado?y:x)*5.)*1.2)); 
  if(uPatron==18){ vec2 q=fract(vec2(z,lado?y:x)*2.2)-.5; float an=atan(q.y,q.x); return step(length(q),.16+.12*abs(cos(an*2.5))); } if(uPatron==19) return mod(floor(z*3.4)+floor((lado?y:x)*3.4+9.),2.); 
  if(uPatron==20){ float s=(lado?y-.6:x)+sin(z*2.)*.12; return max(step(abs(s),.035),step(abs(s),.16)*step(.72,fract(z*3.2))*step(abs(z),1.7)); } return 0.; }
-void main(){ vec3 n=normalize(vN); vec3 b=vC; float lz=0.,ex=0.; vec3 ojo=normalize(cameraPosition-vW);
+void main(){ aqui(vW); gLata=1.; vec3 n=normalize(vN); vec3 b=vC; float lz=0.,ex=0.; vec3 ojo=normalize(cameraPosition-vW);
  if(vZ>.5&&vZ<2.5){ b=vZ<1.5?mix(uC1,uC2,patron(vL)):uC2; vec3 r=reflect(-ojo,n); float br=max(0.,dot(r,uSol)), fr=1.-max(0.,dot(n,ojo));
   if(uAcabado==0||uAcabado==1) ex=step(uAcabado==1?.86:.95,br)*(uAcabado==1?1.:.5); else if(uAcabado==3){ ex=step(.9,br)*.8+step(.9,azar2(floor(vL.zx*38.)+floor(vL.y*38.)))*.35; } else if(uAcabado==4) b=mix(b,b.gbr*1.1+.08,smoothstep(.25,.75,fr)*.7),ex=step(.93,br)*.6;
   else if(uAcabado==5){ float o=ruido(vL.zy*4.+vL.x*3.); b=mix(b,mix(vec3(.45,.2,.09),vec3(.72,.38,.16),ruido(vL.zx*11.)),smoothstep(.46,.54,o)); } else if(uAcabado==6){ float h=r.y*2.2+ruido(vW.xz*.05)*.6; b=mix(b*.35,vec3(.95,.97,1.),smoothstep(-.1,.0,h)*(1.-smoothstep(.5,.55,h)*.45)); }
   else if(uAcabado==7) b=mix(b,.55+.45*cos(6.28*(fr*1.4+vL.z*.12+vec3(0.,.33,.67))),.75); else if(uAcabado==8){ float o=ruido(vL.zy*2.6+vec2(uT*.5,vL.x*2.-uT*.3)); b=mix(b,uTinta,smoothstep(.5,.53,o)); }
  } else if(vZ>4.5) b=vZ<5.5?uChaqueta:uCasco; else if(vZ>3.5){ vec3 r=reflect(-ojo,n); b=mix(vC,uNiebla*1.7,step(.35,r.y)*.32)+step(.95,dot(r,uSol))*.4; } else if(vZ>2.5){ lz=1.; b=vC.g<.5?vC*(.55+uFreno*.6):vC; }
+ /* las puertas, la manija y el filete: lo que a mano se dibuja en la lata */
+ if(uPuerta>0.&&vZ>.5&&vZ<2.5&&abs(vNL.x)>.55){ float z=vL.z/uLargo, y=vL.y/uPuerta, ce=smoothstep(34.,12.,vD), g=.0032+.00012*vD; float cu=z-.02*sin(y*3.); float r=step(.3,y)*step(y,.98)*(step(abs(cu-.175),g)+step(abs(cu+.05),g)+step(abs(cu+.2),g)*step(3.9,uLargo)); r+=step(abs(y-.3),.012)*step(abs(z+.012),.19); r+=step(abs(y-.8),.022)*(step(abs(z+.012),.024)+step(abs(z+.165),.02)); b=mix(b,uTinta,min(1.,r)*ce); }
  vec3 c=mix(iluminar(b,n,.05),b,lz)+ex*uLuz*.7; float abajo=smoothstep(.55,.1,vL.y)*step(vZ,2.5); c=mix(c,uNeon,abajo*step(.01,dot(uNeon,uNeon))*.55);
  if(uFantasma>0.){ if(fract((gl_FragCoord.x+gl_FragCoord.y)*.25)<uFantasma) discard; c=mix(c,vec3(.75,.95,1.),.45); }
- gl_FragColor=vec4(tinta(aire(c,vD)),1.); }`;
+ gl_FragColor=vec4(tinta(aire(c,vD)),1.-clamp(lz*.6+abajo*step(.01,dot(uNeon,uNeon))*.5,0.,.8)); }`;
 
 /* las ruedas de todos: una sola malla repetida; el rin se dibuja en la cara */
 export function crearRuedas(max) {
@@ -142,23 +144,51 @@ export function crearRuedas(max) {
 
 const geos = new Map();
 function forma(tipo) {
-  if (!geos.has(tipo)) { const P = new Pieza(), ruedas = FORMAS[tipo](P); geos.set(tipo, { g: P.geometria(), ruedas: ruedas.flatMap(([x, z, r, a]) => (x ? [[x, z, r, a], [-x, z, r, a]] : [[x, z, r, a]])) }); }
+  if (!geos.has(tipo)) { const P = new Pieza(), ruedas = FORMAS[tipo](P); const g = P.geometria(); g.computeBoundingBox(); geos.set(tipo, { g, luneta: P.luneta, caja: g.boundingBox, ruedas: ruedas.flatMap(([x, z, r, a]) => (x ? [[x, z, r, a], [-x, z, r, a]] : [[x, z, r, a]])) }); }
   return geos.get(tipo);
 }
-export const APARIENCIA = Object.freeze({ color: '#8f8a80', color2: '#efe5cf', acabado: 0, patron: 0, rin: 0, neon: null, chaqueta: '#4a4658', casco: '#d8d2c4' });
+/** La misma forma, ya pintada y con sus ruedas, en una sola geometría: para el mundo abierto y su tráfico. */
+export function formaPintada(tipo, color, color2 = color) {
+  const F = forma(tipo), g = F.g, c = g.attributes.color, z = g.attributes.aZona, P = new Pieza(), u = C(color), v = C(color2), k = new THREE.Color();
+  const pos = g.attributes.position; for (let i = 0; i < pos.count; i += 3) { k.fromBufferAttribute(c, i); if (z.getX(i) === 1 || z.getX(i) === 2) k.multiply(z.getX(i) === 2 ? v : u); P.tri(...[0, 1, 2].map(e => [pos.getX(i + e), pos.getY(i + e), pos.getZ(i + e)]), k.clone()); }
+  for (const [x, zz, r, a] of F.ruedas) { P.cilindro(r, a, x, r, zz, 'x', CAUCHO, 0, 14).cilindro(r * 0.6, a + 0.04, x, r, zz, 'x', '#cfc6b4', 0, 8).cilindro(r * 0.2, a + 0.07, x, r, zz, 'x', '#5a5470', 0, 6); }
+  const s = P.geometria(); s.deleteAttribute('aZona'); s.deleteAttribute('aSuave'); s.computeBoundingBox(); return s;
+}
+export const APARIENCIA = Object.freeze({ color: '#8f8a80', color2: '#efe5cf', acabado: 0, patron: 0, rin: 0, neon: null, chaqueta: '#4a4658', casco: '#d8d2c4', placa: null });
 /** La apariencia que llega del garaje (claves del catálogo) a valores. */
 export function apariencia(eq = {}) {
   const d = t => (eq[t] ? cosa(t + '.' + eq[t])?.dato : null), traje = d('traje') || {};
-  return { color: d('color') || APARIENCIA.color, color2: eq.color2 ? cosa('color.' + eq.color2)?.dato : APARIENCIA.color2, acabado: d('acabado') || 0, patron: d('patron') || 0, rin: d('rin') || 0, neon: d('neon'), chaqueta: traje.chaqueta || APARIENCIA.chaqueta, casco: traje.casco || APARIENCIA.casco };
+  return { color: d('color') || APARIENCIA.color, color2: eq.color2 ? cosa('color.' + eq.color2)?.dato : APARIENCIA.color2, acabado: d('acabado') || 0, patron: d('patron') || 0, rin: d('rin') || 0, neon: d('neon'), placa: d('placa'), chaqueta: traje.chaqueta || APARIENCIA.chaqueta, casco: traje.casco || APARIENCIA.casco };
+}
+/* ---- los letreros de cada carro: la placa (la que se gana en el garaje) y la frase del vidrio de atrás, como en las busetas ---- */
+const FRASES = { cero: 'SOBRAN NOVENTA', nocturno: 'SIN AFÁN', tinto: 'VOY SI VOY', panela: 'DULCE PERO DURA', arepa: 'CON TODO', guayacan: 'YA VOLVÍ A FLORECER', condor: 'DESDE ARRIBA' }, OTRAS = ['NO ME PITE', 'AHÍ NOS VEMOS', 'DE LA LOMA', 'CON PERMISO', 'EL ÚLTIMO TINTO', 'PREGÚNTELE A MARA', 'MADRUGUÉ', 'SIN REVERSA'];
+const lote = [...'abcdefgh'].reduce((h, c) => h, 0), suma = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7 + lote);
+const letreros = new Map(); let letraLista = null;
+function letrero(texto, placa) {
+  const k = (placa ? 'p' : 'f') + texto; if (letreros.has(k)) return letreros.get(k);
+  const c = document.createElement('canvas'); c.width = 256; c.height = placa ? 128 : 64; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+  const pinta = () => { g.clearRect(0, 0, 256, c.height); g.textAlign = 'center'; g.textBaseline = 'middle'; if (placa) { g.fillStyle = '#17131c'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ffc81f'; g.fillRect(8, 8, 240, 112); g.fillStyle = '#17131c'; g.font = '84px Titulo,Impact,sans-serif'; g.fillText(texto, 128, 60, 214); g.font = '20px Titulo,Impact,sans-serif'; g.fillText('MEDELLÍN', 128, 108, 120); for (const x of [26, 230]) { g.beginPath(); g.arc(x, 24, 5, 0, 7); g.fill(); } } else { g.font = '50px Titulo,Impact,sans-serif'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#17131c'; g.strokeText(texto, 128, 33, 236); g.fillStyle = '#ffe9a8'; g.fillText(texto, 128, 33, 236); } t.needsUpdate = true; };
+  pinta(); (letraLista ||= document.fonts?.load('50px Titulo') || Promise.resolve()).then(pinta).catch(() => {}); letreros.set(k, t); return t;
+}
+const VLET = 'varying vec2 vU; varying float vD; void main(){ vU=uv; vec4 v=modelViewMatrix*vec4(position,1.); vD=-v.z; gl_Position=projectionMatrix*v; }', FLET = GLSL + 'uniform sampler2D uL; varying vec2 vU; varying float vD; void main(){ vec4 c=texture2D(uL,vU); if(c.a<.5) discard; gl_FragColor=vec4(tinta(aire(c.rgb,vD)),1.); }';
+const matLetra = t => new THREE.ShaderMaterial({ uniforms: { ...U, uL: { value: t } }, vertexShader: VLET, fragmentShader: FLET, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+/* una lámina entre cuatro esquinas: abajo izquierda, abajo derecha, arriba derecha y arriba izquierda, vistas desde afuera */
+function lamina(...E) { const g = new THREE.BufferGeometry(), p = E.map(q => [0, 1, 2, 0, 2, 3].map(i => q[i])).flat(2), u = E.flatMap(() => [0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); return g; }
+function ponerLetreros(cuerpo, id, v, F, placa) {
+  const mallas = [], pon = (g, t) => { const m = new THREE.Mesh(g, matLetra(t)); cuerpo.add(m); mallas.push(m); };
+  if (v.clase === 'avion') return mallas; const moto = v.clase === 'moto', w = moto ? 0.12 : 0.27, h = w / 2, y = moto ? 0.68 : id === 'ovalo' ? 0.4 : 0.5, z0 = F.caja.min.z - 0.03, z1 = F.caja.max.z + 0.03, lado = (z, s) => [[-s * w, y - h, z], [s * w, y - h, z], [s * w, y + h, z], [-s * w, y + h, z]];
+  if (v.forma.tipo !== 'formula') pon(moto ? lamina(lado(z0 + 0.02, -1)) : lamina(lado(z0, -1), lado(z1, 1)), letrero(placa || 'TC ' + String(suma(id) % 900 + 100), true));
+  if (F.luneta) { const [a, b, c, d] = F.luneta.map(q => new THREE.Vector3(...q)), n = b.clone().sub(a).cross(d.clone().sub(a)).normalize().multiplyScalar(0.02), m = (p, q, k) => p.clone().lerp(q, k), fila = k => [m(a, d, k), m(b, c, k)], alto = d.distanceTo(a), ancho = a.distanceTo(b) * 0.9, k = Math.min(0.42, ancho / 4 / alto / 2), [i0, i1] = fila(0.5 - k), [s0, s1] = fila(0.5 + k), en = (p, q) => [m(p, q, 0.06), m(p, q, 0.94)], [p0, p1] = en(i0, i1), [p3, p2] = en(s0, s1); pon(lamina([p0, p1, p2, p3].map(q => q.add(n).toArray())), letrero(FRASES[id] || OTRAS[suma(id) % OTRAS.length], false)); }
+  return mallas;
 }
 /** Un vehículo listo para la escena: { grupo, cuerpo, uniformes, ruedas }. */
 export function crearAuto(id, ap = APARIENCIA) {
   const v = vehiculo(id), F = forma(v.forma.tipo), neon = ap.neon && ap.neon !== 'arcoiris' ? C(ap.neon) : new THREE.Color(0, 0, 0);
-  const u = { uC1: { value: C(ap.color) }, uC2: { value: C(ap.color2 || APARIENCIA.color2) }, uNeon: { value: neon }, uAcabado: { value: ap.acabado | 0 }, uPatron: { value: ap.patron | 0 }, uLargo: { value: v.forma.largo }, uNitro: { value: 0 }, uFantasma: { value: 0 }, uFreno: { value: 0 }, uChaqueta: { value: C(ap.chaqueta || APARIENCIA.chaqueta) }, uCasco: { value: C(ap.casco || APARIENCIA.casco) } };
+  const u = { uC1: { value: C(ap.color) }, uC2: { value: C(ap.color2 || APARIENCIA.color2) }, uNeon: { value: neon }, uAcabado: { value: ap.acabado | 0 }, uPatron: { value: ap.patron | 0 }, uLargo: { value: v.forma.largo }, uNitro: { value: 0 }, uFantasma: { value: 0 }, uFreno: { value: 0 }, uPuerta: { value: v.clase === 'moto' || v.clase === 'avion' || ['formula', 'chiva', 'ovalo'].includes(v.forma.tipo) ? 0 : PUERTA[v.forma.tipo] || 0.92 }, uChaqueta: { value: C(ap.chaqueta || APARIENCIA.chaqueta) }, uCasco: { value: C(ap.casco || APARIENCIA.casco) } };
   const cuerpo = new THREE.Group(), grupo = new THREE.Group(), m = new THREE.Mesh(F.g, material({ uniforms: u, vert: VERT, frag: FRAG })), l = new THREE.Mesh(F.g, contorno(1.15));
-  cuerpo.add(m, l); grupo.add(cuerpo); let helice = null;
+  cuerpo.add(m, l); grupo.add(cuerpo); const letras = ponerLetreros(cuerpo, id, v, F, ap.placa); let helice = null;
   if (v.clase === 'avion') { helice = new THREE.Mesh(new Pieza().caja(2.5, 0.16, 0.05, 0, 0, 0, '#2a2733').caja(0.16, 2.5, 0.05, 0, 0, 0, '#2a2733').geometria(), material()); helice.position.set(0, 0.04, 2.62); cuerpo.add(helice); }
-  return { id, v, grupo, cuerpo, u, ruedas: F.ruedas, helice, rin: ap.rin | 0, rinC: C(ap.rin ? '#d9dbe0' : '#a39c92'), gira: 0, arcoiris: ap.neon === 'arcoiris', libera() { m.material.dispose(); l.material.dispose(); } };
+  return { id, v, grupo, cuerpo, u, ruedas: F.ruedas, helice, rin: ap.rin | 0, rinC: C(ap.rin ? '#d9dbe0' : '#a39c92'), gira: 0, arcoiris: ap.neon === 'arcoiris', letras, libera() { m.material.dispose(); l.material.dispose(); for (const q of letras) { q.geometry.dispose(); q.material.dispose(); } } };
 }
 /* el tráfico: cuatro formas baratas, repetidas */
 export function formasTrafico() {

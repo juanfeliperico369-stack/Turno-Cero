@@ -23,10 +23,10 @@ export const conMotor = v => !aPie(v);
 
 /* los colores de pintura (sin marcas: el taxi es amarillo, como los de la ciudad, sin letreros) */
 export const PINTURAS = Object.freeze({
-  sedan: ['#2f3e55', '#6d1f24', '#c9c9c4', '#1e1f22', '#4a5a3a', '#8a8f96', '#e3e0d6'],
+  sedan: ['#2f6fae', '#c4312d', '#e8e2d2', '#3a3a48', '#5c8a48', '#e2703a', '#7a5bb0'],
   taxi: ['#f2b705'],
-  moto: ['#1e1f22', '#a3262a', '#2f4f7a', '#d9d6cc'],
-  furgon: ['#e8e6e0', '#d9d6cc', '#5d6b78', '#7a2f2a'],
+  moto: ['#3a3a48', '#c4312d', '#2f6fae', '#e8e2d2'],
+  furgon: ['#efe5cf', '#e2b04a', '#2f8f9d', '#c4512d'],
 });
 
 const PERFILES = new Map(VEHICULOS.map(v => [v.id, perfilMovimiento(v.movimiento, { velocidadMax: v.velocidad, manejo: v.manejo })]));
