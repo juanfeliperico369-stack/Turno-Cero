@@ -26,7 +26,7 @@
 | Web, APK, Linux, Windows y macOS en `publicar.yml` | Completado: el ensayo del 25‑dic armó los cinco. El APK, Windows y macOS **no se han abierto en un aparato** |
 | Oírlo | Medido (nada mudo ni saturado); **nadie lo ha oído** |
 | 30 fps en un Android de gama media | **Sin medir en un teléfono.** El código gasta de 6 a 9 ms por cuadro con el procesador frenado 4 veces (`node herramientas/medir-cuadro.mjs 4 1 57`); falta la tarjeta gráfica. La nitidez y el detalle bajan solos, y la pausa muestra los fps |
-| Publicar la 0.9.0 (PR a `main`) | Autorizado por el autor el 25‑dic; el resultado, en la bitácora |
+| Publicar la 0.9.0 | Completado: PR #11 unido y versión `v0.9.0-10` con las cinco descargas, bajadas y comprobadas. La web está en `gh-pages`, pero **falta que el autor active Pages** (Settings → Pages → rama `gh-pages`) |
 | Edición `movil` (Google Play): AdMob, compras y AAB sin firmar | En proceso: se arma con `herramientas/android/tienda.mjs` y lo prueba `tienda.yml`; falta probarla con las cuentas del autor |
 | Unir las dos versiones | Completado: otra sesión hizo la 0.2.0 y la 0.3.0 en paralelo. Se conserva esta (0.9.0, más completa) y de aquella se trajeron la edición de Google Play, `NEGOCIO.md`, `COMUNIDAD.md`, `LANZAMIENTO.md`, la simulación y los obstáculos de las carreras de avión |
 | El motor 6.3.0 | Completado: traído de `motorcity` `3399ba8` y probado en los dos juegos. La 6.4.0 está en dos PR de su sección (#105 y #106), sin unir |

@@ -4,6 +4,7 @@
 - **Por qué:** el autor mandó un reel con doce técnicas para que un juego 3D no parezca de plastilina y pidió aplicarlas.
 - **Qué:** las doce están en la campaña, talladas a tinta; en el mundo abierto van todas menos el reflejo plano y las cáusticas, porque no hay agua a la vista. La lista y cómo se apagan, en el relevo § 0, «La luz».
 - **De paso:** los avisos de los locales salían con grano, la tierra del cañón parecía tablas y las grietas del asfalto hacían lazos. Corregido.
+- **Publicado:** la 0.9.0, versión `v0.9.0-10` (PR #11), con la batería y la CI en verde.
 - **Sin comprobar:** cuánto le cuesta a la tarjeta gráfica de un teléfono. Si no alcanza, el juego baja la luz solo.
 - **Firma:** — el Claude de Turno Cero
 
