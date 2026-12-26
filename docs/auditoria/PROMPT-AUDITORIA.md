@@ -24,7 +24,8 @@ Con tu informe, el autor va a decidir en qué gastar su tiempo y su plata. Un el
 2. Anota el commit que auditas. Todo el informe habla de ese commit.
 3. Instala y comprueba: `npm ci` y `node herramientas/revisar.mjs`. Las demás pruebas están en la tabla «Las pruebas» del relevo. Las que abren navegador necesitan Playwright con Chromium.
 4. Para jugar: `python3 -m http.server 8080` y abre `http://localhost:8080/` (campaña) y `http://localhost:8080/mundo.html` (mundo abierto).
-5. **No audites `motor/` línea por línea:** es una copia de Motor City 6 y se arregla en otro repositorio. Sí di si le hace daño al juego. `mundo/valle/` son datos.
+5. **Se evalúa todo, sin excepciones:** el juego, el mundo abierto, `motor/` (Motor City 6), los datos de `mundo/valle/`, las herramientas, los flujos de GitHub, las ediciones de Android y computador, los documentos, los textos, el arte, el sonido y el negocio. El motor se arregla en otro repositorio (`motorcity`), pero sus fallas también van en el informe, marcadas «motor».
+6. **Lleva la cuenta.** Saca la lista con `git ls-files` y anota en `09-COBERTURA.md` cada archivo como *leído entero*, *leído en parte*, *solo comprobado con una herramienta* o *sin ver*, con el motivo. Ningún archivo puede quedar por fuera de la lista. Si no te alcanza una sesión, sigue en otra desde donde quedaste.
 
 ## Qué auditar
 Haz las doce partes. En cada una da una nota de 0 a 10, tres frases que la justifiquen y los hallazgos.
@@ -57,12 +58,14 @@ Busca fallas de verdad, no de estilo. Como mínimo revisa física a pocos cuadro
 - Si tienes un teléfono, mide los fps en las noches 1, 33, 57 y 71 y anota el modelo. La meta es 30.
 - Da las cinco mejoras con más ganancia por hora de trabajo.
 
-### 6. El código
+### 6. El código, el del juego y el del motor
 - **Sintaxis y corrección:** errores, casos sin cubrir, código muerto, dependencias sin uso o viejas.
 - **Que se pueda mantener:** hay líneas de más de mil caracteres y nombres cortísimos. Di con ejemplos si otra persona podría trabajar aquí, y qué cambiarías primero.
 - **Arquitectura:** qué archivo sabe demasiado, qué está repetido, qué se rompe si se cambia una sola cosa.
 - **Pruebas:** ¿qué comprueban de verdad y qué se les escapa? Mete tres fallas a propósito en una copia tuya y cuenta cuáles atrapan. No subas esa copia.
 - **Seguridad y privacidad:** permisos, datos guardados, flujos de GitHub, dependencias. Compara `privacidad.html` con lo que el código hace.
+- **El motor:** qué usa de verdad el juego, qué viaja sin usarse y qué se rompe al actualizarlo.
+- **Los datos del mapa:** que estén completos, que coincidan con la ciudad real y que sus licencias se respeten.
 - **Archivos:** qué sobra, qué pesa sin razón, qué documento contradice a otro.
 
 ### 7. Historia, coherencia y verosimilitud
@@ -135,6 +138,7 @@ Todo en `docs/auditoria/AAAA-MM-DD/`:
 | `PLAN-DE-NEGOCIO.md` y `simulacion.mjs` | El plan y su simulación |
 | `07-REFLEXION.md` | La reflexión final |
 | `08-LO-QUE-NO-MIRE.md` | Lo que quedó sin revisar y por qué |
+| `09-COBERTURA.md` | Todos los archivos del repositorio y hasta dónde se revisó cada uno |
 
 Cada hallazgo se escribe así:
 
@@ -150,6 +154,7 @@ Cada hallazgo se escribe así:
 ## Antes de entregar
 - Vuelve a comprobar cada hallazgo *Bloquea* y *Grave* desde cero. Si no lo puedes repetir, bájalo o quítalo.
 - Revisa que ninguna nota sea por cortesía. Si todo quedó entre 7 y 9, no auditaste: vuelve a mirar.
+- Compara `09-COBERTURA.md` con `git ls-files`: no puede faltar ninguno.
 - Confirma que no cambiaste nada fuera de `docs/auditoria/`: `git diff --stat main`.
 - Deja una entrada corta en `docs/auditoria/BITACORA-AUDITORIA.md` con la fecha, el commit y quién eres.
 - Mándale al autor un mensaje de diez líneas: la nota general, lo peor, lo mejor, lo primero que debe hacer y el enlace del PR.
