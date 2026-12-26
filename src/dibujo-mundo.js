@@ -16,7 +16,8 @@ export function suelosAtras(material) {
 export function crearDibujo({ renderer, escena, camara, luz, hora = 'dia' }) {
   const gl = renderer.getContext(), puede = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')); if (!puede) return { dibujar() { renderer.render(escena, camara); }, cerrar() {} };
   const cielo = crearCielo(), fondo = new THREE.Scene(); fondo.add(cielo.mesh); vestir(hora, cielo, { bioma: 'ciudad' }); cielo.u.uAlturaM.value = 0.2; U.uLejos.value = 1150; U.uSol.value.copy(luz.sol.position).sub(luz.sol.target.position).normalize();
-  luz.cielo.visible = false; escena.fog = null; escena.background = null; luz.hemi.intensity = 1.75; luz.sol.intensity = 2.5;
+  luz.cielo.visible = false; escena.fog = new THREE.Fog(0xffffff, 1e6, 1e7);   /* la bruma la pone esta pasada; el motor (6.5) tiñe la suya en cada cuadro y necesita que exista */
+   escena.background = null; luz.hemi.intensity = 1.75; luz.sol.intensity = 2.5;
   const hoja = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   const u = { uHoja: { value: hoja.texture }, uProf: { value: hoja.depthTexture }, uPaso: { value: new THREE.Vector2() }, uInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Matrix4() }, uCerca: { value: new THREE.Vector2() }, uGrueso: { value: 1 } }, fina = crearLuz(renderer), LUJO = { baja: 0, media: 2, alta: 3 };
   const mat = new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 vU; void main(){ vU=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }',
