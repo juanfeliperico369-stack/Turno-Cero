@@ -23,13 +23,15 @@ Commit auditado: `e9e16c3` (26‑dic‑2026). No hay ninguno que **bloquee**.
 **Qué le pasa al jugador:** en el Valle de Aburrá los globos causan incendios y Medellín los tiene prohibidos hasta el 31‑ene‑2027 ([Minuto30, dic‑2026](https://www.minuto30.com/que-tristeza-casi-seis-veces-mas-animales-afectados-por-polvora-en-el-valle-de-aburra/464352/)). Un juego «de Medellín» que los pinta bonitos choca con la ciudad y con quien pueda apoyarlo (Alcaldía, Área Metropolitana).
 **Arreglo propuesto:** cambiar los obstáculos (drones, cometas, gallinazos) o que el texto los trate como el peligro que son. Medio día.
 
-**H-004 · Grave · Probable** — El APK que se publica es de depuración, con una firma que se puede perder
+**H-004 · Grave · Confirmado** — El APK que se publica es de depuración, con una firma que se puede perder
 **Dónde:** `.github/workflows/publicar.yml:118` (`assembleDebug`), `:100` a `:110` (la llave vive en la caché; si no está, crea otra)
-**Cómo repetirlo:** leer el flujo. No descargué ni abrí el APK.
+**Cómo repetirlo:** bajé `TurnoCero.apk` de la versión `v0.9.1-11` (8,1 MB, sha256 `41e0a8ba598631365c7b473698cf001366cf819c028d29293684214c61acd3cd`) y lo abrí con `androguard`: `debuggable=true`, firma solo v2, certificado `CN=Android Debug` creado el 22-dic-2026 (SHA-256 `23B9361201AF19FDF27AC86C183764AEC115E0A3DADCE37050F7827E9AC4A705`). Las versiones `v0.9.0-10` y `v0.1.0-1` traen el mismo certificado: la caché ha aguantado hasta ahora.
 **Qué le pasa al jugador:** un APK de depuración se puede inspeccionar por USB y no sirve para tienda. GitHub borra cachés que no se usan en 7 días. Si la llave se pierde, la versión nueva no se instala encima: hay que desinstalar, y **se pierde la partida**.
 **Arreglo propuesto:** `assembleRelease` firmado con una llave propia guardada en *Secrets*, con copia fuera de GitHub. Medio día.
 
 ## Medias
+
+**Más datos sobre H-001 (medidos después):** dejar un solo lado oprimido ganó las 4 noches de tráfico probadas (4 de 4) y 3 de 3 de esquivar en el aire: rozar el muro también gana. En una copia local, que no publiqué, probé tres cambios juntos (la ayuda se apaga si no se toca el volante, el muro cuesta más, y obstáculos al centro en el aire): las noches ganadas sin tocar bajaron de 60 a 4, el piloto automático siguió ganando 100 de 100 y las pruebas del repositorio pasaron. Es un indicio de que el arreglo es viable, no una propuesta terminada.
 
 **H-005 · Media · Confirmado** — Las mejoras del taller casi no cambian nada
 **Dónde:** `src/juego/catalogo.js` (`costoMejora`), `src/carrera/corrida.js`
@@ -136,6 +138,18 @@ Commit auditado: `e9e16c3` (26‑dic‑2026). No hay ninguno que **bloquee**.
 **Qué pasa:** corren al armar, no en el aparato del jugador.
 **Arreglo propuesto:** `npm audit fix` y subir `@electron/packager`. Una hora.
 
+**H-038 · Media · Confirmado** — La app de computador se conecta a Google al abrir
+**Dónde:** `herramientas/escritorio/main.cjs:14` (`webPreferences` sin `spellcheck: false`)
+**Cómo repetirlo:** abrir la versión Linux publicada con `--log-net-log=registro.json`. Aparece una petición a `https://redirector.gvt1.com/edgedl/chrome/dict/en-us-10-2.bdic` (el diccionario del corrector de Chromium).
+**Qué le pasa al jugador:** el juego dice que funciona sin internet y que no recoge nada, y `privacidad.html` incluye la descarga de computador. Google recibe la dirección IP al abrirlo.
+**Arreglo propuesto:** `spellcheck: false`. Diez minutos.
+
+**H-039 · Media · Confirmado por código** — Cambiar la «ayuda» de manejo en pausa no hace nada hasta reiniciar
+**Dónde:** `src/principal.js:42` (la ayuda se entrega una sola vez, al crear la carrera); `src/juego/pantallas.js` (ajustes se abre desde la pausa)
+**Cómo repetirlo:** en carrera, pausa → ajustes → cambiar la ayuda → volver. La carrera sigue con el valor anterior. Lo comprobé leyendo el código, no jugando.
+**Qué le pasa al jugador:** cree que la opción no sirve.
+**Arreglo propuesto:** que la carrera lea el ajuste en cada paso, o avisar «aplica en la próxima carrera».
+
 ## Menores
 
 | # | Certeza | Qué | Dónde | Arreglo |
@@ -154,6 +168,12 @@ Commit auditado: `e9e16c3` (26‑dic‑2026). No hay ninguno que **bloquee**.
 | H-035 | Confirmado · datos | Destino «UVA Ilusion Verde» sin tilde | `mundo/valle/red-gps.json` | Arreglar en Run City |
 | H-036 | Confirmado | Líneas de hasta 1.700 caracteres y nombres de una letra | `src/carrera/vista.js`, `src/juego/vineta.js`, `decorado.js` | Partir primero `vista.js` y `corrida.js`. 1 a 2 días |
 | H-037 | Confirmado | El mundo abierto mezcla «tú» y «usted» en el mismo modo de lenguaje | `src/textos.js:15` | Escoger uno. 15 min |
+
+**H-040 · Menor · Confirmado** — El ícono y la pantalla de arranque de Android no son los de la web
+**Dónde:** `herramientas/android/icono.py` (aro y bandera a cuadros) frente a `src/web/icono-512.png` (aro y aguja)
+**Cómo repetirlo:** poner las dos imágenes lado a lado.
+**Qué le pasa al jugador:** parecen dos productos distintos.
+**Arreglo propuesto:** generar todos los íconos desde un solo dibujo. Una hora.
 
 ## Sospechas (no comprobadas)
 - En iPhone, «Inclinar» puede no pedir permiso: la petición no sale directo de un toque (`src/juego/tablero.js`).

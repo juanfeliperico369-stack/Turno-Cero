@@ -52,7 +52,7 @@ Funciona, pesa poco y tiene comentarios que explican el porqué. Pero está tan 
 | El tráfico no quita vida | pasa | pasa | pasa |
 | Carro invisible lejos del eje | pasa | pasa | pasa |
 
-No corrí las pruebas de navegador contra las copias con fallas.
+Después corrí las pruebas de navegador (`humo-campana`, `humo-pantallas carreras` y `humo-final`) contra una copia con las tres fallas juntas: **las tres pasaron**. H-010 queda reforzado.
 - **Seguridad y privacidad:** no encontré llaves en el código ni en la historia de git (busqué patrones de Google, GitHub, llaves privadas y Slack). No hay servidores ni analítica. La app pide solo `INTERNET`. `allowBackup` está prendido. Ver H-004, H-011, H-018. El programa de escritorio está bien cerrado (`sandbox`, sin Node en la página).
 - **Motor (Motor City 6, `bf9e865`):** 74 archivos, copia exacta. La campaña usa casi solo Three.js; el mundo abierto usa sectores, cámara, controles, tráfico y luz. Se publica entero (H-031). Si el motor cambia, aquí no se rompe hasta que alguien lo traiga: bien.
 - **Mapa:** 353 sectores, copia exacta de Run City `b1850325`. Trae atribución de OpenStreetMap, Overture, SRTM y Catastro. La pantalla de créditos de la campaña no menciona Catastro. No comparé el mapa calle por calle con la ciudad.

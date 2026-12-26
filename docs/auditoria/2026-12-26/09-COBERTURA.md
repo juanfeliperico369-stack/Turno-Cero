@@ -4,10 +4,10 @@ Lista de `git ls-files` en `e9e16c3`: 621 archivos.
 
 | Estado | Archivos |
 |---|---|
-| solo comprobado con herramienta | 446 |
-| leído entero | 100 |
+| solo comprobado con herramienta | 422 |
+| leído entero | 115 |
 | sin ver | 63 |
-| leído en parte | 12 |
+| leído en parte | 21 |
 
 | Archivo | Estado | Nota |
 |---|---|---|
@@ -131,23 +131,23 @@ Lista de `git ls-files` en `e9e16c3`: 621 archivos.
 | `index.html` | leído entero |  |
 | `motor/VERSION.json` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/camara.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/camara/camara.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/camara/camara.js` | leído en parte | segunda pasada |
 | `motor/src/camara/geometria.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/camara/three.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/entrada/controles.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/entrada/esquemas.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/entrada/gestos.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/entrada/mando.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/entrada/orientacion.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/entrada/palanca.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/entrada/preferencias.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/entrada/tactil.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/entrada/teclado.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/fisica/arcade.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/entrada/controles.js` | leído entero |  |
+| `motor/src/entrada/esquemas.js` | leído entero |  |
+| `motor/src/entrada/gestos.js` | leído entero |  |
+| `motor/src/entrada/mando.js` | leído entero |  |
+| `motor/src/entrada/orientacion.js` | leído entero |  |
+| `motor/src/entrada/palanca.js` | leído entero |  |
+| `motor/src/entrada/preferencias.js` | leído entero |  |
+| `motor/src/entrada/tactil.js` | leído entero |  |
+| `motor/src/entrada/teclado.js` | leído en parte | segunda pasada |
+| `motor/src/fisica/arcade.js` | leído entero |  |
 | `motor/src/fisica/carrera.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/fisica/choques-trafico.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/fisica/huellas.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/fisica/manejo-carrera.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/fisica/manejo-carrera.js` | leído entero |  |
 | `motor/src/fisica/moto.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/fisica/recorrido.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/fisica/red-por-partes.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
@@ -169,38 +169,38 @@ Lista de `git ls-files` en `e9e16c3`: 621 archivos.
 | `motor/src/mundo/marco-territorial.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/mundo/red-ciclo.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/mundo/sector-formato.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/mundo/sectores-3d.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/mundo/sectores.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/mundo/sectores-3d.js` | leído en parte | segunda pasada |
+| `motor/src/mundo/sectores.js` | leído en parte | segunda pasada |
 | `motor/src/mundo/superficie.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/mundo/trabajador-sectores.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/mundo/vida-urbana.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/nucleo/bucle.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/nucleo/calidad.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/nucleo/bucle.js` | leído en parte | segunda pasada |
+| `motor/src/nucleo/calidad.js` | leído en parte | segunda pasada |
 | `motor/src/nucleo/escala.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/nucleo/guardado.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/nucleo/guardado.js` | leído en parte | segunda pasada |
 | `motor/src/nucleo/medidor.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/nucleo/presupuesto-vista.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/personaje.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/render/adoquin.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/render/fachadas.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/render/iluminacion.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/render/fachadas.js` | leído en parte | segunda pasada |
+| `motor/src/render/iluminacion.js` | leído en parte | segunda pasada |
 | `motor/src/render/lod.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/render/materiales-cine.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/render/mobiliario.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/render/oclusion.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/render/oclusion.js` | leído en parte | segunda pasada |
 | `motor/src/render/semaforos.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/render/silueta.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/render/sol.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/render/three.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/render/trafico.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/render/trafico.js` | leído en parte | segunda pasada |
 | `motor/src/render/utileria.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/render/vias.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/render/vias.js` | leído en parte | segunda pasada |
 | `motor/src/skatepark.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/sonido/ambiente.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/sonido/emisoras.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/sonido/guardian.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/sonido/guardian.js` | leído en parte | segunda pasada |
 | `motor/src/sonido/pulso.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
-| `motor/src/sonido/rodar.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
+| `motor/src/sonido/rodar.js` | leído en parte | segunda pasada |
 | `motor/src/terreno.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/src/texturas.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
 | `motor/vendor/three.module.min.js` | solo comprobado con herramienta | huella SHA-256 (traer-motor --comprobar) |
@@ -580,9 +580,9 @@ Lista de `git ls-files` en `e9e16c3`: 621 archivos.
 | `src/carrera/valle.js` | leído entero |  |
 | `src/carrera/vista.js` | leído entero |  |
 | `src/datos/pistas-reales.js` | solo comprobado con herramienta | datos; los usa la simulación |
-| `src/dibujo-mundo.js` | leído en parte | el comienzo |
+| `src/dibujo-mundo.js` | leído entero |  |
 | `src/escena.js` | leído entero |  |
-| `src/estilo.css` | leído en parte | líneas largas cortadas |
+| `src/estilo.css` | leído entero |  |
 | `src/fuentes/OFL-alegreya-sans.txt` | sin ver | texto de licencia estándar; comprobé que está |
 | `src/fuentes/OFL-dela-gothic-one.txt` | sin ver | texto de licencia estándar; comprobé que está |
 | `src/fuentes/OFL-pixelify-sans.txt` | sin ver | texto de licencia estándar; comprobé que está |
@@ -617,17 +617,17 @@ Lista de `git ls-files` en `e9e16c3`: 621 archivos.
 | `src/juego/logo.js` | leído entero |  |
 | `src/juego/negocio.js` | leído entero |  |
 | `src/juego/niveles.js` | leído entero |  |
-| `src/juego/pantallas.js` | leído en parte | líneas largas cortadas al leer |
+| `src/juego/pantallas.js` | leído entero |  |
 | `src/juego/tablero.js` | leído entero |  |
 | `src/juego/vineta.js` | leído en parte | elenco y gesto; líneas cortadas |
 | `src/medellin.js` | leído entero |  |
-| `src/modelos.js` | leído en parte | faltó el final |
+| `src/modelos.js` | leído entero |  |
 | `src/partida.js` | leído entero |  |
 | `src/persecucion.js` | leído entero |  |
 | `src/principal.js` | leído entero |  |
 | `src/sonido/sonido.js` | leído entero |  |
 | `src/textos.js` | leído entero |  |
-| `src/trafico.js` | leído en parte | faltó el final |
+| `src/trafico.js` | leído entero |  |
 | `src/vehiculos.js` | leído entero |  |
 | `src/web/app.webmanifest` | leído entero |  |
 | `src/web/icono-512.png` | leído entero | imagen vista |
