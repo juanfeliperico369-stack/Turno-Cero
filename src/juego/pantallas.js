@@ -5,7 +5,8 @@ import { VEHICULOS, COSMETICOS, TIPOS, MEJORAS, NIVEL_MEJORA, APOYOS, cosa, clav
 import { TINTES } from './jefes.js';
 import { nivelPiloto } from './estado.js';
 import { CONFIG } from './configuracion.js';
-import { vineta, partir, busto, VALLE, CERO } from './vineta.js';
+import { vineta, partir, busto, VALLE } from './vineta.js';
+import { logo } from './logo.js';
 import { reloj } from './tablero.js';
 import { IDIOMAS, crearLengua } from '../idiomas/indice.js';
 
@@ -45,7 +46,7 @@ export function crearPantallas(el, J) {
   /* ---- la portada ---- */
   P.portada = () => {
     const n = Math.min(100, S.e.paso), hecho = S.e.paso > 100; color(n); J.portada();
-    pinta('portada', `<div><h1 aria-label="Turno Cero">Turno<span>Cer${CERO}</span></h1><p class="lema">${t('lema')}</p></div><nav class="menu">
+    pinta('portada', `<div><h1>${logo()}</h1><p class="lema">${t('lema')}</p></div><nav class="menu">
       <button class="fuerte" data-a="jugar">${S.e.visto.prologo ? t('continuar') : t('jugar')}<small>${hecho ? t('completo') : t('noche', { n }) + ' · ' + esc(J.L.nivel(n).titulo)}</small></button>
       <button data-a="noches">${t('noches')}</button><button data-a="garaje">${t('garaje')}</button><button data-a="historia">${t('historia')}</button>
       ${globalThis.TC_SOLO ? '' : `<button data-a="mundo">${t('mundo')}</button>`}<button data-a="tienda">${ed.compras ? t('tienda') : t('apoyar')}</button><button data-a="ajustes">${t('ajustes')}</button></nav>`,
@@ -63,7 +64,7 @@ export function crearPantallas(el, J) {
   const tempo = i => `<div class="tempo"><p>${t('temporada', { n: i + 1 })}</p><h2>${esc(J.L.temporada(i))}</h2></div>`;
   P.prologo = () => { color(1); leer('', J.L.prologo(), () => { S.e.visto.prologo = 1; S.guardar(); P.noche(1); }, { atras: P.portada }); };
   P.epilogo = () => { color(100); leer('', J.L.epilogo(), () => { S.e.visto.epilogo = 1; S.guardar(); const f = 300 - S.estrellas(); const seg = Math.round(NIVELES.reduce((a, L) => a + (S.e.niveles[L.n]?.t || 0), 0));
-    pinta('completo', `<div class="amanece"><i class="sol"></i>${VALLE}<h1>Turno<b>Cero</b></h1><div class="dos"><div>${busto('A', '', null)}</div><div>${busto('C', '', traje())}</div></div></div><div class="rol"><div class="lectura"><div class="caja gran"><h3>${t('completo')}</h3><p>${f > 0 ? t('completoTxt', { n: f }) : t('todoYa')}</p></div><div class="ficha"><div><small>★</small><b>${S.estrellas()}/300</b></div><div><small>${t('tiempo')}</small><b>${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}</b></div></div><p class="nota centro">${TEMPORADAS.map((_, k) => J.L.temporada(k)).join(' · ')}</p></div></div><div class="pie"><button class="fuerte" data-a="si">${t('listo')}</button></div>`, { si: P.portada }, P.portada); }); };
+    pinta('completo', `<div class="amanece"><i class="sol"></i>${VALLE}<h1>${logo()}</h1><div class="dos"><div>${busto('A', '', null)}</div><div>${busto('C', '', traje())}</div></div></div><div class="rol"><div class="lectura"><div class="caja gran"><h3>${t('completo')}</h3><p>${f > 0 ? t('completoTxt', { n: f }) : t('todoYa')}</p></div><div class="ficha"><div><small>★</small><b>${S.estrellas()}/300</b></div><div><small>${t('tiempo')}</small><b>${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}</b></div></div><p class="nota centro">${TEMPORADAS.map((_, k) => J.L.temporada(k)).join(' · ')}</p></div></div><div class="pie"><button class="fuerte" data-a="si">${t('listo')}</button></div>`, { si: P.portada }, P.portada); }); };
 
   /* ---- una noche: la apertura de su temporada si toca, lo que se dicen y la ficha ---- */
   P.noche = n => { const L = nivel(n); color(n); if (L.q === 0 && !S.e.visto['t' + L.temporada]) return leer(tempo(L.temporada), J.L.apertura(L.temporada), () => { S.e.visto['t' + L.temporada] = 1; S.guardar(); P.previa(n); }, { atras: P.portada }); P.previa(n); };
@@ -96,13 +97,25 @@ export function crearPantallas(el, J) {
   /* ---- la pausa ---- */
   P.pausa = () => { const seguir = () => J.seguir(); pinta('pausa', `<div class="caja papel"><h2>${t('pausa')}</h2><p>${t('noche', { n: J.n })} · ${esc(J.L.nivel(J.n).titulo)}</p><button class="fuerte" data-a="seguir">${t('seguir')}</button><button data-a="otra">${t('otra')}</button><button data-a="ajustes">${t('ajustes')}</button><button data-a="salir">${t('rendirse')}</button><p class="nota centro">${Math.round(1000 / J.V.ms)} fps · ${t('cal' + S.e.ajustes.calidad)}</p></div>`, { seguir, otra: () => J.correr(J.n), ajustes: () => P.ajustes(P.pausa, true), salir: P.portada }, seguir, 'velo'); };
 
-  /* ---- la repetición ---- */
+  /* ---- la repetición: se mira, se le toma foto y se graba en video (hasta 20 s) para bajarlo o compartirlo ---- */
+  const TIPO_V = !nativo() && HTMLCanvasElement.prototype.captureStream ? ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(q => globalThis.MediaRecorder?.isTypeSupported?.(q)) : null;
+  function filmar(lienzo, cambia) {
+    const partes = [], g = new MediaRecorder(lienzo.captureStream(30), { mimeType: TIPO_V, videoBitsPerSecond: 8e6 }); let s = 20, guarda = true; const r = setInterval(() => (--s > 0 ? cambia(s) : g.stop()), 1000); cambia(s);
+    g.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
+    g.onstop = async () => {
+      clearInterval(r); for (const p of g.stream.getTracks()) p.stop(); cambia(0); if (!guarda || !partes.length) return; const f = new File(partes, `turno-cero-noche-${J.n}.${TIPO_V.includes('mp4') ? 'mp4' : 'webm'}`, { type: TIPO_V.split(';')[0] });
+      try { if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
+    };
+    g.start(500); return { para() { if (g.state !== 'inactive') g.stop(); }, bota() { guarda = false; if (g.state !== 'inactive') g.stop(); } };
+  }
   P.repeticion = fin => {
-    J.repetir(); const R = J.rep, sal = () => { J.finRepetir(); fin(); };
+    let film = null; J.repetir(); const R = J.rep, sal = () => { film?.bota(); J.finRepetir(); fin(); };
     pinta('rep', `<div class="abajo"><input type="range" min="0" max="1000" value="0" data-i="ir" aria-label="${t('tiempo')}"><div class="fila"><button data-a="toca" id="repToca"></button>${[0.25, 0.5, 1, 2].map(v => `<button data-a="vel" data-v="${v}" aria-pressed="${v === 1}">×${v}</button>`).join('')}</div>
-      <div class="fila"><button data-a="sigue">${t('seguirCarro')}</button><button data-a="pixel" aria-pressed="false">${t('pixel')}</button>${nativo() ? '' : `<button data-a="foto">${t('foto')}</button>`}<button data-a="salir">${t('salir')}</button></div></div>`,
+      <div class="fila"><button data-a="sigue">${t('seguirCarro')}</button><button data-a="pixel" aria-pressed="false">${t('pixel')}</button>${nativo() ? '' : `<button data-a="foto">${t('foto')}</button>${TIPO_V ? `<button data-a="video" aria-pressed="false">${t('video')}</button>` : ''}`}<button data-a="salir">${t('salir')}</button></div></div>`,
     { ir: v => { R.t = v / 1000 * R.max; R.corre = false; P.repPinta(); }, toca: () => { if (R.t >= R.max) R.t = 0; R.corre = !R.corre; P.repPinta(); }, vel: (v, b) => { R.vel = +v; el.querySelectorAll('[data-a=vel]').forEach(q => q.setAttribute('aria-pressed', q === b)); }, sigue: () => J.V.moverGrabado.sigue(), pixel: (_, b) => { J.pixel(!R.pixel); b.setAttribute('aria-pressed', R.pixel); },
-      foto: () => { const a = document.createElement('a'); a.href = J.V.foto(); a.download = `turno-cero-noche-${J.n}.jpg`; a.click(); }, salir: sal }, sal, ''); P.repPinta();
+      foto: () => { const a = document.createElement('a'); a.href = J.V.foto(); a.download = `turno-cero-noche-${J.n}.jpg`; a.click(); },
+      video: (_, b) => { if (film) return film.para(); if (R.t >= R.max) R.t = 0; R.corre = true; P.repPinta(); film = filmar(J.V.R.domElement, s => { b.textContent = s ? `● ${s}` : t('video'); b.setAttribute('aria-pressed', !!s); if (!s) film = null; }); }, salir: sal }, sal, ''); P.repPinta();
   };
   P.repPinta = () => { const b = el.querySelector('#repToca'); if (b) { b.textContent = J.rep.corre ? '❚❚' : '▶'; b.setAttribute('aria-label', J.rep.corre ? t('pausa') : t('seguir')); } };
   P.repTiempo = q => { const r = el.querySelector('#rep input'); if (r && document.activeElement !== r) r.value = Math.round(q * 1000); else if (r && J.rep.corre) r.value = Math.round(q * 1000); };

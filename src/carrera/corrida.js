@@ -152,7 +152,7 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
         j.v *= 1 - Math.min(0.5, vn / 30); const al = L.h - sg * -0.03; j.c = al; j.h = al + angulo(j.h - al) * 0.3;
       }
     }
-    j.i = L.i; j.d = L.d; j.k = L.k; j.y = L.y; j.pend = L.pendiente; j.fuera = fuera; avanzar(j, L.s);
+    j.i = L.i; j.d = L.d; j.k = L.k; j.y = L.y; j.pend = L.pendiente; avanzar(j, L.s);
     j.inclina += (limitar(j.w * v * (auto.clase === 'moto' ? 0.045 : 0.006), -0.8, 0.8) - j.inclina) * Math.min(1, dt * 8);
     j.desliza = angulo(j.h - j.c);
     /* los puntos por derrapar: ángulo × velocidad × cercanía al borde, con multiplicador */

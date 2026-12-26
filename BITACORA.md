@@ -1,5 +1,12 @@
 # Bitácora de Turno Cero
 
+## 26-dic-2026 · La 0.9.1: el carro invisible, el logo y el video · el Claude de Turno Cero
+- **La falla:** al pisar el andén o la hierba, el carro del jugador se volvía invisible. `fuera` quería decir «eliminado» en los rivales y «fuera de la vía» en el jugador. Lo notó la sesión del PR #12 en dos capturas. `simular-campana.mjs` ahora lo comprueba en las cien noches; con la falla puesta marca 81.
+- **De esa sesión entraron** el logo dibujado letra por letra y el video de la repetición (hasta 20 s, para bajar o compartir; no sale en el APK).
+- **Además:** motor 6.5.0; en horizontal el consejo ya no tapa el carro; y el prompt para que otra IA audite el proyecto (`docs/auditoria/PROMPT-AUDITORIA.md`).
+- **Sin comprobar:** teléfono real, sonido oído y traducciones leídas por hablantes.
+- **Firma:** — el Claude de Turno Cero
+
 ## 25-dic-2026 · Las doce técnicas de luz · el Claude de Turno Cero
 - **Por qué:** el autor mandó un reel con doce técnicas para que un juego 3D no parezca de plastilina y pidió aplicarlas.
 - **Qué:** las doce están en la campaña, talladas a tinta; en el mundo abierto van todas menos el reflejo plano y las cáusticas, porque no hay agua a la vista. La lista y cómo se apagan, en el relevo § 0, «La luz».

@@ -24,6 +24,8 @@ for (const L of NIVELES) {
   if (uno && L.n !== uno) continue;
   const H = hab ? [hab] : [0.95, 0.6], R = H.map(h => correr(L, h)); total += R[0].t;
   const malo = !R[0].gano || R[0].t < 11 || R[0].t > 230; if (malo) mal.push(`nivel ${L.n} (${L.pista} ${L.modo}): ${R[0].motivo}, ${Math.round(R[0].t)} s`);
+  /* pisar el andén o la hierba no esconde el carro: en el grabado, el del jugador se ve en todas las muestras */
+  { const m = { giro: 0.6, gas: 1, freno: 0, derrape: 0, nitro: 0 }, C = crearCorrida({ nivel: L, auto: vehiculo(L.presta), ayuda: 0 }); while (C.fase !== 'fin' && C.t < 9) { C.paso(1 / 60, m); C.eventos.length = 0; } const D = C.grabado; for (let i = 6; i < D.datos.length; i += D.n * 7) if (!D.datos[i]) { mal.push(`nivel ${L.n}: el carro desaparece al salirse de la vía`); break; } }
   if (uno || malo || arg.includes('--todo')) console.log(String(L.n).padStart(3), L.pista.padEnd(16), L.modo.padEnd(12), ...R.map(r => `${r.gano ? '✓' : '✗'}${r.estrellas ?? 0}★ ${Math.round(r.t)}s p${r.posicion} g${r.golpes} ${r.motivo}`.padEnd(30)), R[0].C.metas || '', Math.round(R[0].puntos || 0), R.map(r => (r.C.rivales[0] ? Math.round(r.C.jugador.prog - Math.max(...r.C.rivales.map(o => o.prog))) + ' m' : '')).join(' / '));
 }
 console.log(mal.length ? '✗ ' + mal.length + ' problemas\n  ' + mal.join('\n  ') : `✓ campaña: ${uno ? 1 : 100} niveles que se ganan, ${Math.round(total / 60)} min de carrera, ${unicos.size} de ${CATALOGO.length} objetos jugando`);

@@ -26,16 +26,19 @@
 | Web, APK, Linux, Windows y macOS en `publicar.yml` | Completado: el ensayo del 25‑dic armó los cinco. El APK, Windows y macOS **no se han abierto en un aparato** |
 | Oírlo | Medido (nada mudo ni saturado); **nadie lo ha oído** |
 | 30 fps en un Android de gama media | **Sin medir en un teléfono.** El código gasta de 6 a 9 ms por cuadro con el procesador frenado 4 veces (`node herramientas/medir-cuadro.mjs 4 1 57`); falta la tarjeta gráfica. La nitidez y el detalle bajan solos, y la pausa muestra los fps |
-| Publicar la 0.9.0 | Completado: PR #11 unido y versión `v0.9.0-10` con las cinco descargas, bajadas y comprobadas. La web está en `gh-pages`, pero **falta que el autor active Pages** (Settings → Pages → rama `gh-pages`) |
+| Publicar | La 0.9.0 salió con el PR #11 (`v0.9.0-10`). La 0.9.1 arregla el carro invisible y suma el logo y el video. La web está en `gh-pages`, pero **falta que el autor active Pages** (Settings → Pages → rama `gh-pages`) |
+| El PR #12 (otra sesión, rama desde la 0.3.0) | Completado por piezas en la 0.9.1: entraron su logo dibujado y el video de la repetición. No entraron su elenco, letras, colores, ícono, final y mundo a tinta: son otro estilo y no se mezclan |
+| Pasar a un repositorio privado | En proceso: falta que el autor lo cree. El público queda con la web y las descargas |
+| La auditoría independiente | Por hacer, con otra IA: `docs/auditoria/PROMPT-AUDITORIA.md` |
 | Edición `movil` (Google Play): AdMob, compras y AAB sin firmar | En proceso: se arma con `herramientas/android/tienda.mjs` y lo prueba `tienda.yml`; falta probarla con las cuentas del autor |
 | Unir las dos versiones | Completado: otra sesión hizo la 0.2.0 y la 0.3.0 en paralelo. Se conserva esta (0.9.0, más completa) y de aquella se trajeron la edición de Google Play, `NEGOCIO.md`, `COMUNIDAD.md`, `LANZAMIENTO.md`, la simulación y los obstáculos de las carreras de avión |
-| El motor 6.3.0 | Completado: traído de `motorcity` `3399ba8` y probado en los dos juegos. La 6.4.0 está en dos PR de su sección (#105 y #106), sin unir |
+| El motor 6.5.0 | Completado: traído de `motorcity` `bf9e865` y probado en los dos juegos |
 | Compartir la skill `turno-cero` a los otros repositorios | Completado en la rama de trabajo de `motorcity`, `BicicletasUno`, `MetroZero` y `RunRunZero`, sin PR; `Run-City` es solo lectura |
 
 ### El estilo (25‑dic; no volver atrás)
 Pedido del autor: que no parezca hecho por una IA. La idea es **el letrero pintado a mano de un taller de barrio**:
 - **Letras:** Ranchers en los títulos, Alegreya Sans para leer, Dela Gothic One solo en cirílico y Pixelify Sans solo en la maquinita. Están en `src/fuentes/`, con su licencia.
-- **Interfaz:** placas esmaltadas con filete adentro, pared de cal con zócalo de triángulos, noches como fichas de turno y temporadas como tablas de ruta. El cero del logo es una pista. `mundo.html` usa lo mismo.
+- **Interfaz:** placas esmaltadas con filete adentro, pared de cal con zócalo de triángulos, noches como fichas de turno y temporadas como tablas de ruta. El logo son letras dibujadas a mano (`src/juego/logo.js`), con un cero que es llanta y aguja. `mundo.html` usa lo mismo.
 - **Dibujo:** la sombra se talla con golpes de gubia (`trama` en `comic.js`), como un grabado en linóleo; en el piso va apenas insinuada (`iluminarPiso`) para que se vea la pista.
 - **Elenco:** cada cara tiene su nariz, ceja, párpado y señas (`ELENCO` en `vineta.js`), y cada personaje su lugar detrás (`ESCENA`).
 - **Carros:** placa, frase en el vidrio de atrás y puertas dibujadas (`autos.js`).
