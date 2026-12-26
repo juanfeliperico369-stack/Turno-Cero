@@ -92,7 +92,6 @@ const FONDO = { C: ['#e2703a', '#f7b94a'], M: ['#2f8f9d', '#7fc4c0'], T: ['#2830
 /** El valle al amanecer, para la pantalla del final. */
 export const VALLE = `<svg class="valle" viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${cerros(122, '#7a3f7a')}${casitas(160, '#c4512d', '#f7b94a')}</svg>`;
 /** El cero del nombre: una pista en óvalo, con su raya blanca y las agujas en la hora cero. */
-export const CERO = `<svg viewBox="0 0 200 240" aria-hidden="true"><g fill="none"><ellipse cx="100" cy="120" rx="68" ry="88" stroke="${T}" stroke-width="66"/><ellipse cx="100" cy="120" rx="68" ry="88" stroke="var(--b)" stroke-width="52"/><ellipse cx="100" cy="120" rx="68" ry="88" stroke="#fbfdf8" stroke-width="7" stroke-dasharray="27 21"/><path d="M100 122V66M100 122V84" stroke="${T}" stroke-width="24" stroke-linecap="round"/><path d="M100 122V68" stroke="#fbfdf8" stroke-width="11" stroke-linecap="round"/></g><circle cx="100" cy="124" r="14" fill="#ff3d54" stroke="${T}" stroke-width="6"/></svg>`;
 export const partir = linea => { const m = /^([A-Z]) (.*)$/s.exec(linea.trim()); return m ? { v: m[1], t: m[2] } : { v: 'K', t: linea.trim() }; };
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /** Una viñeta en HTML. i: su lugar (alterna los lados). nombre: quién habla. */

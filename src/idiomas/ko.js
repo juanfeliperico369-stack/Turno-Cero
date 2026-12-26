@@ -18,7 +18,7 @@ export default {
     t1: '양옆 버튼으로 방향을 바꿔요. 차는 저절로 가속해요.', t2: '코너에서 드리프트를 길게 누르면 니트로가 차요.', t3: '니트로가 가득 차면 직선에서 쓰세요.', t4: '카메라는 언제든 바꿀 수 있어요.', t1k: '화살표나 A, D로 방향을 바꿔요. 차는 저절로 가속해요.', t2k: '스페이스로 드리프트: 니트로가 차요.', t3k: 'Shift로 니트로. C로 카메라 변경.', tp: '초록까지 가속을 누르고 “출발!”에 떼세요.', tv: '밀거나 화살표로 상승, 하강, 선회해요.',
     casa: '플로르 커피: 시계도 깨웁니다.|기적 타이어: 구르기만 하면 고칩니다.|안개 세차장: 양심보다 깨끗해집니다.|언덕 엠파나다: 10분 안에, 아니면 엠파나다가 뛰어갑니다.|라디오 투르노: 모든 내리막에서 잡히는 유일한 방송.|아이옴베 보험: 부딪히세요, 한숨은 저희가 쉽니다.',
     copiar: '복사', copiado: '복사됨', pegar: '여기에 저장 데이터를 붙여 넣으세요', archivo: '파일 열기', cargando: '시동 거는 중…', sinMotor: '이 기기에서는 3D 화면을 그릴 수 없었어요. 다른 브라우저로 해 보세요.', caballito: '윌리!', rival: '라이벌', rendirse: '레이스 포기',
-    completo: '백 번의 밤', completoTxt: '이야기를 끝냈어요. 전부 모으려면 별 {n}개가 더 필요해요.', historia: '이야기', repetirHistoria: '다시 보기', velocidadR: '속도', pixel: '픽셀', seguirCarro: '차 따라가기', foto: '사진', ficcion: '인물, 브랜드, 대회는 모두 지어낸 것입니다. 실제 도로에서는 제한 속도를 지키세요.',
+    completo: '백 번의 밤', completoTxt: '이야기를 끝냈어요. 전부 모으려면 별 {n}개가 더 필요해요.', historia: '이야기', repetirHistoria: '다시 보기', velocidadR: '속도', pixel: '픽셀', seguirCarro: '차 따라가기', foto: '사진', video: '동영상', ficcion: '인물, 브랜드, 대회는 모두 지어낸 것입니다. 실제 도로에서는 제한 속도를 지키세요.',
   },
   tipos: { vehiculo: '탈것', color: '색상', acabado: '마감', patron: '무늬', rin: '휠', neon: '네온', estela: '궤적', pito: '경적', tinta: '잉크', traje: '옷', voz: '의성어', marco: '계기판', placa: '번호판' },
   cosas: {

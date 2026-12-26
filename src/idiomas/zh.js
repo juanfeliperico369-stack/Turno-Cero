@@ -18,7 +18,7 @@ export default {
     t1: '点两侧按钮转向。车会自己加速。', t2: '过弯时按住“漂移”：积攒氮气。', t3: '氮气满了，在直道上放。', t4: '随时可以换镜头。', t1k: '方向键或 A、D 转向。车会自己加速。', t2k: '空格漂移：积攒氮气。', t3k: 'Shift 放氮气。C 换镜头。', tp: '按住油门到绿区，听到“冲！”就松开。', tv: '滑动或用方向键：飞机可以升、降、转弯。',
     casa: '弗洛尔咖啡：连闹钟都能叫醒。|奇迹轮胎店：能滚的，都有救。|晨雾洗车：车比你的良心还干净。|山坡馅饼：十分钟不到，馅饼自己跑来。|换班电台：每个下坡都收得到的唯一一台。|哎哟保险：您撞车，我们叹气。',
     copiar: '复制', copiado: '已复制', pegar: '把存档粘贴到这里', archivo: '打开文件', cargando: '正在点火……', sinMotor: '这台设备无法显示 3D 画面。请换个浏览器试试。', caballito: '翘头！', rival: '对手', rendirse: '退出比赛',
-    completo: '一百个夜晚', completoTxt: '你完成了故事。再拿 {n} 颗星就能集齐一切。', historia: '故事', repetirHistoria: '再看一遍', velocidadR: '速度', pixel: '像素', seguirCarro: '跟随车辆', foto: '照片', ficcion: '人物、品牌和活动均为虚构。真实道路上请遵守限速。',
+    completo: '一百个夜晚', completoTxt: '你完成了故事。再拿 {n} 颗星就能集齐一切。', historia: '故事', repetirHistoria: '再看一遍', velocidadR: '速度', pixel: '像素', seguirCarro: '跟随车辆', foto: '照片', video: '视频', ficcion: '人物、品牌和活动均为虚构。真实道路上请遵守限速。',
   },
   tipos: { vehiculo: '载具', color: '颜色', acabado: '漆面', patron: '图案', rin: '轮毂', neon: '霓虹', estela: '尾迹', pito: '喇叭', tinta: '画风', traje: '服装', voz: '拟声词', marco: '仪表', placa: '车牌' },
   cosas: {

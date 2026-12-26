@@ -2,7 +2,7 @@
    Sale de los textos del juego. Uso: node herramientas/historia-web.mjs > historia.html */
 import { crearLengua } from '../src/idiomas/indice.js';
 import { NIVELES, TEMPORADAS } from '../src/juego/niveles.js';
-import { vineta, partir, busto, VALLE, CERO } from '../src/juego/vineta.js';
+import { logo } from '../src/juego/logo.js'; import { vineta, partir, busto, VALLE } from '../src/juego/vineta.js';
 const L = crearLengua('es'), yo = s => s.replaceAll('{yo}', 'Cero'), nom = v => yo(L.voz(v)), COLOR = ['#e2703a', '#3b3f8f', '#2f6b4a', '#1f6f8b', '#c43d2f', '#8a2f5b', '#30343f', '#2b6cb0', '#4b2a6b', '#b0551f'];
 const panel = l => l.map((x, i) => { const q = partir(yo(x)); return vineta(q, i, { nombre: nom(q.v) }); }).join(''), guion = l => l.map(x => { const q = partir(yo(x)); return q.v === 'K' ? `<p><i>${q.t}</i></p>` : `<p><b>${nom(q.v)}:</b> ${q.t}</p>`; }).join('');
 const elenco = ['C', 'M', 'A', 'T', 'I', 'G', 'B', 'P', 'F', 'R', 'X', 'N', 'L', 'Z'].map(v => `<figure>${busto(v)}<figcaption>${nom(v)}</figcaption></figure>`).join('');
@@ -20,7 +20,7 @@ header{background:var(--c);color:#fff;padding:30px 16px 46px;text-align:center;b
 .tira{max-width:640px;margin:0 auto 30px;display:grid;gap:10px}.vin{position:relative;border:3px solid var(--t);overflow:hidden}.habla{display:flex;align-items:flex-end;min-height:168px;background:var(--b)}.habla.der{flex-direction:row-reverse}.lugar{position:absolute;inset:0;width:100%;height:100%;opacity:.82}.der .lugar{transform:scaleX(-1)}.ret{position:relative;flex:0 0 35%;max-width:170px;line-height:0}.ret.par{flex-basis:45%;max-width:220px}.ret svg{width:100%;height:auto;max-height:190px}.der .ret{transform:scaleX(-1)}
 .globo{position:relative;flex:1;align-self:center;background:var(--e);border:3px solid var(--t);border-radius:12px 5px 14px 6px;padding:15px 13px 10px;margin:24px 12px 14px 6px;line-height:1.25}.globo p{margin:0}.globo b{position:absolute;left:9px;top:-14px;max-width:calc(100% - 14px);font:400 18px/1 Ranchers,Impact,sans-serif;padding:4px 9px 5px;background:var(--t);color:var(--b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;rotate:-1.5deg}.narra{background:var(--t);color:var(--e);border:0;border-left:9px solid #ffc14d;padding:10px 16px;font-size:19px}
 .noches{columns:340px;column-gap:28px}article{break-inside:avoid;padding:14px 0 16px;border-top:5px solid var(--c)}article h3{font-size:27px}.gana{background:var(--e);padding:8px 14px 10px;margin-top:8px}.gana p{margin:0}</style></head><body>
-<div class="tapa">${VALLE}<h1 aria-label="Turno Cero">Turno<span>Cer${CERO}</span></h1><br><p>Cien noches, una deuda y diez piezas. La historia completa, hasta el final.</p><div class="duo">${busto('A')}${busto('C')}</div></div>
+<div class="tapa">${VALLE}<h1>${logo()}</h1><br><p>Cien noches, una deuda y diez piezas. La historia completa, hasta el final.</p><div class="duo">${busto('A')}${busto('C')}</div></div>
 <nav aria-label="Temporadas"><a href="#prologo">Prólogo</a>${TEMPORADAS.map((_, i) => `<a href="#t${i + 1}">${L.temporada(i)}</a>`).join('')}<a href="#epilogo">Epílogo</a></nav>
 <div class="ancho"><div class="elenco">${elenco}</div></div>
 <section id="prologo" style="--c:#17131c"><header><h2>Prólogo</h2></header><div class="ancho"><div class="tira">${panel(L.prologo())}</div></div></section>${temp}
