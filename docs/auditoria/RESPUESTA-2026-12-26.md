@@ -43,4 +43,4 @@ El informe está en `2026-12-26/`. Aquí, hallazgo por hallazgo. «Aplicado» qu
 | H‑039 La ayuda no cambia en pausa | Aplicado | |
 | H‑040 Dos íconos | Aplicado | Uno solo en web, Android y computador |
 
-**De arte:** el asfalto ya no es morado; con lluvia los charcos reflejan el cielo, sin franjas que parezcan carriles; en los duelos una flecha señala al rival; el público tiene hombros, cabeza y brazos; la zona verde del pique lleva rayas y bordes, no solo color. **No hecho:** control del tamaño de la letra y una ilustración clave a mano.
+**De arte:** el asfalto ya no es morado; con lluvia los charcos reflejan el cielo, sin franjas que parezcan carriles; en los duelos una flecha señala al rival; el público tiene hombros, cabeza y brazos; la zona verde del pique lleva rayas y bordes, no solo color. En la 1.0.1 entró «Letra grande» en los ajustes, para la campaña y el mundo abierto. **No hecho:** una ilustración clave a mano.

@@ -5,7 +5,7 @@ import { CATALOGO, cosa, claveDe, vehiculo, costoMejora, MEJORAS, NIVEL_MEJORA, 
 export const CLAVE = 'turnocero.carrera.v1', COPIA = 'turnocero.carrera.copia';
 const DEL_MUNDO = ['turnocero.v1', 'turnocero.persecucion', 'turnocero.lenguaje', 'turno-cero.calidad', 'turno-cero.controles'];   /* lo que guarda el mundo abierto */
 const NUEVA = () => ({ v: 1, paso: 1, niveles: {}, lucas: 0, xp: 0, cosas: [], comprado: [], todo: false, libre: false, vehiculo: null, equipo: {}, mejoras: {}, anuncios: [], fallos: {}, fantasmas: {}, apodo: 'Cero', visto: {},
-  ajustes: { idioma: null, camara: 0, control: 'botones', ayuda: 1, calma: null, sonido: 0.8, musica: 0.6, vibra: true, calidad: 1, emisora: null } });
+  ajustes: { idioma: null, camara: 0, control: 'botones', ayuda: 1, calma: null, letra: false, sonido: 0.8, musica: 0.6, vibra: true, calidad: 1, emisora: null } });
 const num = (v, a, b, d) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
 const almacen = () => { try { const s = globalThis.localStorage; s.setItem('turnocero.prueba', '1'); s.removeItem('turnocero.prueba'); return s; } catch { return null; } };
 
@@ -19,7 +19,7 @@ export function limpiar(d) {
   for (const id in d.mejoras || {}) if (vehiculo(id)) { e.mejoras[id] = {}; for (const m of MEJORAS) e.mejoras[id][m] = Math.round(num(d.mejoras[id]?.[m], 0, NIVEL_MEJORA, 0)); }
   e.anuncios = (Array.isArray(d.anuncios) ? d.anuncios : []).filter(n => Number.isInteger(n) && n > 0 && n <= 100); if (typeof d.apodo === 'string') e.apodo = d.apodo.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'Cero';
   for (const k in d.visto || {}) if (/^[\w-]{1,20}$/.test(k)) e.visto[k] = 1; const a = d.ajustes || {}, A = e.ajustes;
-  if (typeof a.idioma === 'string' && a.idioma.length < 6) A.idioma = a.idioma; A.camara = Math.round(num(a.camara, 0, 3, 0)); if (['botones', 'deslizar', 'inclinar'].includes(a.control)) A.control = a.control; A.ayuda = Math.round(num(a.ayuda, 0, 2, 1)); A.calma = typeof a.calma === 'boolean' ? a.calma : null; A.sonido = num(a.sonido, 0, 1, 0.8); A.musica = num(a.musica, 0, 1, 0.6); A.vibra = a.vibra !== false; A.calidad = Math.round(num(a.calidad, 0, 2, 1)); if (typeof a.emisora === 'string') A.emisora = a.emisora.slice(0, 16);
+  if (typeof a.idioma === 'string' && a.idioma.length < 6) A.idioma = a.idioma; A.camara = Math.round(num(a.camara, 0, 3, 0)); if (['botones', 'deslizar', 'inclinar'].includes(a.control)) A.control = a.control; A.ayuda = Math.round(num(a.ayuda, 0, 2, 1)); A.calma = typeof a.calma === 'boolean' ? a.calma : null; A.letra = a.letra === true; A.sonido = num(a.sonido, 0, 1, 0.8); A.musica = num(a.musica, 0, 1, 0.6); A.vibra = a.vibra !== false; A.calidad = Math.round(num(a.calidad, 0, 2, 1)); if (typeof a.emisora === 'string') A.emisora = a.emisora.slice(0, 16);
   return e;
 }
 /* el nivel de piloto: del 1 al 50, cada uno pide un poco más */

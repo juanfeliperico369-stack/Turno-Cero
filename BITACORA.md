@@ -1,5 +1,11 @@
 # Bitácora de Turno Cero
 
+## 29-dic-2026 · La 1.0.1: más liviana y con letra grande · el Claude de Turno Cero
+- **El dibujo cuesta menos:** lo que solo se nota de cerca se calcula solo de cerca, y el cielo se refleja solo en lo que brilla. Contra la 0.9.1, en el nivel con que arranca un teléfono el sobrecosto bajó de 25 % a 8 %, y en el siguiente, de 33 % a 20 % (medido sin tarjeta gráfica). Se ve igual.
+- **«Letra grande»** en los ajustes, en las diez lenguas, para la campaña y el mundo abierto. `humo-pantallas.mjs` la prueba con `--grande`, y con otra lengua con `--lengua=de`.
+- **Sin comprobar:** teléfono real, sonido oído y traducciones leídas por hablantes.
+- **Firma:** — el Claude de Turno Cero
+
 ## 29-dic-2026 · La 1.0.0: el dibujo nuevo y la auditoría aplicada · el Claude de Turno Cero
 - **Por qué:** el autor pidió sumar una lista de técnicas de render sin perder el arte, aplicar la auditoría y dejar el juego definitivo.
 - **El dibujo:** cielo con dispersión y nubes volumétricas que además alumbra y se refleja, día y noche que avanzan, pintura con rugosidad y metal, faros en la bruma, desenfoque de movimiento, etalonaje por hora y partículas. Todo pasa por la línea y la gubia (relevo § 0, «La luz»).

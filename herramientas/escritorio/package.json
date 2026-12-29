@@ -2,7 +2,7 @@
   "name": "turno-cero",
   "productName": "Turno Cero",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "main.cjs",
   "devDependencies": {
     "@electron/packager": "20.3.1",
