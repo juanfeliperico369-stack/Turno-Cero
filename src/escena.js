@@ -431,7 +431,7 @@ export async function iniciar({ datos }) {
     poner('vel', $('vel'), fijarTexto, listo ? `${Math.round(estado.velocidad * 3.6)} km/h · ${tr(V.nombre)}` : falla ? tr('El Poblado no cargó') : tr('Cargando El Poblado…'));
     poner('subir', $('subir'), (el, v) => { el.hidden = v === 'no'; el.textContent = tr(v === 'bajar' ? 'Bajar' : 'Subir'); el.setAttribute('aria-label', tr(v === 'bajar' ? 'Bajarse del vehículo' : 'Subirse al vehículo')); },
       !listo ? 'no' : !aPie(V) ? 'bajar' : cercaDe ? 'subir' : 'no');
-    poner('correr', $('correr'), (el, v) => { el.hidden = !v; }, listo && aPie(V) && !enRespeto);
+    poner('correr', $('correr'), (el, v) => { el.hidden = !v; }, listo && aPie(V));
     poner('freno', $('freno'), (el, v) => { el.hidden = !v; }, listo && !aPie(V));
     if (guia && destino) {
       /* la flecha: el ángulo entre hacia dónde mira la cámara y el punto de la ruta 35 m adelante (con el norte real, lo
@@ -529,7 +529,7 @@ export async function iniciar({ datos }) {
   window.TURNO_CERO = {
     estado: () => ({
       x: estado.x, z: estado.z, y, rumbo: estado.rumbo, velocidad: estado.velocidad, vehiculo: V.id, nombre: V.nombre, pausa, listo, choques, recorrido,
-      barrio: hud.barrio, calle: hud.calle, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null, enRespeto: !!enRespeto,
+      barrio: hud.barrio, calle: hud.calle, nivel: pisoInfo(estado.x, estado.z)?.nivel ?? null,
       estacionados: estacionados.map(e => ({ id: e.id, vehiculo: e.v.id, x: e.x, z: e.z, propio: e.propio })), cerca: cercaDe?.id || null,
       destino: destino ? { id: destino.id, nombre: destino.nombre } : null, gps: guia ? { restante: guia.restante, fuera: guia.fuera, flecha: hud.flecha } : null,
       camara: cam.estado(), cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, luz: luz.nivel, calidadFija, carga: estadoMundo,
