@@ -112,3 +112,4 @@ label{display:block;font-weight:800;margin-top:10px}
 @media(hover:hover) and (pointer:fine){#hud.teclas .man button{opacity:.0;pointer-events:none}#hud.teclas .man #bNitro{opacity:1}}
 @media(prefers-reduced-motion:reduce){.vin,.grita.ya,#fin .est i{transition:none;animation-duration:.01s}.grita.ya{animation:none;opacity:1}}
 .licencias{white-space:pre-wrap;font:12px/1.35 ui-monospace,monospace;user-select:text;-webkit-user-select:text}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.aguja i{background-image:repeating-linear-gradient(115deg,#fff0 0 7px,#ffffff70 7px 10px);border-inline:3px solid #fff}

@@ -6,7 +6,7 @@
    2. LO QUE SE VE: esa misma panorámica pasada a tinta. El borde de cada nube se corta con una línea y su barriga se talla a gubia. */
 import { THREE, U, GLSL, color as C } from './comic.js';
 
-const TIRAS = 12;
+const TIRAS = 48;
 export function crearCielo() {
   const u = { uAlto: { value: C('#141336') }, uMedio: { value: C('#54306b') }, uBajo: { value: C('#e2703a') }, uAstro: { value: new THREE.Vector4(0.3, 0.35, -0.9, 0.06) }, uAstroC: { value: C('#fff0c2') }, uMonte: { value: C('#1c1838') }, uAlturaM: { value: 0.16 }, uLuces: { value: 1 }, uNubes: { value: 0.5 }, uForma: { value: 0 }, uPasos: { value: 10 } };
   const COMUN = GLSL + `uniform vec3 uAlto,uMedio,uBajo,uAstroC,uMonte; uniform vec4 uAstro; uniform float uAlturaM,uLuces,uNubes,uForma,uPasos;

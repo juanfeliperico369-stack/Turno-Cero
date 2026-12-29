@@ -13,15 +13,15 @@ const filos = (x, z) => { const a = fbm(x * 0.55 + 31, z * 0.55), b = fbm(x * 0.
 
 /* paletas: suelo [cerca, lejos, otro], calle, casas */
 const PAL = {
-  ladera: { suelo: ['#7a5b52', '#5d7a4a', '#8d6a55'], calle: '#77717f', casas: ['#c4512d', '#d98a4b', '#e2b04a', '#7aa8a0', '#c96f7d', '#a85a3c', '#d7c7a5', '#6d8fc0', '#b8734f'] },
-  ciudad: { suelo: ['#8b8494', '#6d7568', '#7d7687'], calle: '#6f6c7c', casas: ['#a9533a', '#c97b4a', '#d8c3a0', '#7c8aa8', '#94606e', '#5f8f8f', '#c7a24f', '#8a8396'] },
-  viaducto: { suelo: ['#5f6b52', '#6f7a5a', '#776f6a'], calle: '#757183', casas: ['#7c8aa8', '#a9533a', '#8a8396', '#b98b6a', '#5f8f8f'] },
+  ladera: { suelo: ['#7a5b52', '#5d7a4a', '#8d6a55'], calle: '#787478', casas: ['#c4512d', '#d98a4b', '#e2b04a', '#7aa8a0', '#c96f7d', '#a85a3c', '#d7c7a5', '#6d8fc0', '#b8734f'] },
+  ciudad: { suelo: ['#8b8494', '#6d7568', '#7d7687'], calle: '#716f76', casas: ['#a9533a', '#c97b4a', '#d8c3a0', '#7c8aa8', '#94606e', '#5f8f8f', '#c7a24f', '#8a8396'] },
+  viaducto: { suelo: ['#5f6b52', '#6f7a5a', '#776f6a'], calle: '#75737c', casas: ['#7c8aa8', '#a9533a', '#8a8396', '#b98b6a', '#5f8f8f'] },
   monte: { suelo: ['#5a7a45', '#3f6a40', '#7a8a4a'], calle: '#57555f', casas: ['#efe5cf', '#c4512d', '#d7c7a5'] },
   flores: { suelo: ['#7da04f', '#5a8a48', '#a8b85a'], calle: '#66606a', casas: ['#efe5cf', '#f0c96a', '#c4512d', '#7fb0c0'] },
   tunel: { suelo: ['#8a7a4f', '#a08a55', '#6f7a48'], calle: '#55535e', casas: ['#efe5cf', '#e2b04a'] },
   canon: { suelo: ['#c98a4f', '#b5683c', '#dba964'], calle: '#c9965c', casas: ['#efe5cf', '#e2703a', '#6fb0a8'] },
   festival: { suelo: ['#c9a06a', '#a8925a', '#b88a5a'], calle: '#6a5f66', casas: ['#ff6a3d', '#f7d046', '#28b0a8', '#ff5fa2', '#efe5cf'] },
-  estadio: { suelo: ['#6f9a52', '#5f8a4a', '#83a85a'], calle: '#5d5b68', casas: ['#efe5cf', '#8a8396'] },
+  estadio: { suelo: ['#6f9a52', '#5f8a4a', '#83a85a'], calle: '#625f66', casas: ['#efe5cf', '#8a8396'] },
   desierto: { suelo: ['#e8c078', '#d99f5c', '#f3d696'], calle: '#d8ad6c', casas: ['#efe5cf', '#e2703a'] },
   granfestival: { suelo: ['#e0b070', '#cf9058', '#efcb88'], calle: '#5e556b', casas: ['#ff3d7f', '#28e0ff', '#f7d046', '#8f4bff', '#ff8a1f'] },
   aire: { suelo: ['#6d8a58', '#4f7a4a', '#8a9a62'], calle: '#5a5766', casas: ['#c4512d', '#d98a4b', '#d7c7a5', '#7c8aa8', '#b8734f', '#efe5cf'] },
