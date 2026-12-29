@@ -16,7 +16,7 @@ import { crearSonido } from './sonido/sonido.js';
 
 const $ = id => document.getElementById(id);
 const lienzo = $('lienzo'), carga = $('carga');
-const AYUDA = [0.3, 0.65, 1];
+const AYUDA = [0.35, 0.75, 1];
 const espera = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
 const ed = edicion(), S = crearEstado({ edicion: ed });

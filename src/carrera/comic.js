@@ -11,13 +11,15 @@ export const U = {
   uJug: { value: new THREE.Vector3(0, -999, 0) }, uAbre: { value: 0 },
   /* lo de luz.js: cuánto detalle, el mapa de relieve, la sombra del sol, el espejo y la bruma (cuánta, y a qué altura está el piso) */
   uLujo: { value: 0 }, uMapa: { value: null }, uSolT: { value: null }, uSolM: { value: new THREE.Matrix4() }, uSolP: { value: new THREE.Vector2(0, 0) }, uEspT: { value: null }, uEspM: { value: new THREE.Matrix4() }, uEspejo: { value: 0 }, uBruma: { value: new THREE.Vector2(0, 0) },
+  /* la panorámica del cielo (cielo.js), las luces del carro (dónde, cuánto y para dónde) y el relámpago */
+  uCieloT: { value: null }, uFaro: { value: new THREE.Vector4(0, 0, 0, 0) }, uFaroD: { value: new THREE.Vector3(0, 0, 1) }, uDestello: { value: 0 },
 };
 
 /* lo común de los fragmentos: la trama, la sombra partida, la niebla y las tintas */
 export const GLSL = /* glsl */`
 uniform vec3 uSol,uLuz,uSombra,uNiebla,uTinta,uAcento; uniform float uFuerza,uLejos,uTrama,uT,uNoche,uPulso,uMojado; uniform int uEstilo; uniform vec3 uJug; uniform float uAbre;
-uniform float uLujo,uEspejo; uniform sampler2D uMapa,uSolT,uEspT; uniform mat4 uSolM,uEspM; uniform vec2 uSolP,uBruma;
-vec3 gW=vec3(0.); float gHay=0.,gLata=0.;   /* dónde está el punto en el mundo: lo dice cada dibujo al empezar */
+uniform float uLujo,uEspejo; uniform sampler2D uMapa,uSolT,uEspT; uniform mat4 uSolM,uEspM; uniform vec2 uSolP,uBruma; uniform sampler2D uCieloT; uniform vec4 uFaro; uniform vec3 uFaroD; uniform float uDestello;
+vec3 gW=vec3(0.); float gHay=0.,gLata=0.,gAsp=.3,gMetal=0.;   /* dónde está el punto en el mundo: lo dice cada dibujo al empezar */
 void aqui(vec3 w){ gW=w; gHay=1.; }
 float azar2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 /* lo que se mete entre la cámara y el jugador se abre en puntos */
@@ -46,24 +48,36 @@ vec4 mapa(vec3 n,float e){ vec3 a=abs(n); return texture2D(uMapa,(a.y>.6?gW.xz:a
 vec3 relieve(vec3 n,vec4 m,float f){ vec2 q=(m.xy*2.-1.)*f; vec3 a=abs(n); return normalize(n+(a.y>.6?vec3(q.x,0.,q.y):a.x>a.z?vec3(0.,q.y,q.x):vec3(q.x,q.y,0.))); }
 /* la sombra del sol: cinco miradas alrededor; entre más regadas, más blando el borde */
 float solea(vec3 n){ if(uLujo<.5||gHay<.5||uSolP.y<=0.) return 1.; vec3 q=(uSolM*vec4(gW+n*uSolP.y*uSolP.x*3.2,1.)).xyz; vec2 b=abs(q.xy-.5); float bo=max(b.x,b.y); if(bo>.495||q.z>1.) return 1.; float g=azar2(floor(gl_FragCoord.xy))*6.283, s=step(q.z,texture2D(uSolT,q.xy).x); for(int i=0;i<4;i++){ float t=g+float(i)*1.571; s+=step(q.z,texture2D(uSolT,q.xy+vec2(cos(t),sin(t))*uSolP.x*1.9).x); } return mix(s*.2,1.,smoothstep(.4,.495,bo)); }
+/* el cielo de verdad como luz: se lee la panorámica en esa dirección, más borrosa mientras más áspero */
+vec2 enCielo(vec3 d){ return vec2(atan(d.x,-d.z)*.1591549+.5,sqrt(clamp(d.y,0.,1.))); }
+vec3 entorno(vec3 d,float asp){ vec3 c=textureLod(uCieloT,enCielo(d),1.+asp*6.).rgb; c*=c*4.; return mix(mix(uNiebla,uSombra,.6)*.5,c,smoothstep(-.16,.05,d.y)); }
+/* las luces del carro: un cono tibio sobre lo que tiene al frente */
+float faro(vec3 w){ if(uFaro.w<=0.) return 0.; vec3 L=w-uFaro.xyz; float d=length(L); return uFaro.w*smoothstep(.87,.985,dot(L/max(d,.01),uFaroD))*exp(-d*.026)*smoothstep(.5,4.,d); }
 /* el brillo según lo áspero, la luz de borde y la hoja que deja pasar el sol */
-vec3 cuerpo(vec3 c,vec3 base,vec3 n,float asp,float so){ if(gHay<.5) return c; vec3 V=cameraPosition-gW; float d=length(V); V/=d; float fr=pow(1.-max(dot(n,V),0.),3.), ce=smoothstep(120.,20.,d), sua=1.-asp;
-  c+=uLuz*pow(max(dot(n,normalize(V+uSol)),0.),mix(8.,60.,sua))*sua*sua*.42*so*ce; c+=mix(uNiebla,uLuz,.5)*fr*step(abs(n.y),.8)*(.1+.16*so)*ce;
-  float hoja=smoothstep(.0,.09,base.g-max(base.r*1.06,base.b*1.04)); c+=base*vec3(1.25,1.2,.35)*hoja*uLuz*pow(max(dot(-V,uSol),0.),2.)*(.35+.5*so)*(1.-uNoche*.6); return c; }
+vec3 cuerpo(vec3 c,vec3 base,vec3 n,float asp,float so){ if(gHay<.5) return c; c+=base*vec3(1.,.86,.6)*faro(gW)*1.5*(.35+.65*max(0.,-dot(n,uFaroD)+n.y)); if(uLujo<.5) return c; vec3 V=cameraPosition-gW; float d=length(V); V/=d; float nv=max(dot(n,V),0.), ce=smoothstep(130.,24.,d);
+  /* el lóbulo del astro (GGX), que crece de refilón (Fresnel), y el cielo reflejado según lo áspero y lo metálico */
+  vec3 H=normalize(V+uSol); float a=max(asp*asp,.02), nh=max(dot(n,H),0.), q=nh*nh*(a*a-1.)+1., D=min(a*a/(3.1416*q*q),9.), f0=mix(.04,.75,gMetal), F=f0+max(1.-asp-f0,0.)*pow(1.-nv,5.);
+  c+=mix(uLuz,uLuz*base*1.4,gMetal)*D*F*max(dot(n,uSol),0.)*so*ce*(1.-uNoche*.45); vec3 am=entorno(reflect(-V,n),asp); c=mix(c,am*mix(vec3(1.),base*1.35+.08,gMetal),clamp(F*(1.-asp*.82)+gMetal*.62,0.,.92)*ce);
+  c+=mix(uNiebla,uLuz,.5)*pow(1.-nv,3.)*step(abs(n.y),.8)*(.08+.15*so)*ce*(1.-gLata*.6);
+  /* lo que deja pasar la luz: la hoja se prende a contraluz, y en la piel el rojo se corre más allá del borde de la sombra */
+  float hoja=smoothstep(.0,.09,base.g-max(base.r*1.06,base.b*1.04)); c+=base*vec3(1.25,1.2,.35)*hoja*uLuz*pow(max(dot(-V,uSol),0.),2.)*(.35+.5*so)*(1.-uNoche*.6);
+  float gr=base.g/max(base.r,.01), bg=base.b/max(base.g,.01), piel=step(.56,gr)*step(gr,.71)*step(.64,bg)*step(bg,.78)*step(.4,base.r), nl=dot(n,uSol); c+=base*vec3(.62,.2,.1)*piel*smoothstep(-.6,.1,nl)*smoothstep(.75,.05,nl)*(.5+.5*so); return c; }
 vec3 iluminar(vec3 base,vec3 n,float extra){
-  float asp=.7, so=1.; if(uLujo>.5&&gHay>.5){ float d=distance(gW,cameraPosition); vec4 m=mapa(n,.21); float ce=smoothstep(70.,14.,d); asp=mix(.7,m.b,ce); so=solea(n); ce*=1.-gLata; asp=mix(asp,.22,gLata); base*=1.+(m.a-.5)*.3*ce; n=relieve(n,m,.34*ce); }
+  float asp=.7, so=1.; if(uLujo>.5&&gHay>.5){ float d=distance(gW,cameraPosition); vec4 m=mapa(n,.21); float ce=smoothstep(70.,14.,d); asp=mix(.7,m.b*.7+.3,ce); so=solea(n); ce*=1.-gLata; asp=mix(asp,gAsp,gLata); base*=1.+(m.a-.5)*.3*ce; n=relieve(n,m,.34*ce); }
   float l=dot(n,uSol)*.5+.5+extra; float osc=clamp((.66-l)*2.4,0.,1.2); osc=max(osc,(1.-so)*.74);
-  vec3 cla=base*uLuz, som=mix(base*uSombra*1.55,uSombra*lum(base),.28);
+  vec3 cla=base*uLuz*(1.+uDestello*.8), som=mix(base*uSombra*1.55,uSombra*lum(base),.28);
   return cuerpo(mix(cla,som,trama(osc,uTrama)*uFuerza+step(1.,osc)*(1.-uFuerza)*.6),base,n,asp,so);
 }
 /* el piso: la sombra pareja, con la gubia apenas insinuada, para que la vista se quede en la pista */
 vec3 iluminarPiso(vec3 base,vec3 n,float extra){
   float asp=.75, so=1.; if(uLujo>.5&&gHay>.5){ float d=distance(gW,cameraPosition), ce=smoothstep(60.,8.,d); vec4 m=mapa(n,.33), g=mapa(n,1.7); asp=mix(.75,m.b*.55+.35,ce); so=solea(n); base*=1.+((m.a-.5)*.34+(g.a-.5)*.3*smoothstep(22.,5.,d))*ce; n=relieve(n,m,.26*ce); }
-  float l=dot(n,uSol)*.5+.5+extra; float osc=clamp((.66-l)*2.4,0.,1.2); osc=max(osc,(1.-so)*.86); vec3 cla=base*uLuz, som=mix(base*uSombra*1.55,uSombra*lum(base),.28);
+  float l=dot(n,uSol)*.5+.5+extra; float osc=clamp((.66-l)*2.4,0.,1.2); osc=max(osc,(1.-so)*.86); vec3 cla=base*uLuz*(1.+uDestello*.8), som=mix(base*uSombra*1.55,uSombra*lum(base),.28);
   return cuerpo(mix(cla,som,min(1.,osc)*uFuerza*mix(.62,1.,trama(osc,uTrama*1.6)*.45)+step(1.,osc)*(1.-uFuerza)*.6),base,n,asp,so);
 }
 /* el aire: la distancia, y la bruma que se echa en lo bajo, se mueve despacio y se prende mirando al sol */
 vec3 aire(vec3 c,float d){ if(gHay>.5&&uBruma.x>0.){ vec3 V=(gW-cameraPosition)/max(d,1.); float h=exp(-max(gW.y-uBruma.y,0.)*.075), q=ruido(gW.xz*.012+vec2(uT*.05,uT*.02)); float b=uBruma.x*h*(.45+q)*(1.-exp(-max(d-14.,0.)*.0085)); c=mix(c,mix(uNiebla,uLuz,.12+.5*pow(max(dot(normalize(V),uSol),0.),5.)),min(b,.62)); }
+  /* el chorro de las luces dentro de la bruma: tres miradas a lo largo del rayo */
+  if(gHay>.5&&uFaro.w>0.&&uLujo>1.5){ float f=0., g=azar2(floor(gl_FragCoord.xy)); vec3 V=gW-cameraPosition; float l=length(V), t=min(l,46.); V/=max(l,.01); for(int i=0;i<3;i++) f+=faro(cameraPosition+V*t*(float(i)+g)/3.); c+=vec3(1.,.84,.58)*f*(.05+uBruma.x*.2+uMojado*.1); }
   float k=smoothstep(uLejos*.28,uLejos,d); return mix(c,uNiebla,k*k*.96); }
 /* lo que se ve reflejado en un piso o en el agua, corrido por sus ondas */
 vec3 espejo(vec2 onda,vec3 si){ if(uEspejo<.5) return si; vec4 q=uEspM*vec4(gW,1.); vec2 p=q.xy/q.w+onda; vec2 b=smoothstep(vec2(.5),vec2(.44),abs(p-.5)); vec4 r=texture2D(uEspT,p); return mix(si,r.rgb,b.x*b.y); }
@@ -85,14 +99,14 @@ export const material = (extra = {}) => new THREE.ShaderMaterial({ uniforms: { .
 export const materialSuelo = () => material({ side: THREE.DoubleSide, frag: GLSL + `varying vec3 vC,vN,vW; varying float vD;
 void main(){ tapa(vW); float cerca=smoothstep(130.,20.,vD); float r=ruido(vW.xz*vec2(.9,.35)); vec3 b=vC*(1.+(ruido(vW.xz*.11)-.5)*.16); b=mix(b,b*.72,step(.83,r)*cerca*.8);
  vec3 n=normalize(vN); if(n.y<0.) n=-n; vec3 c=iluminarPiso(b,n,.16);
- if(uMojado>0.){ float ch=smoothstep(.52,.6,ruido(vW.xz*vec2(.16,.1)))*step(.9,n.y); c=mix(c,espejo((mapa(vec3(0.,1.,0.),.2).xy-.5)*.03,uNiebla*1.6)+uAcento*.22*step(.62,ruido(vec2(vW.x*2.4,vW.z*.12+uT*.4))),ch*.6*uMojado); }
+ if(uMojado>0.){ float ch=smoothstep(.52,.6,ruido(vW.xz*vec2(.16,.1)))*step(.9,n.y); vec3 V=normalize(cameraPosition-vW); vec2 on=(mapa(vec3(0.,1.,0.),.2).xy-.5); c=mix(c,espejo(on*.03,entorno(reflect(-V,normalize(vec3(on.x*.12,1.,on.y*.12))),.15)),ch*(.35+.5*pow(1.-max(V.y,0.),3.))*uMojado); }
  gl_FragColor=vec4(tinta(aire(c,vD)),1.); }` });
 
 /* el agua: ondas del mismo mapa en dos corrientes, el mundo reflejado más fuerte de refilón, y la red de luz (cáusticas) en lo bajo */
 export const materialAgua = () => material({ side: THREE.DoubleSide, frag: GLSL + `varying vec3 vC,vN,vW; varying float vD;
 float red(vec2 p){ float t=uT*.55; vec2 i=p; float c=1.; for(int n=1;n<4;n++){ float f=t*(1.-.9/float(n)); i=p+vec2(cos(f-i.x)+sin(f+i.y),sin(f-i.y)+cos(f+i.x)); c+=1./length(vec2(p.x/(sin(i.x+f)/.006),p.y/(cos(i.y+f)/.006))); } return pow(abs(1.2-pow(c/3.,1.4)),7.); }
 void main(){ tapa(vW); vec3 V=normalize(cameraPosition-vW); vec2 o=vec2(0.); float al=.5; if(uLujo>.5){ vec4 a=texture2D(uMapa,vW.xz*.045+vec2(uT*.018,uT*.03)), b=texture2D(uMapa,vW.xz*.11-vec2(uT*.03,uT*.012)); o=(a.xy+b.xy-1.); al=(a.a+b.a)*.5; }
- vec3 n=normalize(vec3(o.x*.55,1.,o.y*.55)); float fr=pow(1.-max(dot(n,V),0.),3.); vec3 c=mix(vC*uLuz,vC*uSombra*1.5,.3*uFuerza+.25*step(.53,al)); vec3 ci=mix(uNiebla,uLuz,.2);
+ vec3 n=normalize(vec3(o.x*.55,1.,o.y*.55)); float fr=pow(1.-max(dot(n,V),0.),3.); vec3 c=mix(vC*uLuz,vC*uSombra*1.5,.3*uFuerza+.25*step(.53,al)); vec3 ci=uLujo>.5?entorno(reflect(-V,n),.12):mix(uNiebla,uLuz,.2);
  if(uLujo>.5) c+=vec3(.75,.95,.85)*uLuz*min(red(mod(vW.xz*.42,6.283)-250.),1.)*.34*smoothstep(190.,30.,vD)*(1.-uNoche*.55); c=mix(c,espejo(o*.05,ci),clamp(.16+fr*.8,0.,.82)); c+=uLuz*step(.985,pow(max(dot(reflect(-V,n),uSol),0.),6.))*.7; c=mix(c,vec3(.95),step(.665,al)*smoothstep(160.,50.,vD)*.6);
  gl_FragColor=vec4(tinta(aire(c,vD)),1.); }` });
 
@@ -157,26 +171,8 @@ void main(){ mat4 m=modelMatrix;
   vec3 e=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz)); vec4 w=m*vec4(position,1.); vec3 n=normalize(mat3(m)*(aSuave/e)); float d=max(1.,-(viewMatrix*w).z); w.xyz+=n*(.012+.0021*d*uGrueso)*step(.0001,e.x); vW=w.xyz; vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }`,
   fragmentShader: GLSL + `varying float vD; varying vec3 vW; void main(){ tapa(vW); gl_FragColor=vec4(tinta(aire(uTinta,vD*1.15)),1.); }` });
 
-/* el cielo: degradado con trama, astro, estrellas, montañas del valle con sus luces y nubes de tinta */
-export function crearCielo() {
-  const u = { uAlto: { value: C('#141336') }, uMedio: { value: C('#54306b') }, uBajo: { value: C('#e2703a') }, uAstro: { value: new THREE.Vector4(0.3, 0.35, -0.9, 0.06) }, uAstroC: { value: C('#fff0c2') }, uMonte: { value: C('#1c1838') }, uAlturaM: { value: 0.16 }, uLuces: { value: 1 }, uNubes: { value: 0.5 }, uForma: { value: 0 } };
-  const m = new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, side: THREE.BackSide, depthWrite: false, depthTest: false,
-    vertexShader: 'varying vec3 vP; void main(){ vP=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
-    fragmentShader: GLSL + `uniform vec3 uAlto,uMedio,uBajo,uAstroC,uMonte; uniform vec4 uAstro; uniform float uAlturaM,uLuces,uNubes,uForma; varying vec3 vP;
-float cerro1(float q,float s){ if(uForma>.5&&uForma<1.5) return ruido(vec2(q*.7,s))*.6; if(uForma>1.5) return floor(ruido(vec2(q*1.3,s))*5.)/6.; return ruido(vec2(q,s))*.65+ruido(vec2(q*2.7,s+3.))*.28+ruido(vec2(q*7.,s))*.07; }
-float cerro(float a,float e,float s){ float k=smoothstep(14.3,16.3,a); return mix(cerro1(a*e+s,s),cerro1((a-16.336)*e+s,s),k); }
-float nubes(float a,float y){ return ruido(vec2(a*1.15+uT*.004+90.,y*13.))*.62+ruido(vec2(a*3.3+90.,y*34.))*.27+ruido(vec2(a*9.+90.,y*60.))*.11; }
-void main(){ vec3 d=normalize(vP); float a=(atan(d.x,-d.z)+3.14159)*2.6; float y=d.y;
- float q=clamp(y*1.7+.02,0.,1.); vec3 c=q<.4?mix(uBajo,uMedio,smoothstep(0.,.4,q)):mix(uMedio,uAlto,smoothstep(.4,1.,q)); c=mix(c,uAlto,trama(clamp((q-.34)*1.1,0.,.5),uTrama*2.2)*.3);
- float s=distance(d,normalize(uAstro.xyz)); c=mix(c,uAstroC,step(s,uAstro.w)); c=mix(c,mix(c,uAstroC,.5),step(s,uAstro.w*1.55)*trama(.5,uTrama*1.4));
- if(uNoche>.5){ vec2 g=vec2(a*22.,y*46.); c=mix(c,vec3(1.,.96,.85),step(.985,azar2(floor(g)))*step(length(fract(g)-.5),.16)*step(.3,y)); }
- float nb=mix(nubes(a,y),nubes(a-16.336,y),smoothstep(14.3,16.3,a)); float nn=smoothstep(.62-uNubes*.25,.64-uNubes*.25,nb)*smoothstep(.05,.2,y)*smoothstep(.75,.35,y); c=mix(c,mix(uMedio,uAstroC,.35),nn*.55); c=mix(c,uTinta,nn*step(nb,.655-uNubes*.25)*.5);
- for(int i=0;i<3;i++){ float fi=float(i); float h=(cerro(a,1.5+fi*.8,fi*5.3+1.)*(1.25-fi*.33)-.12*fi)*uAlturaM+.012; vec3 mc=mix(mix(uMonte,uMedio,.55),uMonte,fi*.5); float en=smoothstep(h+.0015,h,y); c=mix(c,mc,en); c=mix(c,uTinta,en*smoothstep(h-.006,h-.003,y));
-  if(uLuces>0.&&fi<2.5){ vec2 g=vec2(a*(70.+fi*22.),y*(210.+fi*30.)); float r=azar2(floor(g)+fi*7.); float den=smoothstep(h,h*.15,y)*uLuces; c=mix(c,mix(vec3(1.,.8,.42),vec3(1.,.95,.8),fract(r*9.)),en*step(1.-.42*den,r)*step(length(fract(g)-.5),.24+.1*sin(uT*2.+r*40.)*step(.97,r))); } }
- c=mix(c,uNiebla,smoothstep(.02,-.05,y)); gl_FragColor=vec4(tinta(c),1.-.7*step(s,uAstro.w)*step(cerro(a,1.5,1.)*1.25*uAlturaM+.012,y)); }` });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), m); mesh.frustumCulled = false; mesh.renderOrder = -10; mesh.layers.enable(2);
-  return { mesh, u };
-}
+/* los materiales de una carrera no se botan al salir, sino cuando la siguiente ya está lista: así la tarjeta no vuelve a preparar los mismos programas */
+const viejos = []; export const jubilar = m => { viejos.push(m); }, barrer = () => { for (const m of viejos.splice(0)) m.dispose(); };
 
 /* ---- un constructor de mallas con piezas simples: color por vértice, «zona» (qué se pinta) y normales para el contorno ----
    zonas: 0 fijo · 1 pintura · 2 segundo color · 3 luz · 4 vidrio */

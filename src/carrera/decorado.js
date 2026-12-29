@@ -1,7 +1,7 @@
 /* Turno Cero · src/carrera/decorado.js — viste una pista: la calle, el terreno y todo lo que la rodea según su bioma. Sale de
    la pista y una semilla, así que no pesa nada en el archivo y siempre queda igual. Se parte en trozos de pista para dibujar
    solo lo que está cerca. Ningún lugar, marca o persona real: los avisos son del mundo del juego. */
-import { THREE, U, GLSL, Pieza, contorno, material, materialSuelo, materialEdificio, materialAgua, color as C } from './comic.js';
+import { THREE, U, GLSL, Pieza, contorno, material, materialSuelo, materialEdificio, materialAgua, jubilar, color as C } from './comic.js';
 import { enPista, indice, limitar, mezcla, azar } from './pista.js';
 
 import { vestirValle, FONDO, PLANO } from './valle.js';
@@ -57,7 +57,7 @@ const PIEZAS = {
   roca: P(q => { q.cilindro(1.2, 1.1, 0, 0.45, 0, 'y', W, 0, 6, 0.7).cilindro(0.7, 0.7, 1.1, 0.25, 0.4, 'y', W, 0, 5, 0.35); }),
   persona: P(q => { q.caja(0.34, 0.75, 0.24, 0, 0.42, 0, '#2f2d3a').caja(0.46, 0.62, 0.28, 0, 1.08, 0, W).cilindro(0.15, 0.26, 0, 1.54, 0, 'y', '#a8714f', 0, 7).caja(0.33, 0.12, 0.33, 0, 1.68, 0, '#241c22').caja(0.12, 0.55, 0.14, 0.3, 1.32, 0, W).caja(0.12, 0.55, 0.14, -0.3, 1.02, 0, W); }),
   grada: P(q => { for (let i = 0; i < 6; i++) q.caja(12, 0.9, 1.3, 0, 0.45 + i * 0.9, i * 1.3, i % 2 ? '#8a8396' : '#a49db0'); q.caja(12.4, 0.2, 7, 0, 9.2, 4, W, 0).caja(0.3, 9, 0.3, -5.8, 4.5, 7, N).caja(0.3, 9, 0.3, 5.8, 4.5, 7, N); }),
-  hincha: P(q => { for (let f = 0; f < 6; f++) for (let i = 0; i < 9; i++) { const k = (i * 7 + f * 5) % 6; q.caja(0.5, 0.75 + (k % 3) * 0.12, 0.4, -5.2 + i * 1.3, 1.3 + f * 0.9, f * 1.3 - 0.1, ['#d7263d', '#f7d046', '#efe5cf', '#2f8f9d', '#ff8a1f', '#6b5bb0'][k]).cilindro(0.19, 0.3, -5.2 + i * 1.3, 1.95 + f * 0.9, f * 1.3 - 0.1, 'y', k % 2 ? '#a8714f' : '#7a4a35', 0, 5); } }),
+  hincha: P(q => { for (let f = 0; f < 6; f++) for (let i = 0; i < 9; i++) { const k = (i * 7 + f * 5) % 6; const x = -5.2 + i * 1.3 + ((i * 3 + f) % 3 - 1) * 0.16, y = f * 0.9 + (k % 3) * 0.07, z = f * 1.3 - 0.1, c = ['#d7263d', '#f7d046', '#efe5cf', '#2f8f9d', '#ff8a1f', '#6b5bb0'][k], s = k % 2 ? '#a8714f' : '#7a4a35'; if ((i * 5 + f * 3) % 11 === 0) continue; q.caja(0.52, 0.72, 0.3, x, 1.28 + y, z, c, 0, { tx: 1.14 }).cilindro(0.17, 0.3, x, 1.84 + y, z, 'y', s, 0, 6).caja(0.37, 0.13, 0.37, x, 2.0 + y, z, k === 4 ? c : '#241c22'); if (k < 3) for (const b of k ? [1] : [-1, 1]) q.caja(0.12, 0.6, 0.12, x + b * 0.36, 1.85 + y, z, s); } }),
   carpa: P(q => { q.cilindro(3.2, 2.6, 0, 3.6, 0, 'y', W, 0, 8, 0.1); for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + 0.78; q.cilindro(0.08, 2.4, Math.cos(a) * 2.8, 1.2, Math.sin(a) * 2.8, 'y', N, 0, 5); } q.caja(3.4, 1, 1.2, 0, 0.5, 0.8, '#e2b04a'); }),
   tarima: P(q => { q.caja(16, 1.6, 8, 0, 0.8, 0, '#2a2538').caja(0.8, 11, 0.8, -7.6, 6, -3, '#3a3450').caja(0.8, 11, 0.8, 7.6, 6, -3, '#3a3450').caja(16, 0.9, 0.9, 0, 11.4, -3, '#3a3450').caja(13.5, 7.5, 0.3, 0, 6.4, -3.4, W, 0); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) q.caja(1.9, 1.4, 1.4, s * 6.2, 2.4 + i * 1.45, 2.4, '#1b1826').cilindro(0.5, 0.1, s * 6.2, 2.4 + i * 1.45, 3.15, 'z', '#5a5470', 0, 9); }),
   rueda: P(q => { q.cilindro(0.35, 0.8, 0, 13, 0, 'z', '#f7d046', 0, 8); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, b = (i + 1) / 12 * 6.283, c = Math.cos(a), s = Math.sin(a); q.caja(0.18, 0.18, 0.18, c * 6, 13 + s * 6, 0, '#ff5fa2').tri([0, 13, 0.1], [c * 11, 13 + s * 11, 0.1], [c * 11 + s * 0.4, 13 + s * 11 - c * 0.4, 0.1], C('#efe5cf')).tri([0, 13, -0.1], [c * 11 + s * 0.4, 13 + s * 11 - c * 0.4, -0.1], [c * 11, 13 + s * 11, -0.1], C('#efe5cf')); const x = Math.cos((a + b) / 2) * 11, y = Math.sin((a + b) / 2) * 11; q.caja(1.5, 1.5, 1.4, c * 11, 12 + s * 11, 0, ['#ff3d54', '#f7d046', '#28e0ff', '#a7c833'][i % 4]).caja(0.3, 0.3, 0.3, x, 13 + y, 0, '#fff7df'); } for (const s of [-1, 1]) q.caja(0.5, 14, 0.5, s * 3.2, 6.6, 0.9, '#6b5bb0', 0, { dz: 0 }); }),
@@ -135,9 +135,9 @@ void main(){ aqui(vW); float s=vS.x,d=vS.y,a=abs(d),fino=smoothstep(170.,40.,vD)
  }
  if(uFarol>0.){ float ls=(fract(s/15.)-.5)*15.; float po=1.-length(vec2(ls,(a-uMedio)*1.15))/8.5; b=mix(b,b*1.5+vec3(.34,.2,.06),step(.5,trama(clamp(po*1.1,0.,1.),uTrama*1.3))*uNoche*.6*fino); }
  float m=min(s,uLargo-s); if(uTipo!=1||true){ if(a<uMedio&&(s<1.6||(uLargo-s)<41.6&&(uLargo-s)>40.)) { vec2 q=floor(vec2(d,s*1.25)*1.25); b=mix(vec3(.08),vec3(.97),mod(q.x+q.y,2.)); } }
- vec3 c=iluminarPiso(b,normalize(vN),.36); if(uMojado>0.){ float ch=smoothstep(.46,.56,ruido(vW.xz*vec2(.13,.09)+2.)); vec3 lz=mix(uNiebla*1.5,uAcento,step(.6,ruido(vec2(d*1.6,s*.05+uT*.3)))*.75); vec2 on=(mapa(vec3(0.,1.,0.),.25).xy-.5)*.035; c=mix(c,mix(lz,espejo(on,lz),.72*uEspejo),mix(.24*uEspejo,.66,ch)); c=mix(c,vec3(.85,1.,1.),step(.985,azar2(floor(vW.xz*3.)+floor(uT*9.)))*.6*fino); }
+ vec3 c=iluminarPiso(b,normalize(vN),.36); if(uMojado>0.){ float ch=smoothstep(.46,.56,ruido(vW.xz*vec2(.13,.09)+2.)); vec3 V=normalize(cameraPosition-vW); vec3 lz=uLujo>.5?entorno(reflect(-V,vec3(0.,1.,0.)),.18)*1.15:uNiebla*1.4; vec2 on=(mapa(vec3(0.,1.,0.),.25).xy-.5)*.035; c=mix(c,mix(lz,espejo(on,lz),.72*uEspejo),mix(.24*uEspejo,.66,ch)); c=mix(c,vec3(.85,1.,1.),step(.985,azar2(floor(vW.xz*3.)+floor(uT*9.)))*.6*fino); }
  c=mix(c,uAcento*1.25,brillo*.9); gl_FragColor=vec4(tinta(aire(c,vD)),1.-brillo*.7); }` });
-const matLuz = () => new THREE.ShaderMaterial({ uniforms: { ...U }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying float vY,vD; void main(){ vY=position.y; vec4 v=viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); vD=-v.z; gl_Position=projectionMatrix*v; }', fragmentShader: GLSL + 'varying float vY,vD; void main(){ if(uEstilo!=0&&uEstilo!=5&&uEstilo!=8) discard; float a=uNoche*.13*smoothstep(0.,6.,vY)*smoothstep(260.,60.,vD); a*=.6+.8*trama(.4,uTrama); gl_FragColor=vec4(vec3(1.,.72,.36)*a,1.); }' });
+const matLuz = () => new THREE.ShaderMaterial({ uniforms: { ...U }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying float vY,vD; varying vec3 vW; void main(){ vY=position.y; vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vW=w.xyz; vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }', fragmentShader: GLSL + 'varying float vY,vD; varying vec3 vW; void main(){ if(uEstilo!=0&&uEstilo!=5&&uEstilo!=8) discard; float a=uNoche*.13*smoothstep(0.,6.,vY)*smoothstep(260.,60.,vD); a*=.6+.8*trama(.4,uTrama); a*=.55+.9*ruido(vec2(vW.x+vW.z,vW.y)*.55+vec2(uT*.35,-uT*.12)); gl_FragColor=vec4(vec3(1.,.72,.36)*a,1.); }' });
 
 /** El decorado de una pista. alcance: metros que se dibujan. calidad: 0 bajo · 1 normal · 2 alto. */
 export function crearDecorado(p, { limite, calidad = 1, reves = false } = {}) {
@@ -343,7 +343,7 @@ export function crearDecorado(p, { limite, calidad = 1, reves = false } = {}) {
   for (const t of trozos) for (const [tipo, l] of Object.entries(t.cosas)) {
     let g = tipo === 'casa' ? caja.clone() : pieza(tipo); if (tipo === 'casa') { g.setAttribute('aTipo', new THREE.InstancedBufferAttribute(new Float32Array(l.map(q => q[2])), 1)); g.setAttribute('aBase', new THREE.InstancedBufferAttribute(new Float32Array(l.map(q => q[3] || 0)), 1)); }
     const m = new THREE.InstancedMesh(g, tipo === 'casa' ? edif : tipo === 'luz' ? luzM : ['palma', 'rueda', 'escalera', 'atirantado', 'templo'].includes(tipo) ? dobles : solido, l.length); l.forEach(([mm, c], i) => { m.setMatrixAt(i, mm); m.setColorAt(i, c); }); m.computeBoundingSphere(); if (tipo === 'luz') m.renderOrder = 3; t.g.add(m);
-    if (!sinLinea.has(tipo)) { const k = new THREE.InstancedMesh(g, linea, l.length); k.instanceMatrix = m.instanceMatrix; k.boundingSphere = m.boundingSphere; t.g.add(k); }
+    if (!sinLinea.has(tipo)) { const k = new THREE.InstancedMesh(g, linea, l.length); k.instanceMatrix = m.instanceMatrix; k.boundingSphere = m.boundingSphere; t.g.add(k); (t.lineas ||= []).push(k); }
   }
   /* el arco de salida y el de llegada */
   if (!aire) for (const s of p.cerrada ? [0] : [30, p.largo - 40]) {
@@ -354,8 +354,8 @@ export function crearDecorado(p, { limite, calidad = 1, reves = false } = {}) {
   return {
     grupo, trozos, piso, lotes: () => [...lotes.values()].flat(), chocan, solido, linea, agua, suelos: [suelo, agua], nivelAgua: { viaducto: -13.4, aire: -FONDO - 4.3 }[B], alturaEn, cerca, natural, enTunel,
     mueve(t, s) { for (const f of vivos) f(t, s); },
-    actualiza(x, z, alcance) { const a = alcance + trozo * p.paso * 0.62; for (const t of trozos) t.g.visible = (t.c.x - x) ** 2 + (t.c.z - z) ** 2 < a * a; },
-    libera() { const piezas = new Set(Object.values(geo)); grupo.traverse(o => { if (o.geometry && !piezas.has(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); mats.forEach(m => m.dispose()); },
+    actualiza(x, z, alcance) { const a = alcance + trozo * p.paso * 0.62; const b = a * 0.74; for (const t of trozos) { const d = (t.c.x - x) ** 2 + (t.c.z - z) ** 2; t.g.visible = d < a * a; /* de lejos la bruma ya se tragó el contorno: no se dibuja */ if (t.lineas) { const v = d < b * b; if (t.conLinea !== v) { t.conLinea = v; for (const k of t.lineas) k.visible = v; } } } },
+    libera() { const piezas = new Set(Object.values(geo)); grupo.traverse(o => { if (o.geometry && !piezas.has(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); mats.forEach(jubilar); },
   };
 }
 export { pieza };

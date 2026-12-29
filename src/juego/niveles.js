@@ -31,8 +31,8 @@ const N = [
   ['centro', 'eliminacion', 'nocturno', 'acabado.metalico', { rivales: 5 }], ['avenida', 'duelo', 'nocturno', 'vehiculo.luciernaga', { trafico: 5 }],
   /* 5 · El calor */
   ['tunel', 'carrera', 'nocturno', 'color.mango', { rivales: 5 }], ['canon', 'crono', 'campero', 'vehiculo.campero', {}], ['trocha', 'carrera', 'campero', 'patron.salpicon', { rivales: 4, vueltas: 2 }], ['canon', 'duelo', 'campero', 'acabado.oxido', { reves: true }],
-  ['trocha', 'crono', 'cabra', 'vehiculo.cabra', { vueltas: 2 }], ['canon', 'carrera', 'cabra', 'placa.calor', { rivales: 5 }], ['plaza_calor', 'derrape', 'guayacan', 'neon.fucsia', { vueltas: 2 }], ['tunel', 'trafico', 'luciernaga', 'estela.candela', { trafico: 8, reves: true }],
-  ['trocha', 'eliminacion', 'campero', 'traje.festivalero', { rivales: 5, ritmo: 0.84 }], ['plaza_calor', 'duelo', 'chiva', 'vehiculo.chiva', { vueltas: 3 }],
+  ['trocha', 'crono', 'cabra', 'vehiculo.cabra', { vueltas: 2 }], ['canon', 'carrera', 'cabra', 'placa.calor', { rivales: 5 }], ['plaza_calor', 'derrape', 'guayacan', 'neon.fucsia', { vueltas: 2 }], ['tunel', 'trafico', 'luciernaga', 'estela.candela', { trafico: 6.5, reves: true }],
+  ['trocha', 'eliminacion', 'campero', 'traje.festivalero', { rivales: 5, ritmo: 0.82 }], ['plaza_calor', 'duelo', 'chiva', 'vehiculo.chiva', { vueltas: 3 }],
   /* 6 · El óvalo */
   ['ovalo', 'crono', 'ovalo88', 'rin.disco', { vueltas: 2 }], ['ovalo', 'carrera', 'ovalo88', 'vehiculo.ovalo88', { rivales: 6, vueltas: 3 }], ['triovalo', 'carrera', 'ovalo88', 'color.berraco', { rivales: 6, vueltas: 3 }], ['autodromo_corto', 'carrera', 'condor', 'patron.cuadros', { rivales: 5, vueltas: 2 }],
   ['ovalo', 'eliminacion', 'ovalo88', 'marco.cartel', { rivales: 6, cadaElim: 16 }], ['recta_rio', 'pique', 'condor', 'pito.tren', {}], ['triovalo', 'duelo', 'ovalo88', 'traje.liga', { vueltas: 3 }], ['autodromo_corto', 'derrape', 'colibri', 'acabado.brillante', { vueltas: 1, exige: 1.1 }],
@@ -43,15 +43,15 @@ const N = [
   ['urbano', 'huida', 'colibri', 'tinta.fanzine', { agentes: 3, reves: true, vueltas: 2 }], ['autodromo', 'duelo', 'andina', 'placa.campeon', { vueltas: 4, pits: true }],
   /* 8 · El cielo */
   ['valle_aire', 'aros', 'gallinazo', 'color.cielito', {}], ['nubes', 'aros', 'gallinazo', 'vehiculo.gallinazo', {}], ['valle_aire', 'esquivar', 'gallinazo', 'marco.hangar', {}], ['oriente', 'duelo', 'colibri', 'patron.curvasnivel', { avionRival: true }],
-  ['canon_aire', 'carrera', 'gallinazo', 'traje.aviadora', { rivales: 4 }], ['canon_aire', 'aros', 'gallinazo', 'neon.verdelimon', {}], ['nubes', 'esquivar', 'gallinazo', 'estela.fantasma', { cada: 34 }], ['canon_aire', 'crono', 'barranquero', 'vehiculo.barranquero', {}],
+  ['canon_aire', 'carrera', 'gallinazo', 'traje.aviadora', { rivales: 4 }], ['canon_aire', 'aros', 'gallinazo', 'neon.verdelimon', {}], ['nubes', 'esquivar', 'gallinazo', 'estela.fantasma', { cada: 42 }], ['canon_aire', 'crono', 'barranquero', 'vehiculo.barranquero', {}],
   ['valle_aire', 'carrera', 'barranquero', 'placa.cielo', { rivales: 5 }], ['nubes', 'duelo', 'barranquero', 'tinta.plano', {}],
   /* 9 · La noche larga */
   ['autopista', 'trafico', 'colibri', 'neon.violeta', { trafico: 10 }], ['loma', 'huida', 'colibri', 'patron.zarpazo', { agentes: 3 }], ['recta_loma', 'pique', 'colibri', 'color.noche', {}], ['centro', 'carrera', 'luciernaga', 'voz.radiopirata', { rivales: 5, vueltas: 3 }],
-  ['palmas_poblado', 'duelo', 'colibri', 'traje.nocturna', { reves: true, trafico: 4 }], ['viaducto', 'eliminacion', 'colibri', 'acabado.cromado', { rivales: 6 }], ['parqueadero', 'derrape', 'colibri', 'rin.sierra', { vueltas: 2, exige: 1.1 }], ['transversal', 'huida', 'colibri', 'patron.cicatriz', { agentes: 4, trafico: 5, clima: 'lluvia' }],
+  ['palmas_poblado', 'duelo', 'colibri', 'traje.nocturna', { reves: true, trafico: 4 }], ['viaducto', 'eliminacion', 'colibri', 'acabado.cromado', { rivales: 6 }], ['parqueadero', 'derrape', 'colibri', 'rin.sierra', { vueltas: 2, exige: 1.1 }], ['transversal', 'huida', 'colibri', 'patron.cicatriz', { agentes: 4, trafico: 3, clima: 'lluvia' }],
   ['autopista', 'carrera', 'orquidea', 'tinta.neonoir', { rivales: 6, trafico: 6 }], ['urbano', 'duelo', 'orquidea', 'vehiculo.orquidea', { vueltas: 3 }],
   /* 10 · El desierto */
   ['dunas', 'carrera', 'campero', 'color.salina', { rivales: 5 }], ['salinas', 'carrera', 'cabra', 'patron.ondas', { rivales: 6, vueltas: 2 }], ['recta_salina', 'pique', 'orquidea', 'neon.blanco', {}], ['gran_festival', 'derrape', 'orquidea', 'estela.amanecer', { vueltas: 1, exige: 1.2 }],
-  ['canon_aire', 'esquivar', 'barranquero', 'pito.serenata', { cada: 30, hora: 'ocaso' }], ['salinas', 'eliminacion', 'campero', 'acabado.tornasol', { rivales: 6 }], ['gran_festival', 'carrera', 'orquidea', 'marco.festivalero_m', { rivales: 7, vueltas: 3 }], ['dunas', 'duelo', 'lacero', 'traje.mama', { reves: true }],
+  ['canon_aire', 'esquivar', 'barranquero', 'pito.serenata', { cada: 38, hora: 'ocaso' }], ['salinas', 'eliminacion', 'campero', 'acabado.tornasol', { rivales: 6 }], ['gran_festival', 'carrera', 'orquidea', 'marco.festivalero_m', { rivales: 7, vueltas: 3 }], ['dunas', 'duelo', 'lacero', 'traje.mama', { reves: true }],
   ['gran_festival', 'duelo', 'lacero', 'placa.tc000', { vueltas: 3 }], ['turno_cero', 'duelo', 'lacero', 'vehiculo.lacero', { hora: 'amanecer', ritmo: 0.985 }],
 ];
 /* el ritmo de los rivales sube en la campaña y dentro de cada temporada; el último nivel de cada una es el del jefe */
