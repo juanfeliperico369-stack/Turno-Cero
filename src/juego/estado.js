@@ -2,9 +2,10 @@
    no hay cuentas ni servidor. Se puede sacar en un archivo y traer a otro aparato. No guarda datos personales. */
 import { NIVELES, PREMIOS_ESTRELLAS, nivel } from './niveles.js';
 import { CATALOGO, cosa, claveDe, vehiculo, costoMejora, MEJORAS, NIVEL_MEJORA, TIPOS } from './catalogo.js';
-export const CLAVE = 'turnocero.carrera.v1';
+export const CLAVE = 'turnocero.carrera.v1', COPIA = 'turnocero.carrera.copia';
+const DEL_MUNDO = ['turnocero.v1', 'turnocero.persecucion', 'turnocero.lenguaje', 'turno-cero.calidad', 'turno-cero.controles'];   /* lo que guarda el mundo abierto */
 const NUEVA = () => ({ v: 1, paso: 1, niveles: {}, lucas: 0, xp: 0, cosas: [], comprado: [], todo: false, libre: false, vehiculo: null, equipo: {}, mejoras: {}, anuncios: [], fallos: {}, fantasmas: {}, apodo: 'Cero', visto: {},
-  ajustes: { idioma: null, camara: 0, control: 'botones', ayuda: 2, sonido: 0.8, musica: 0.6, vibra: true, calidad: 1, emisora: null } });
+  ajustes: { idioma: null, camara: 0, control: 'botones', ayuda: 1, calma: null, sonido: 0.8, musica: 0.6, vibra: true, calidad: 1, emisora: null } });
 const num = (v, a, b, d) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
 const almacen = () => { try { const s = globalThis.localStorage; s.setItem('turnocero.prueba', '1'); s.removeItem('turnocero.prueba'); return s; } catch { return null; } };
 
@@ -18,7 +19,7 @@ export function limpiar(d) {
   for (const id in d.mejoras || {}) if (vehiculo(id)) { e.mejoras[id] = {}; for (const m of MEJORAS) e.mejoras[id][m] = Math.round(num(d.mejoras[id]?.[m], 0, NIVEL_MEJORA, 0)); }
   e.anuncios = (Array.isArray(d.anuncios) ? d.anuncios : []).filter(n => Number.isInteger(n) && n > 0 && n <= 100); if (typeof d.apodo === 'string') e.apodo = d.apodo.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'Cero';
   for (const k in d.visto || {}) if (/^[\w-]{1,20}$/.test(k)) e.visto[k] = 1; const a = d.ajustes || {}, A = e.ajustes;
-  if (typeof a.idioma === 'string' && a.idioma.length < 6) A.idioma = a.idioma; A.camara = Math.round(num(a.camara, 0, 3, 0)); if (['botones', 'deslizar', 'inclinar'].includes(a.control)) A.control = a.control; A.ayuda = Math.round(num(a.ayuda, 0, 2, 2)); A.sonido = num(a.sonido, 0, 1, 0.8); A.musica = num(a.musica, 0, 1, 0.6); A.vibra = a.vibra !== false; A.calidad = Math.round(num(a.calidad, 0, 2, 1)); if (typeof a.emisora === 'string') A.emisora = a.emisora.slice(0, 16);
+  if (typeof a.idioma === 'string' && a.idioma.length < 6) A.idioma = a.idioma; A.camara = Math.round(num(a.camara, 0, 3, 0)); if (['botones', 'deslizar', 'inclinar'].includes(a.control)) A.control = a.control; A.ayuda = Math.round(num(a.ayuda, 0, 2, 1)); A.calma = typeof a.calma === 'boolean' ? a.calma : null; A.sonido = num(a.sonido, 0, 1, 0.8); A.musica = num(a.musica, 0, 1, 0.6); A.vibra = a.vibra !== false; A.calidad = Math.round(num(a.calidad, 0, 2, 1)); if (typeof a.emisora === 'string') A.emisora = a.emisora.slice(0, 16);
   return e;
 }
 /* el nivel de piloto: del 1 al 50, cada uno pide un poco más */
@@ -26,12 +27,14 @@ export const nivelPiloto = xp => Math.min(50, 1 + Math.floor(Math.sqrt(xp / 26))
 export const xpDe = n => 26 * (n - 1) ** 2;
 
 export function crearEstado({ edicion = {}, memoria = almacen() } = {}) {
-  let e = null; try { const q = memoria?.getItem(CLAVE); e = q ? limpiar(JSON.parse(q)) : null; } catch { /* partida dañada: se empieza de nuevo sin tocar la copia */ }
+  let e = null, crudo = null, danada = false, falla = !memoria; try { crudo = memoria?.getItem(CLAVE); e = crudo ? limpiar(JSON.parse(crudo)) : null; } catch { /* no se entiende: se aparta abajo */ }
+  /* una partida que no se entiende (dañada, o de una versión más nueva) se aparta tal cual antes de empezar otra */
+  if (crudo && !e) { danada = true; try { memoria.setItem(COPIA, crudo); } catch { falla = true; } }
   const nueva = !e; e ||= NUEVA(); const oyen = new Set(), tengo = () => new Set([...e.cosas, ...e.comprado]);
-  let mios = tengo(); const guardar = () => { mios = tengo(); try { memoria?.setItem(CLAVE, JSON.stringify(e)); } catch { /* sin espacio: se sigue jugando */ } oyen.forEach(f => f()); };
+  let mios = tengo(); const guardar = () => { mios = tengo(); try { memoria?.setItem(CLAVE, JSON.stringify(e)); falla = !memoria; } catch { falla = true; /* sin espacio: se sigue jugando, pero se avisa */ } oyen.forEach(f => f()); };
   const abierto = () => e.todo || e.libre || !!edicion.todo;
   const S = {
-    get e() { return e; }, nueva, guardar, abierto, alCambiar(f) { oyen.add(f); },
+    get e() { return e; }, nueva, danada, get falla() { return falla; }, guardar, abierto, alCambiar(f) { oyen.add(f); },
     tiene: k => abierto() || mios.has(k), puede: n => n <= e.paso || abierto(), estrellas: () => Object.values(e.niveles).reduce((a, q) => a + q.e, 0),
     /** El vehículo para un nivel: el tuyo si es de la clase que pide; si no, el que prestan. */
     vehiculoPara(L) { const v = e.vehiculo && S.tiene('vehiculo.' + e.vehiculo) ? vehiculo(e.vehiculo) : null; return v && v.clase === L.clase && L.n > 1 ? v : vehiculo(L.presta); },
@@ -56,8 +59,8 @@ export function crearEstado({ edicion = {}, memoria = almacen() } = {}) {
     /** Dónde se gana un objeto: { noche } o { estrellas }. */
     donde(k) { const L = NIVELES.find(q => q.premio === k); return L ? { noche: L.n } : { estrellas: PREMIOS_ESTRELLAS.find(q => q.clave === k)?.estrellas }; },
     faltaAnuncio: n => !e.anuncios.includes(n), vioAnuncio(n) { if (!e.anuncios.includes(n)) { e.anuncios.push(n); guardar(); } },
-    exportar: () => JSON.stringify({ juego: 'Turno Cero', ...e }), importar(t) { let d = null; try { d = limpiar(JSON.parse(t)); } catch { /* no era una partida */ } if (!d) return false; d.todo ||= e.todo; d.comprado = [...new Set([...d.comprado, ...e.comprado])]; e = d; guardar(); return true; },
-    borrar() { const { todo, comprado, ajustes, apodo } = e; e = { ...NUEVA(), todo, comprado, ajustes, apodo }; guardar(); },
+    exportar: () => JSON.stringify({ juego: 'Turno Cero', ...e }), importar(t) { let d = null; try { d = limpiar(JSON.parse(t)); } catch { /* no era una partida */ } if (!d) return false; /* lo comprado no viaja en el archivo: es de cada aparato y se recupera en la tienda */ d.todo = e.todo; d.libre = e.libre; d.comprado = e.comprado; e = d; guardar(); return true; },
+    borrar() { const { todo, comprado, ajustes, apodo } = e; e = { ...NUEVA(), todo, comprado, ajustes, apodo }; for (const k of [COPIA, ...DEL_MUNDO]) try { memoria?.removeItem?.(k); } catch { /* sin almacenamiento */ } guardar(); },
     progreso: () => mios.size / CATALOGO.length,
   };
   return S;

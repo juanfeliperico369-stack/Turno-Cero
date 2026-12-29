@@ -2,6 +2,15 @@
 
 > Manda sobre `MERCADO-FUTURO-Y-LANZAMIENTO.md`, que es del 15‑dic y suponía un juego sin anuncios y a US$ 14,99. Es **una hipótesis, no un pronóstico**: los supuestos están en `herramientas/simular-negocio.mjs`; se cambian ahí y se vuelve a correr.
 
+## El camino que mandó la auditoría (29‑dic; va antes que las cuentas de abajo)
+La cuenta de este documento está bien hecha, pero **parte de un número sin fuente**: las 30.000 instalaciones. Hoy no hay público, así que esa cifra no se puede defender. Mientras no haya datos propios:
+1. **Gratis en la web, como vitrina.** Prender Pages y subirlo también a itch.io. Costo: cero.
+2. **Diez personas lo juegan frente a ti**, sin explicarles; después, treinta probadores. Se anota hasta qué noche llegan.
+3. **La puerta:** si menos de 12 de los 30 llegan a la noche 5, se para y se arregla el juego antes de gastar en tiendas.
+4. **Portafolio y encargos**, y becas o patrocinios cuando haya números. Google Play (US$ 25), solo si se pasa la puerta; Steam, solo con listas de deseos reales.
+
+No están en las tablas: tu tiempo, la marca, constituir empresa, contador, impuestos y la revisión de las traducciones. La simulación de la auditoría y sus supuestos: `docs/auditoria/2026-12-26/PLAN-DE-NEGOCIO.md`.
+
 ## En corto
 1. **El modelo que pediste es justo, pero deja poco por persona:** unos **US$ 35 por cada mil instalaciones** en el celular. Con cien mil, unos US$ 3.500 al año.
 2. **Los anuncios no son el negocio.** Uno por noche ganada son 100 como máximo, pero la mayoría de la gente juega pocas noches. Dejan cerca de la mitad de lo que dejan las compras.
@@ -78,7 +87,7 @@ Probabilidad de recuperar los gastos: **99 %**.
 ## Los supuestos que más pesan
 | Supuesto | Valor (mínimo · probable · máximo) | De dónde sale |
 |---|---|---|
-| Instalaciones el primer año | mediana 30 000 · una de cada diez corridas pasa de 400 000 | La simulación del 15‑dic. **Es el dato más incierto:** sin difusión puede ser mucho menos |
+| Instalaciones el primer año | mediana 30 000 · una de cada diez corridas pasa de 400 000 | **Sin fuente** (venía de otra simulación nuestra). Es el dato que manda y el más optimista: sin difusión puede ser mucho menos |
 | Noches ganadas por persona | 3 · 7 · 15 | Estimación, con la retención típica: 22 % vuelve al día siguiente, 4 % a la semana y 0,7 % al mes |
 | Pago por mil anuncios | US$ 0,8 · 2 · 5 | América Latina: US$ 1,5 a 8. Se baja porque pedimos anuncios no personalizados |
 | Quienes compran algo | 0,3 % · 1 % · 2,5 % | Lo usual en juegos gratis: un dígito bajo |

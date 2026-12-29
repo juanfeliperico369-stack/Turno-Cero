@@ -1,8 +1,8 @@
-# Turno Cero · el relevo (al día: 25‑dic‑2026)
+# Turno Cero · el relevo (al día: 29‑dic‑2026)
 
 ## 0. LO VIGENTE: la campaña de cien noches (léelo primero; manda sobre lo de abajo)
 
-**El juego está completo y se juega de principio a fin** (0.9.0): cien noches, diez temporadas, diez modos, 20 vehículos, 130 cosméticos, historia en viñetas y diez idiomas. El autor autorizó publicarla. Falta que la juegue y la oiga. La rama es `claude/elegant-curie-mmmpfk`.
+**El juego está completo y se juega de principio a fin** (1.0.0): cien noches, diez temporadas, diez modos, 20 vehículos, 130 cosméticos, historia en viñetas y diez idiomas. El autor autorizó publicarla. Falta que la juegue y la oiga. La rama es `claude/elegant-curie-mmmpfk`.
 
 ### El prompt para quien siga
 > Eres el Claude a cargo de **Turno Cero** (`juanfeliperico369-stack/Turno-Cero`). Lee `CLAUDE.md`, este § 0, `docs/PLAN-FASES.md` y `docs/LANZAMIENTO.md`. La campaña está completa: corrige lo que el autor diga al jugarla y sigue con lo que no esté **Completado** en la tabla. Comprueba con `node herramientas/revisar.mjs` y con las pruebas de abajo que toquen lo que cambies. Pocos mensajes, nada a medias, nadie sube directo a `main`.
@@ -26,10 +26,11 @@
 | Web, APK, Linux, Windows y macOS en `publicar.yml` | Completado: el ensayo del 25‑dic armó los cinco. El APK, Windows y macOS **no se han abierto en un aparato** |
 | Oírlo | Medido (nada mudo ni saturado); **nadie lo ha oído** |
 | 30 fps en un Android de gama media | **Sin medir en un teléfono.** El código gasta de 6 a 9 ms por cuadro con el procesador frenado 4 veces (`node herramientas/medir-cuadro.mjs 4 1 57`); falta la tarjeta gráfica. La nitidez y el detalle bajan solos, y la pausa muestra los fps |
-| Publicar | La 0.9.0 salió con el PR #11 (`v0.9.0-10`). La 0.9.1 arregla el carro invisible y suma el logo y el video. La web está en `gh-pages`, pero **falta que el autor active Pages** (Settings → Pages → rama `gh-pages`) |
+| Publicar | La 0.9.0 salió con el PR #11 (`v0.9.0-10`). La 0.9.1 arregla el carro invisible y suma el logo y el video. La 1.0.0 trae el dibujo nuevo y la auditoría. La web está en `gh-pages`, pero **falta que el autor active Pages** (Settings → Pages → rama `gh-pages`) |
 | El PR #12 (otra sesión, rama desde la 0.3.0) | Completado por piezas en la 0.9.1: entraron su logo dibujado y el video de la repetición. No entraron su elenco, letras, colores, ícono, final y mundo a tinta: son otro estilo y no se mezclan |
 | Pasar a un repositorio privado | En proceso: falta que el autor lo cree. El público queda con la web y las descargas |
-| La auditoría independiente | Por hacer, con otra IA: `docs/auditoria/PROMPT-AUDITORIA.md` |
+| La auditoría independiente (PR #14) | Completado: hallazgo por hallazgo en `docs/auditoria/RESPUESTA-2026-12-26.md`. Sus documentos entraron con esta rama |
+| Las técnicas de dibujo que pidió el autor el 27‑dic | Completado (abajo, «La luz»); **sin medir en la tarjeta gráfica de un teléfono** |
 | Edición `movil` (Google Play): AdMob, compras y AAB sin firmar | En proceso: se arma con `herramientas/android/tienda.mjs` y lo prueba `tienda.yml`; falta probarla con las cuentas del autor |
 | Unir las dos versiones | Completado: otra sesión hizo la 0.2.0 y la 0.3.0 en paralelo. Se conserva esta (0.9.0, más completa) y de aquella se trajeron la edición de Google Play, `NEGOCIO.md`, `COMUNIDAD.md`, `LANZAMIENTO.md`, la simulación y los obstáculos de las carreras de avión |
 | El motor 6.5.0 | Completado: traído de `motorcity` `bf9e865` y probado en los dos juegos |
@@ -68,7 +69,21 @@ Van todas al servicio de la tinta: la sombra se talla a gubia, no se difumina co
 | Resplandor | La hoja final: lo encendido se marca en el canal alfa | Ventanas, faros, neón y astro | Solo lo muy claro |
 | Tonos ACES | `cine`, dentro de `tinta` | Siempre | Siempre |
 
-- **Cuánto se gasta** lo dice `lujo`: 0 nada · 1 relieve, sombra, bruma y borde · 2 además reflejo y resplandor · 3 además rincones y sombra fina. Calidad baja, normal y alta arrancan en 0, 2 y 3. Si el celular pasa de 27 ms por cuadro, `ajustar` baja el lujo antes que la nitidez. En el nivel 2 la sombra y el espejo se turnan, uno por cuadro.
+**Lo que sumó la 1.0.0:**
+
+| Técnica | Dónde | Campaña | Mundo abierto |
+|---|---|---|---|
+| Dispersión del aire y nubes volumétricas | `cielo.js`: una panorámica que se pinta por tiras, una por cuadro, y se corta con línea y gubia | Sí | Sí |
+| Cielo como luz (HDRI) | `entorno` en `comic.js`: lee esa panorámica más borrosa mientras más áspero | Lata, vidrio, cromo, charcos y agua | Vidrio y lo pulido |
+| PBR: rugosidad y metal por acabado, brillo GGX y Fresnel | `cuerpo` en `comic.js`; `acabado` en `autos.js` | Sí | Sí |
+| Dispersión bajo la superficie | `cuerpo`: hojas a contraluz y piel | Sí | Sí |
+| Día y noche | `ambiente.js` (`avanza`, `mezclarHoras`): cada carrera pasa a la hora siguiente | Sí | Un día entero en 12 minutos, con ventanas y faros |
+| Luz volumétrica | `faro` y `aire`: los faros en el piso y en la bruma; los conos de los postes | Sí | Los faros |
+| Desenfoque de movimiento | `junta` en `luz.js`: con profundidad en alto, hacia el punto de fuga en normal; el carro queda nítido | Sí | Sí |
+| Etalonaje | `copia` en `ambiente.js`, aplicado en la hoja final | Por hora | Por hora |
+| Partículas | `flota` en `vista.js`: polvo, luciérnagas, hojas, arena, papelitos o chispas según el lugar | Sí | No |
+
+- **Cuánto se gasta** lo dice `lujo`: 0 nada · 1 relieve, sombra, bruma y borde · 2 además reflejo y resplandor · 3 además rincones y sombra fina. Calidad baja, normal y alta llegan hasta 0, 2 y 3; un teléfono arranca en 1 y sube si sobra tiempo. Si pasa de 27 ms por cuadro, `ajustar` baja el lujo antes que la nitidez, y al nivel que no aguantó no vuelve en esa sesión. Con «Menos movimiento» no hay barrido, sacudida, rayas ni relámpagos. En el nivel 2 la sombra y el espejo se turnan, uno por cuadro.
 - **Para mirar un nivel fijo:** `node herramientas/ver-noches.mjs <carpeta> 33:0:5 --lujo 3`. Solo sirve en el servidor de pruebas.
 - **Lo que no debe pasar:** un material nuevo de la campaña que no llame `tapa(vW)` o `aqui(vW)` se queda sin sombra ni bruma.
 
@@ -81,6 +96,8 @@ Todo cambio de tamaño del lienzo espera al próximo cuadro (`porMedir`): si se 
 | `node herramientas/revisar.mjs` | Sintaxis, imports, ids, motor, mundo e idiomas |
 | `node herramientas/revisar-ciudad.mjs` | Ningún edificio flota, se entierra, se monta ni invade la vía; lo suelto no atraviesa el piso (5 s) |
 | `node herramientas/humo-pantallas.mjs menus` (o `carreras`, `mundo`) | Vertical y horizontal: nada se sale, se monta ni queda en negro al girar |
+| `node herramientas/probar-reglas.mjs` | Nadie gana sin manejar, un buen piloto gana las cien y el taller se siente (15 s) |
+| `node herramientas/probar-partida.mjs` | La partida: no se pierde, avisa y no regala lo comprado (1 s) |
 | `node herramientas/simular-campana.mjs` | Las cien noches se ganan; 122 min de carrera |
 | `node herramientas/humo-campana.mjs` | Gana la noche 1 con el teclado y recorre las pantallas |
 | `node herramientas/humo-noches.mjs 1 33` | Abre cada noche en el navegador; en tres partes a la vez |

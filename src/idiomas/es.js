@@ -16,7 +16,7 @@ export default {
     todo: 'Todo desbloqueado', todoTxt: 'Los 20 vehículos, los 130 cosméticos, las 10 temporadas y cero anuncios. Un solo pago, para siempre.', todoNota: 'Todo se puede ganar jugando. Esto es para quien lo quiere ya o quiere apoyar.', todoYa: 'Ya tienes todo desbloqueado. ¡Gracias!', restaurar: 'Restaurar compras', apoyarTxt: 'El juego es gratis. Si te gustó, puedes ayudar a que siga creciendo. No da ventajas: da orgullo.', a_tinto: 'Un tinto', a_empanadas: 'Unas empanadas', a_repuestos: 'Los repuestos', gracias: '¡Gracias, de corazón!', tiendaCerrada: 'La tienda no está disponible ahora. No se cobró nada.', sinCompra: 'No se hizo ninguna compra.',
     webLibre: 'Todo abierto', webLibreTxt: 'En la página oficial puedes abrir todo gratis. Apágalo cuando quieras jugar la historia desde cero.', activar: 'Activar', desactivar: 'Desactivar', descargar: 'Descargar gratis', descargarTxt: 'El juego completo para tu computador, sin internet.', donde: 'Dónde jugarlo y apoyarlo', pronto: 'Pronto', donar: 'Donar',
     anuncio: 'Anuncio', anuncioTxt: 'Uno por noche ganada. Nunca en medio de una carrera.', anuncioSigue: 'Sigues en {n}', quitarAnuncios: 'Quitar los anuncios',
-    idioma: 'Idioma', control: 'Manejo', k_botones: 'Botones', k_deslizar: 'Deslizar', k_inclinar: 'Inclinar', ayuda: 'Ayuda en las curvas', alta: 'Alta', media: 'Media', baja_: 'Baja', sonido: 'Sonido', musica: 'Música', vibracion: 'Vibración', calidad: 'Dibujo', cal0: 'Liviano', cal1: 'Normal', cal2: 'Alto', acelera: 'Acelerar solo', partida: 'Tu partida es tuya', partidaTxt: 'Todo se guarda en este aparato. Llévate una copia o tráela de otro.', exportar: 'Guardar copia', importar: 'Traer copia', borrar: 'Empezar de cero', borrarTxt: '¿Borrar toda la partida? No se puede deshacer. Lo comprado no se pierde.', importada: 'Partida cargada', malCopia: 'Ese archivo no es una partida de Turno Cero.', privacidad: 'Privacidad', creditos: 'Créditos',
+    idioma: 'Idioma', control: 'Manejo', k_botones: 'Botones', k_deslizar: 'Deslizar', k_inclinar: 'Inclinar', ayuda: 'Ayuda en las curvas', alta: 'Alta', media: 'Media', baja_: 'Baja', sonido: 'Sonido', musica: 'Música', calma: 'Menos movimiento', noGuarda: 'Este aparato no está guardando tu partida. Llévate una copia en Ajustes.', danada: 'Tu partida anterior no se pudo leer. Quedó apartada en este aparato y empezaste una nueva.', vibracion: 'Vibración', calidad: 'Dibujo', cal0: 'Liviano', cal1: 'Normal', cal2: 'Alto', acelera: 'Acelerar solo', partida: 'Tu partida es tuya', partidaTxt: 'Todo se guarda en este aparato. Llévate una copia o tráela de otro.', exportar: 'Guardar copia', importar: 'Traer copia', borrar: 'Empezar de cero', borrarTxt: '¿Borrar toda la partida? No se puede deshacer. Lo comprado no se pierde.', importada: 'Partida cargada', malCopia: 'Ese archivo no es una partida de Turno Cero.', privacidad: 'Privacidad', creditos: 'Créditos',
     t1: 'Toca a los lados para girar. El carro acelera solo.', t2: 'Mantén DERRAPE en las curvas: llena el nitro.', t3: 'Con el nitro lleno, suéltalo en la recta.', t4: 'Cambia de cámara cuando quieras.', t1k: 'Flechas o A y D para girar. El carro acelera solo.', t2k: 'Espacio para derrapar: llena el nitro.', t3k: 'Mayúsculas para el nitro. C cambia la cámara.', tp: 'Sostén GAS hasta lo verde y suéltate al «¡YA!».', tv: 'Desliza o usa las flechas: el avión sube, baja y gira.',
     casa: 'Tinto Doña Flor: despierta hasta al reloj.|Llantería El Milagro: si rueda, tiene cura.|Lavadero La Neblina: su carro sale más limpio que su conciencia.|Empanadas La Loma: diez minutos o corren ellas.|Radio Turno: la única emisora que se oye en todas las bajadas.|Seguros Ay Ombe: usted choca, nosotros suspiramos.',
     copiar: 'Copiar', copiado: 'Copiado', pegar: 'Pega aquí la partida', archivo: 'Abrir archivo', cargando: 'Prendiendo motores…', sinMotor: 'Este aparato no pudo dibujar el juego en 3D. Prueba con otro navegador.', caballito: '¡Caballito!', rival: 'Rival', rendirse: 'Dejar la carrera',
@@ -51,13 +51,13 @@ A Firmé la deuda para que no tumbaran la loma. Corrí para ellos diez años, si
 C ¿Y por qué no volviste?
 A Porque el contrato decía que solo quedaba libre si alguien de mi casa me ganaba. Y tenía que ser de verdad.
 L Eso… eso es una cláusula simbólica.
-R Es una cláusula firmada, doctor. La deuda da cero.
+R Es una cláusula firmada, doctor. La cuenta de Abril y la de este taller eran la misma. Da cero.
 T ¡Aquí Radio Turno, para toda la loma: DA CERO!
 K Desde esa noche el taller abre a las doce. Turno uno.
 A ¿Otra?
 C Otra.`,
   niveles: `El carro del cliente|T Baja las escalas con el Nocturno y vuelve. Nadie sabrá.|I ¿Y ese carro tan elegante? Te queda grande.|I Suerte. Eso fue suerte.
-La vuelta del tinto|M El Tinto es nuestro. Llévale los termos a doña Flor antes de que se enfríen.|Z ¡Mijo, que se me va la clientela!|Z Calientico. Así corría tu mamá los mandados.
+La vuelta del tinto|M El Tinto es nuestro. Llévale los termos a doña Flor antes de que se enfríen.|Z ¡Corre, corazón, que se me va la clientela!|Z Calientico. Así corría tu mamá los mandados.
 Pared con pared|T Setecientos metros. Cuando la aguja esté en lo verde, cambias.|C ¿Y si me paso?|T Ni un repuesto en el piso. ¡Eso!
 Los de la cancha|K Tres carros, una bajada y media cuadra de ventaja que nadie quiso explicar.|I Veamos si fue suerte.|I Ya son dos. Me estás cayendo mal.
 La manzana|T Dos vueltas a la manzana y el que gane escoge la canción.|M Y el que pierda barre el taller.|T Pon la que quieras… menos esa.
@@ -84,7 +84,7 @@ Frenar es de valientes|B Cualquiera acelera. Muéstreme cuándo suelta.|I Escúc
 El vuelo de las seis|T La capitana del aeropuerto necesita un casco. YA.|N Si llegas antes del despegue, te debo una.|N Buenas manos. Algún día te subo.
 Neblina|K A dos mil metros las luces de adelante son una opinión.|I Sigue mis luces.|I Se suponía que me seguías, no que me pasabas.
 La trocha de las flores|Z ¡Abran campo, que viene el pedido!|B Hoy corren mis nietos. No les diga que yo le dije cómo.|B Se van a poner bravos. Qué bueno.
-La última lección|B Baje como si llevara flores.|C ¿Y si no llevo?|B Siempre lleva algo, mijo. Siempre.
+La última lección|B Baje como si llevara flores.|C ¿Y si no llevo?|B Siempre lleva algo. Siempre.
 Los frenos|B Abril me los dejó una madrugada. Me dijo: «Beto, ya no voy a frenar más».|B Y no la volví a ver.|B Lléveselos. Y usted sí frene.
 Primer aguacero|T Llueve. El asfalto quedó como un espejo.|G El que frene, patina. El que no frene, también.|T ¡Bailando sobre el agua, señoras y señores!
 Comparendo a domicilio|P Tengo su nombre, su placa y toda la noche.|C ¿Tiene paraguas?|P Tampoco tenía paraguas.
@@ -92,7 +92,7 @@ Charcos|K En el Centro cada charco tiene un hueco adentro. O al revés.|I El ter
 Agua va|Z La olla del sancocho, por la autopista y sin tapa.|C Doña Flor, ¿por qué me hace esto?|Z ¡Le faltó cilantro, pero llegó!
 El elegante|M El dueño del Nocturno lo mandó a revisar. Pruébalo en el viaducto.|C ¿Otra vez este carro?|M Sin rayones. Milagro.
 Rayo en la recta|T Va a caer un rayo en la recta del río.|G Vamos a ser nosotros.|T El rayo cayó… y llegó de segundo.
-La danza de la lluvia|G Nadie barre mojado y sale peinado.|C Yo nunca he salido peinado.|G Oficial: estás loco.
+La danza de la lluvia|G Nadie barre mojado y sale con el peinado intacto.|C Yo nunca he tenido peinado.|G Oficial: te falta un tornillo.
 Tres sirenas|P Llamé a mi primo. Y al primo de mi primo.|T ¡Baja por El Poblado, que ellos frenan en los policías acostados!|P Lo que más rabia me da es que maneja bien.
 El desagüe|K El agua se lleva al último. Cada dieciocho segundos.|I Yo no pienso mojarme.|I Me mojé.
 Las farolas|P Mire. Yo la perseguí nueve años. La noche que se fue, me dejó las farolas prendidas en la puerta.|P Para que no me quedara a oscuras, decía el papel. Corra conmigo una vez, sin sirena.|P Mañana lo persigo otra vez. Hoy no lo vi.
@@ -128,7 +128,7 @@ Planos robados|R Entra, toma la carpeta y sal. Tres guardias y muchas cámaras.|
 El turbo|L Máximo, si pierde, lo reemplazamos.|X Tu mamá me dejó esto en el casillero. Decía: «Para cuando quieras correr por gusto».|X Hoy corrí por gusto. Renuncio.
 Primer vuelo|N Pies firmes, manos blandas. Los aros son para que no te aburras.|C ¿Y el freno?|N ¡Freno, dice! Ay, qué lindo.
 Sobre las nubes|N Aquí arriba siempre es de día si subes lo suficiente.|T No los oigo bien, creo que se me acabó la antena.|N Aterrizaste tú. El avión te ayudó.
-Globos de diciembre|N El valle suelta mil globos la misma noche. Bonitos. Y tercos.|C ¿Los esquivo o los saludo?|N Las dos. Bien hecho.
+Cometas de agosto|N El valle suelta mil cometas la misma tarde. Bonitas. Y tercas.|C ¿Las esquivo o las saludo?|N Las dos. Bien hecho.
 Carro contra avión|N Tú por la carretera, yo por encima. El primero en la cabecera de la pista.|I Apuesto por el carro.|N En mi defensa, había viento.
 Entre paredes|N El cañón tiene la anchura exacta de un error.|F ¡Saluden a la cámara! ¡Hay cámara!|N Ni una rama en las alas. Me asustas.
 Hilo y aguja|N Tu mamá lo hacía con los ojos cerrados. Es mentira, pero lo contaba divino.|C Yo los dejo abiertos.|N Se ríen igual. Al final, los dos.
@@ -141,10 +141,10 @@ Puertas cerradas|P Esta vez no vengo yo. Son de ellos. Corre.|C ¿Me está ayuda
 Sin frecuencia|C ¿Por qué, Tato?|T Me prometieron la tarima grande… Corre contra mí. Si gano, me perdono solo.|T Perdí. Sé dónde guardan las piezas.
 Señal pirata|T Voy a decir la verdad por todas las emisoras a la vez. Necesito que muevas la antena.|G ¡Nosotros llevamos el cable!|T Loma, habla Tato. Fui yo. Y ya no.
 Volver a subir|I Nadie de la loma baja solo. Tampoco sube solo.|C Pensé que éramos rivales.|I Y somos. Por eso vine.
-La bodega|K Seis guardias, siete rampas, nueve piezas.|R El inventario dice que son nuestras.|R Inventario actualizado.
+La bodega|K Seis guardias, siete rampas, ocho piezas.|R El inventario dice que son nuestras.|R Inventario actualizado.
 Cortina de humo|F ¿Alguien pidió DRAMA?|B Yo traje las flores, por si acaso.|F ¡Nadie vio salir el camión! ¡Nadie vio NADA!
 Toda la autoridad|P Cuatro patrullas de alquiler. Eso ni es policía ni es nada.|T ¡Por la transversal, con lluvia y sin luces, como en los viejos tiempos!|P Señores, los del alquiler: papeles, por favor.
-Nadie duerme|K Esa noche la loma entera bajó a la autopista.|Z ¡Hasta la chiva, mijo! ¡Hasta la chiva!|K Los camiones se devolvieron. Quedaban diez noches.
+Nadie duerme|K Esa noche la loma entera bajó a la autopista.|Z ¡Hasta la chiva, corazón! ¡Hasta la chiva!|K Los camiones se devolvieron. Quedaban diez noches.
 La placa|L ¿Quiere la placa? Maneje usted mismo contra mí. Yo también fui rápido.|M Fuiste el que le vendió la deuda a mi hermana.|L Yo cumplía órdenes. Ella… ella está en el desierto. Corre para nosotros.
 Donde se acaba el mapa|K Dos días de carretera. Después, ni carretera.|F ¡Bienvenidos al GRAN FESTIVAL! ¡No hay agua, pero hay luces!|F ¡Llegó la loma! ¡Prendan todo!
 Mar seco|B Esto fue mar. Se le nota en lo callado.|I ¿Cabras y sal? Me encanta.|B Aquí también crecen flores. Hay que madrugar.

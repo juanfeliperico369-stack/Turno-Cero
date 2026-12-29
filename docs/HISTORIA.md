@@ -32,7 +32,7 @@ Al ganar: **Ivana «la Veleta» Rincón:** Suerte. Eso fue suerte.
 Contra el reloj · premio: Ladrillo
 
 **Mara Vega:** El Tinto es nuestro. Llévale los termos a doña Flor antes de que se enfríen.  
-**Doña Flor:** ¡Mijo, que se me va la clientela!  
+**Doña Flor:** ¡Corre, corazón, que se me va la clientela!  
 
 Al ganar: **Doña Flor:** Calientico. Así corría tu mamá los mandados.
 
@@ -293,7 +293,7 @@ Derrape · premio: Malacate
 **Don Beto:** Baje como si llevara flores.  
 **Cero:** ¿Y si no llevo?  
 
-Al ganar: **Don Beto:** Siempre lleva algo, mijo. Siempre.
+Al ganar: **Don Beto:** Siempre lleva algo. Siempre.
 
 ### Noche 30 · Los frenos
 
@@ -370,10 +370,10 @@ Al ganar: **Tato Frecuencia:** El rayo cayó… y llegó de segundo.
 
 Derrape · premio: Noir
 
-**Caro y Nico Rueda:** Nadie barre mojado y sale peinado.  
-**Cero:** Yo nunca he salido peinado.  
+**Caro y Nico Rueda:** Nadie barre mojado y sale con el peinado intacto.  
+**Cero:** Yo nunca he tenido peinado.  
 
-Al ganar: **Caro y Nico Rueda:** Oficial: estás loco.
+Al ganar: **Caro y Nico Rueda:** Oficial: te falta un tornillo.
 
 ### Noche 38 · Tres sirenas
 
@@ -722,12 +722,12 @@ Aros · premio: Gallinazo
 
 Al ganar: **Capitana Nubia Ríos:** Aterrizaste tú. El avión te ayudó.
 
-### Noche 73 · Globos de diciembre
+### Noche 73 · Cometas de agosto
 
 Esquivar · premio: Hangar
 
-**Capitana Nubia Ríos:** El valle suelta mil globos la misma noche. Bonitos. Y tercos.  
-**Cero:** ¿Los esquivo o los saludo?  
+**Capitana Nubia Ríos:** El valle suelta mil cometas la misma tarde. Bonitas. Y tercas.  
+**Cero:** ¿Las esquivo o las saludo?  
 
 Al ganar: **Capitana Nubia Ríos:** Las dos. Bien hecho.
 
@@ -851,7 +851,7 @@ Al ganar: **Ivana «la Veleta» Rincón:** Y somos. Por eso vine.
 
 Eliminación · premio: Cromado
 
-*Seis guardias, siete rampas, nueve piezas.*  
+*Seis guardias, siete rampas, ocho piezas.*  
 **Graciela «la Contadora» Pinto:** El inventario dice que son nuestras.  
 
 Al ganar: **Graciela «la Contadora» Pinto:** Inventario actualizado.
@@ -879,7 +879,7 @@ Al ganar: **Agente Pulgarín:** Señores, los del alquiler: papeles, por favor.
 Carrera · premio: Neón noir
 
 *Esa noche la loma entera bajó a la autopista.*  
-**Doña Flor:** ¡Hasta la chiva, mijo! ¡Hasta la chiva!  
+**Doña Flor:** ¡Hasta la chiva, corazón! ¡Hasta la chiva!  
 
 Al ganar: *Los camiones se devolvieron. Quedaban diez noches.*
 
@@ -997,7 +997,7 @@ Al ganar: **Abril Vega:** Ahí está la llave. Siempre fue tuya.
 **Cero:** ¿Y por qué no volviste?  
 **Abril Vega:** Porque el contrato decía que solo quedaba libre si alguien de mi casa me ganaba. Y tenía que ser de verdad.  
 **Doctor Lemus:** Eso… eso es una cláusula simbólica.  
-**Graciela «la Contadora» Pinto:** Es una cláusula firmada, doctor. La deuda da cero.  
+**Graciela «la Contadora» Pinto:** Es una cláusula firmada, doctor. La cuenta de Abril y la de este taller eran la misma. Da cero.  
 **Tato Frecuencia:** ¡Aquí Radio Turno, para toda la loma: DA CERO!  
 *Desde esa noche el taller abre a las doce. Turno uno.*  
 **Abril Vega:** ¿Otra?  

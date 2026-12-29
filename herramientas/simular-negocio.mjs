@@ -6,7 +6,7 @@ const N = 20000; let s = 20261225; const r = () => { s = (s + 0x6d2b79f5) | 0; l
 const tri = ([a, m, b]) => { const u = r(), c = (m - a) / (b - a); return u < c ? a + Math.sqrt(u * (b - a) * (m - a)) : b - Math.sqrt((1 - u) * (b - a) * (b - m)); };
 const cola = ([med, p90]) => med * Math.exp(Math.log(p90 / med) / 1.2816 * Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()));
 export const BASE = {
-  descargas: [30000, 400000],        // instalaciones en Google Play y App Store, primer año (mediana, P90); la misma de docs/MERCADO…
+  descargas: [30000, 400000],        // instalaciones en Google Play y App Store, primer año (mediana, P90). SIN FUENTE: es una meta, no una medida. Cambiarla por datos propios apenas los haya
   noches: [3, 7, 15],                // noches ganadas por instalación en promedio: es lo mismo que anuncios vistos (tope 100)
   relleno: [0.6, 0.8, 0.95],         // anuncios que sí llegan (hay quien juega sin internet)
   ecpm: [0.8, 2, 5],                 // US$ por mil intersticiales, no personalizados y con mayoría de América Latina

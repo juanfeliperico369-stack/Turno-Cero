@@ -1,5 +1,7 @@
 # El mercado, el futuro y el lanzamiento (15‑dic‑2026)
 
+> **Historia.** Este documento quedó atrás: lo vigente está en `docs/RELEVO-TURNO-CERO.md` § 0 y, para el negocio y los anuncios, en `docs/NEGOCIO.md`.
+
 > **Lo pidió el autor el 15‑dic‑2026:** «haz una investigación y simulación de como podría ser el proyecto en el futuro, que debería cambiar y mejorar, y como se va completar en el mercado, y que sería buen plan de lanzamiento para generar reconocimiento para videojuego y recibir ganancias con todo esto».
 >
 > **Cómo leerlo:** las cifras del mercado tienen su fuente (§ 10). La simulación (§ 5) es **una hipótesis**, no un pronóstico: sirve para ver qué decisiones mueven el resultado. Se vuelve a correr con `node herramientas/simular-mercado.mjs` (y `--comunidad` para el escenario con la comunidad armada antes de lanzar) cada vez que cambie un supuesto.

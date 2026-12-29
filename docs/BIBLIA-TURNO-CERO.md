@@ -156,7 +156,7 @@ Fantasmas (correr contra el grabado de otro), tablas de tiempos, retos de la sem
   - **Instrumental y Orquestal:** Jazz, Soul y Psicodélico.
 - Las letras en **spanglish**, con frases de otros idiomas. Con 10 canciones por género hay espacio para los subgéneros y los estilos derivados.
 
-**En el juego** son **5 emisoras** (Electrónica, Latino, Pop, Alternativo e Instrumental) y **20 álbumes** (5 de electrónica y 15 de radio).
+**En el juego de hoy hay 6 emisoras sintetizadas** (`src/sonido/`). El plan con canciones grabadas son **5 emisoras** (Electrónica, Latino, Pop, Alternativo e Instrumental) y **20 álbumes** (5 de electrónica y 15 de radio).
 
 **Todo el plan de producción** (las herramientas recomendadas, el contrato de cada canción, el registro para los derechos de autor, el calendario y el formato en el juego) está en **`MUSICA-200.md`**. La lista de las 200 canciones, con su estado, la genera `node herramientas/turno-cero-canciones.mjs` en `canciones.json`.
 

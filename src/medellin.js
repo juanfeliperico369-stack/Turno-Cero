@@ -1,10 +1,10 @@
 /* Turno Cero · src/medellin.js — lo propio de Medellín sobre el motor: la paleta, cómo se ve cada edificio, los árboles de
-   los parques, los barrios y las zonas de respeto. Adaptado de la escena de Manhattan (juegos/turno-cero/juego/src/manhattan.js).
+   los parques, el agua y los barrios.
    - Los edificios llegan del valle de Run City con su altura pero sin color. vestirSector() les da la cara de Medellín:
      el ladrillo a la vista (casas, edificios de pocos pisos y las torres de El Poblado, que son de ladrillo), el revoque
      claro de los bloques y el vidrio solo en las torres de oficinas más altas. El color sale del id: siempre el mismo.
    - Los árboles salen de los parques de cada sector, lejos de las vías y de los edificios.
-   - En el valle no hay mar: el agua del río y las quebradas llega con su sector (crearLagunas), y no hay puentes cerrados.
+   - En el valle no hay mar: el agua del río y las quebradas llega con su sector (crearLagunas).
    Nada se pinta en el suelo (pedido del autor del 25‑nov). */
 import { dentroPoligono } from '../motor/src/camara/geometria.js';
 import { ShapeUtils, Vector2 } from '../motor/src/render/three.js';
@@ -28,7 +28,7 @@ export function vestir(o) {
   if (!o || o.color || o.fachada) return o;
   const t = tono(String(o.parte_de || o.id)), t2 = tono(String(o.id) + '·'), h = o.altura_m || 0;
   o.tono = t2;
-  if (o.uso === 'hito') { o.color = o.respeto ? '#4a4f55' : elegir(REVOQUE, t); o.fachada = 'revoque'; }
+  if (o.uso === 'hito') { o.color = elegir(REVOQUE, t); o.fachada = 'revoque'; }
   else if (o.uso === 'casa') { if (t < 0.5) o.fachada = 'ladrillo'; else { o.color = elegir(PINTADA, t2); o.fachada = 'casa'; } }
   else if (o.uso === 'bodega') { o.color = elegir(BODEGA, t); o.fachada = 'bodega'; }
   else if (h >= 90 || (h >= 60 && t < 0.25)) { o.color = elegir(VIDRIO, t); o.fachada = 'vidrio'; o.techo = 'plano'; }
@@ -107,7 +107,7 @@ export function arbolesDeParques(s, agua = -0.15, { separacion = 11, maximo = 16
   return out;
 }
 
-/** Los lagos de los parques (F6.2): el Reservorio, The Lake y el Harlem Meer del Central Park, y los estanques de los demás.
+/** El agua quieta del valle: lagos y estanques de los parques.
  *  Llegan con cada sector como lagunas (s.agua, tipo 'laguna': su polígono y su nivel, como las de Orbe en Run City). Cada
  *  sector cargado tiene su grupo de mallas planas a la altura de su nivel, que se va cuando el sector sale de la caché; en(x, z)
  *  dice si un punto cae en el agua de un lago (el relieve queda 1 m bajo el nivel: no se camina ahí). THREE llega de afuera,
@@ -149,74 +149,6 @@ export function crearLagunas(THREE, padre, material, tam = 250) {
   };
 }
 
-/** Los puentes como puertas (F6.2). Cada puente del índice (`puertas` de tipo 'puente') llega hasta la punta en la otra orilla,
-    donde empezarán las carreteras largas y el viaje rápido (F6.4). Mientras tanto, el paso está cerrado por obras: una valla de
-    lado a lado del tablero, a `antes` metros de la punta hacia la ciudad (el rumbo de la puerta). Aquí, sin dibujo: dónde va
-    cada valla, su huella para lo que choca y el nombre de la orilla para el aviso. */
-export function cierresDePuentes(puertas = [], { ancho = 16, antes = 8 } = {}) {
-  const lista = [];
-  for (const p of puertas || []) {
-    if (p?.tipo !== 'puente' || !Array.isArray(p.posicion) || !Number.isFinite(p.altura_m)) continue;
-    const rumbo = (Number(p.rumbo_grados) || 0) * Math.PI / 180, dx = Math.sin(rumbo), dz = Math.cos(rumbo);
-    const x = p.posicion[0] + dx * antes, z = p.posicion[1] + dz * antes, y = p.altura_m;
-    /* de lado a lado (perpendicular al rumbo) y 0,7 m de grueso a lo largo */
-    const a = ancho / 2, e = 0.35, px = dz, pz = -dx;
-    const huella = [[x - px * a - dx * e, z - pz * a - dz * e], [x + px * a - dx * e, z + pz * a - dz * e],
-      [x + px * a + dx * e, z + pz * a + dz * e], [x - px * a + dx * e, z - pz * a + dz * e]];
-    lista.push({ id: p.id, nombre: p.nombre || 'El puente', orilla: p.orilla || 'la otra orilla', x, y, z, rumbo, ancho,
-      obstaculo: { id: 'cierre_' + p.id, huella, base: y - 1.5, tope: y + 1.4 } });
-  }
-  return lista;
-}
-
-/** Las vallas de los cierres en la escena: una sola malla por valla, con los colores en los vértices (una llamada de dibujo),
-    que solo se ve cerca. marco: el MarcoTerritorial (el norte real); escena: donde van los modelos con lado. */
-export function crearCierres(THREE, marco, escena, cierres = []) {
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
-  const geometrias = new Map();
-  const mallas = cierres.map(c => {
-    if (!geometrias.has(c.ancho)) geometrias.set(c.ancho, vallaDeObra(THREE, c.ancho));
-    const m = new THREE.Mesh(geometrias.get(c.ancho), material);
-    m.name = 'cierre ' + c.id; m.castShadow = true; m.receiveShadow = true; m.visible = false;
-    marco.colocarModelo(m, { x: c.x, y: c.y, z: c.z }, c.rumbo); escena.add(m);
-    return m;
-  });
-  return {
-    /** Se ven solo a menos de `lejos` metros: la niebla esconde lo demás y no se gasta en dibujarlas. */
-    mostrar(x, z, lejos = 700) { cierres.forEach((c, i) => { mallas[i].visible = Math.hypot(c.x - x, c.z - z) < lejos; }); },
-    /** El cierre a menos de `radio` metros y a la altura de su tablero (no el que pasa por debajo, por el agua), o null. */
-    cerca(x, y, z, radio = 70) {
-      for (const c of cierres) if (Math.abs(y - c.y) < 5 && Math.hypot(c.x - x, c.z - z) < radio) return c;
-      return null;
-    },
-  };
-}
-
-/** Una valla de obra de `ancho` metros: dos largueros de franjas rojas y blancas de 1 m y los postes, a lo largo del eje x
-    local, con el frente hacia +z (la ciudad). Cajas unidas en una geometría con colores por vértice. */
-function vallaDeObra(THREE, ancho) {
-  const ROJO = [0.78, 0.1, 0.08], BLANCO = [0.92, 0.92, 0.88], GRIS = [0.22, 0.23, 0.25], cajas = [];
-  const n = Math.max(2, Math.round(ancho)), paso = ancho / n;
-  for (const alto of [0.55, 1.05]) {
-    for (let i = 0; i < n; i++) cajas.push({ w: paso, h: 0.22, d: 0.08, x: -ancho / 2 + paso * (i + 0.5), y: alto, z: 0, color: i % 2 ? BLANCO : ROJO });
-  }
-  const postes = Math.max(2, Math.round(ancho / 4) + 1);
-  for (let i = 0; i < postes; i++) cajas.push({ w: 0.12, h: 1.5, d: 0.12, x: -ancho / 2 + ancho * i / (postes - 1), y: 0.45, z: -0.1, color: GRIS });
-  const pos = [], nor = [], col = [];
-  for (const c of cajas) {
-    const g = new THREE.BoxGeometry(c.w, c.h, c.d).translate(c.x, c.y, c.z).toNonIndexed();
-    const p = g.attributes.position.array, q = g.attributes.normal.array;
-    for (let i = 0; i < p.length; i += 3) { pos.push(p[i], p[i + 1], p[i + 2]); nor.push(q[i], q[i + 1], q[i + 2]); col.push(c.color[0], c.color[1], c.color[2]); }
-    g.dispose();
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.computeBoundingSphere();
-  return g;
-}
-
 /** Los barrios del índice (polígonos), para decir en cuál está el jugador. */
 export function crearBarrios(lista = []) {
   const barrios = lista.filter(b => Array.isArray(b?.poligono) && b.poligono.length >= 3).map(b => {
@@ -236,16 +168,3 @@ export function crearBarrios(lista = []) {
     get total() { return barrios.length; },
   };
 }
-
-/** Las zonas de respeto (el Memorial del 11 de Septiembre): la caja de cada objeto con `respeto`, con 25 m alrededor. */
-export function zonasDeRespeto(objetos, margen = 25) {
-  const porGrupo = new Map();
-  for (const o of objetos) {
-    if (!o?.respeto || !Array.isArray(o.huella)) continue;
-    const k = o.parte_de || o.id, z = porGrupo.get(k) || { nombre: o.nombre || 'Memorial', caja: [Infinity, Infinity, -Infinity, -Infinity] };
-    for (const [x, zz] of o.huella) { z.caja[0] = Math.min(z.caja[0], x); z.caja[1] = Math.min(z.caja[1], zz); z.caja[2] = Math.max(z.caja[2], x); z.caja[3] = Math.max(z.caja[3], zz); }
-    porGrupo.set(k, z);
-  }
-  return [...porGrupo.values()].map(z => ({ nombre: z.nombre, caja: [z.caja[0] - margen, z.caja[1] - margen, z.caja[2] + margen, z.caja[3] + margen] }));
-}
-export const enZona = (zonas, x, z) => zonas.find(q => x >= q.caja[0] && x <= q.caja[2] && z >= q.caja[1] && z <= q.caja[3]) || null;
