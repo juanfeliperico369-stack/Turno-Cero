@@ -1,5 +1,5 @@
-/* Turno Cero · src/persecucion.js — la persecución con los agentes de tránsito (biblia § 6 y § 7.2), adaptada de la huida
-   de la demo de Manhattan. De habilidad y con humor, sin armas: se toma la técnica de los clásicos de persecución, nunca su arte.
+/* Turno Cero · src/persecucion.js — la persecución con los agentes de tránsito (biblia § 6 y § 7.2).
+   De habilidad y con humor, sin armas: se toma la técnica de los clásicos de persecución, nunca su arte.
    - de 1 a 5 conos de alerta: la alerta sube con el tiempo, los choques y los golpes contra los agentes;
    - los agentes nacen detrás, fuera de la vista, y siguen el RASTRO del carro: de lejos van por el rastro y de cerca se le
      van encima y lo encierran;

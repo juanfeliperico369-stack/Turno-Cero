@@ -3,7 +3,7 @@
      (parce, qué boleta, ¡uy!) o «suave», a gusto, en la portada y en las opciones. No hay groserías fuertes.
    - pedirEntrada(): la portada antes de jugar. No pregunta la edad ni recoge ningún dato personal.
    - texto(clave, datos): la frase según el gusto, con {campos} reemplazados.
-   - Junto a un lugar de respeto, las frases son siempre sobrias y dicen el nombre del lugar ({lugar}). */
+*/
 import { tr, enEspanol } from './idiomas/mundo.js';
 const CLAVE_LENGUAJE = 'turnocero.lenguaje';
 const leer = k => { try { return globalThis.localStorage?.getItem(k) ?? null; } catch { return null; } };
@@ -19,10 +19,7 @@ const FRASES = {
   sinEspacio: { calle: 'No hay por dónde bajarse aquí: busca un hueco.', suave: 'No hay espacio para bajarte aquí.' },
   subir: { calle: 'Arranca, que la loma no espera.', suave: 'Todo listo para arrancar.' },
   llegaste: { calle: 'Llegaste a {destino}. ¡Bien manejado, parce!', suave: 'Llegaste a {destino}.' },
-  respeto: { calle: '{lugar}: aquí se camina despacio.', suave: '{lugar}: aquí se camina despacio.' },
-  respetoVehiculo: { calle: '{lugar}: aquí se entra a pie.', suave: '{lugar}: aquí se entra a pie.' },
   borde: { calle: 'Hasta aquí llega el mapa por ahora: El Poblado y Las Palmas.', suave: 'Hasta aquí llega el mapa por ahora.' },
-  puenteCerrado: { calle: '{puente}: el paso a {orilla} está cerrado por obras. Toca dar la vuelta.', suave: '{puente}: el paso a {orilla} está cerrado. Da la vuelta.' },
   guardado: { calle: 'Guardado ✓', suave: 'Guardado ✓' },
   persecucion: { calle: '¡Tránsito te tiene en la mira!', suave: '¡Los agentes de tránsito te siguen!' },
   persecucionAyuda: { calle: 'Piérdelos: que ningún agente te vea', suave: 'Que ningún agente te vea por un rato' },

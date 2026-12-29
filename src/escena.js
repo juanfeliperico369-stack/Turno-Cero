@@ -1,6 +1,5 @@
 /* Turno Cero · src/escena.js — la escena jugable de Turno Cero en Medellín (T1.1): manejar, bajarse y caminar por El
-   Poblado y la bajada de Las Palmas, sobre Motor City 6 (motor-v6/, el mismo motor de Run City). Adaptada de la escena de
-   Manhattan (juegos/turno-cero/juego/src/escena.js), sin rehacerla:
+   Poblado y la bajada de Las Palmas, sobre Motor City 6 (motor-v6/, el mismo motor de Run City).
    - el mundo por sectores del motor (mundo/sectores-3d.js), traído de Run City (turno-cero/mundo/valle, traer-mundo.mjs);
    - el norte real (mundo/marco-territorial.js), la cámara (camara/camara.js), la palanca y los gestos (entrada/), la física
      arcade (fisica/arcade.js), la transparencia de lo que tapa, la luz y el guardado versionado (turnocero.v1);
@@ -30,7 +29,7 @@ import { guardian } from '../motor/src/sonido/guardian.js';
 import { PIE, ESTACIONABLES, IDS, PINTURAS, porId, aPie, conMotor, perfil, cuerpo, huella } from './vehiculos.js';
 import { crearModelo, animarPersona, sentar } from './modelos.js';
 import { partida, MUNDO } from './partida.js';
-import { PALETAS, vestirSector, arbolesDeParques, crearBarrios, crearLagunas, cierresDePuentes, crearCierres, nivelAgua, zonasDeRespeto, enZona, tono } from './medellin.js';
+import { PALETAS, vestirSector, arbolesDeParques, crearBarrios, crearLagunas, nivelAgua, tono } from './medellin.js';
 import { Calles } from './calles.js';
 import { crearGPS, seguirRuta, enCuadras } from './gps.js';
 import { texto, lenguajeSuave, fijarLenguaje, nombreLenguaje } from './textos.js';
@@ -56,13 +55,8 @@ export async function iniciar({ datos }) {
   const ini = indice.inicio?.posicion || [(LX0 + LX1) / 2, (LZ0 + LZ1) / 2];
   const SALIDA = Object.freeze({ x: ini[0], z: ini[1], rumbo: (indice.inicio?.rumbo_grados || 0) * Math.PI / 180 });
   /* los puentes como puertas (F6.2): el paso a la otra orilla está cerrado por obras hasta las carreteras largas (F6.4) */
-  const CIERRES = cierresDePuentes(indice.puertas), cierrePor = new Map(CIERRES.map(c => [c.id, c]));
   const DESTINOS = [
-    /* a un puente se llega hasta su valla, no hasta la punta que queda detrás */
-    ...(indice.puertas || []).filter(p => Array.isArray(p.posicion)).map(p => {
-      const c = cierrePor.get(p.id);
-      return { id: p.id, nombre: p.nombre, x: c ? c.x : p.posicion[0], z: c ? c.z : p.posicion[1] };
-    }),
+    ...(indice.puertas || []).filter(p => Array.isArray(p.posicion)).map(p => ({ id: p.id, nombre: p.nombre, x: p.posicion[0], z: p.posicion[1] })),
     ...(gps ? gps.hitos.filter(h => !h.id.startsWith('parque')) : []),
   ];
 
@@ -108,10 +102,8 @@ export async function iniciar({ datos }) {
     agua.position.set((LX0 + LX1) / 2, AGUA + 0.1, (LZ0 + LZ1) / 2); agua.receiveShadow = true; agua.name = 'agua';
     mundoEscena.add(agua);
   }
-  /* los lagos de los parques (el Reservorio, The Lake, el Harlem Meer…): llegan y se van con su sector, con el mismo material */
+  /* los lagos de los parques: llegan y se van con su sector, con el mismo material */
   const lagunas = crearLagunas(THREE, mundoEscena, materialAgua, indice.tamano_m || 250);
-  /* las vallas de los puentes: modelos con lado, fuera de la raíz reflejada, colocados con el marco */
-  const cierres = crearCierres(THREE, marco, escena, CIERRES);
 
   /* ---- el jugador ---- */
   const ids = IDS, guardado = partida(ids, { limites: indice.limites });
@@ -124,7 +116,7 @@ export async function iniciar({ datos }) {
     destino = DESTINOS.find(d => d.id === previa.destino) || null; recorrido = previa.recorrido || 0;
   }
   let listo = false, jugo = false, primerSuelo = true, porValidar = !!previa, estadoMundo = { listo: false }, buscarEn = 0;
-  let choques = 0, avisoChoque = -10, enRespeto = null, cierreAvisado = null, pausa = false, cuadros = 0, guardadoEn = 0;
+  let choques = 0, avisoChoque = -10, pausa = false, cuadros = 0, guardadoEn = 0;
   const avatar = new THREE.Group(); avatar.name = 'jugador'; escena.add(avatar);
   let persona = null;
   const conSombra = o => o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -151,15 +143,13 @@ export async function iniciar({ datos }) {
   /* el tráfico y la gente (trafico.js): la cantidad sale de la calidad con que arranca este celular */
   const trafico = crearTrafico({ THREE, escena, marco, calles, altura: (x, z) => mundo.altura(x, z), crearModelo, animarPersona,
     estacionados: () => estacionados, calidad: calidadFija || nivelLuz(calidad.valor) });
-  let revisionObst = -1, zonas = [];
+  let revisionObst = -1;
   function actualizarObstaculos() {
     if (mundo.revision === revisionObst) return;
     revisionObst = mundo.revision; obst.limpiar(); troncos.limpiar();
     const objetos = [...mundo.objetos()];
     for (const o of objetos) if (Number.isFinite(o.base_m) && Number.isFinite(o.altura_m) && o.altura_m > 0) obst.agregar(o);
-    for (const c of CIERRES) obst.agregar(c.obstaculo);
     for (const a of mundo.arboles()) troncos.agregar({ huella: [[a.x - 0.3, a.z - 0.3], [a.x + 0.3, a.z - 0.3], [a.x + 0.3, a.z + 0.3], [a.x - 0.3, a.z + 0.3]], base: a.y - 0.5, tope: a.y + 2.2 });
-    zonas = zonasDeRespeto(objetos);
     calles.reconstruir(mundo.cargador.cache.values()); trafico.rehacer();
   }
   const medir = () => { renderer.setSize(innerWidth, innerHeight, false); cam.aspecto = innerWidth / innerHeight; cam.p = cam.aspecto < 0.8 ? PARADO : PERFIL_CAMARA; threeCam.aspect = cam.aspecto; threeCam.updateProjectionMatrix(); };
@@ -236,7 +226,7 @@ export async function iniciar({ datos }) {
     const c = calles.alAzar(estado.x, estado.z, 45, 150, Math.random, v.ancho);
     if (!c || estacionados.some(e => Math.hypot(e.x - c.x, e.z - c.z) < 8)) return;
     const p = pisoInfo(c.x, c.z, null);
-    if (!p || p.nivel > 0 || choca(c.x, p.y, c.z, c.rumbo, v) || enZona(zonas, c.x, c.z)) return;
+    if (!p || p.nivel > 0 || choca(c.x, p.y, c.z, c.rumbo, v)) return;
     const pinturas = PINTURAS[v.id], color = pinturas[Math.floor(tono(c.x.toFixed(1) + ':' + c.z.toFixed(1)) * pinturas.length)];
     estacionar(v, color, c.x, c.z, p.y, c.rumbo);
   }
@@ -257,8 +247,6 @@ export async function iniciar({ datos }) {
     if (pausa || !listo) return;
     if (aPie(V)) {
       const e = cercano(); if (!e) return;
-      const zr = enZona(zonas, e.x, e.z);
-      if (zr) { avisar(texto('respetoVehiculo', { lugar: zr.nombre })); return; }
       quitarEstacionado(e);
       V = e.v; pintura = e.color;
       estado = { x: e.x, z: e.z, rumbo: e.rumbo, velocidad: 0, w: 0 }; anterior = { ...estado }; y = yAnterior = e.y;
@@ -297,30 +285,18 @@ export async function iniciar({ datos }) {
     anterior = { ...estado }; yAnterior = y;
     const c = controles.paso(dt, { aPie: aPie(V) });
     if (!listo || mundo.cargador.fatal) { estado = { ...estado, velocidad: 0 }; cam.paso(dt, objetivo()); return; }
-    const t = bucle.t, zona = enZona(zonas, estado.x, estado.z);
-    /* la zona se compara por su nombre: al cargar otro sector se rehacen las zonas (objetos nuevos), y el aviso no se repite */
-    if (zona && aPie(V) && enRespeto !== zona.nombre) avisar(texto('respeto', { lugar: zona.nombre }));
-    enRespeto = zona ? zona.nombre : null;
-    /* el cierre de un puente: el aviso una vez al acercarse (a 70 m) y otra vez solo después de alejarse más de 140 m */
-    const cierre = cierres.cerca(estado.x, y, estado.z, cierreAvisado ? 140 : 70);
-    if (!cierre) cierreAvisado = null;
-    else if (cierreAvisado !== cierre.id) { cierreAvisado = cierre.id; avisar(texto('puenteCerrado', { puente: cierre.nombre, orilla: cierre.orilla })); }
+    const t = bucle.t;
     const frenar = frenoTactil || (c.accion && !aPie(V)), enVehiculo = !aPie(V);
     /* la cámara: en un vehículo, la de persecución (detrás y un poco arriba); a pie, la de siempre, cerca */
     if (enVehiculo !== cam.enCarrera) { if (enVehiculo) cam.entrarCarrera(); else cam.salirCarrera(); }
     const derrapa = huida.derrape(c.mover, frenar, enVehiculo, estado);
-    const P = huida.perfil(perfil(V, { correr: (c.correr || correrTactil) && !zona }), enVehiculo);
+    const P = huida.perfil(perfil(V, { correr: c.correr || correrTactil }), enVehiculo);
     const nuevo = huida.trasMover(moverArcade(estado, frenar && !derrapa ? { ...c.mover, freno: true } : c.mover, dt, P), dt);
-    /* el suelo y lo que choca: no al agua, no escalones de más de medio metro, y se desliza por las paredes. En un vehículo
-       no se entra a la zona de respeto (si ya se estaba dentro, se puede salir), salvo por la calle de carros que pasa al lado:
-       Riverside Drive se abre en dos alrededor de la Tumba de Grant */
+    /* el suelo y lo que choca: no al agua, no escalones de más de medio metro, y se desliza por las paredes. */
     const intento = (x, z, rumbo) => {
       const info = pisoInfo(x, z); if (!info) return null;
       const h = info.y, salto = Math.abs(h - y), d = Math.hypot(x - estado.x, z - estado.z);
       if (salto > Math.max(0.5, d * 0.65)) return null;
-      const porLaCalle = info.via && info.via.red === 'vial' && info.via.tipo !== 'peatonal' && !info.via.restringido;
-      const zr = !aPie(V) && !zona && !porLaCalle ? enZona(zonas, x, z) : null;
-      if (zr) { if (t - avisoChoque > 4) { avisoChoque = t; avisar(texto('respetoVehiculo', { lugar: zr.nombre })); } return null; }
       if (choca(x, h, z, rumbo)) return null;
       /* los carros del tráfico: bloquean solo si el choque se hace más hondo (nunca quedas trabado con uno encima) */
       return trafico.choca(cuerpo(V, x, z, rumbo), cuerpo(V, estado.x, estado.z, estado.rumbo), h, aPie(V) ? 0 : Math.abs(estado.velocidad)) ? null : h;
@@ -400,7 +376,7 @@ export async function iniciar({ datos }) {
     const radioVisible = Math.max(260, Math.min(560, (cam.estado().distancia || 36) * 3 + 160));
     if (mundo.cargador.fatal) estadoMundo = mundo.estado();
     else { mundo.actualizar({ x: estado.x, z: estado.z, rumbo: estado.rumbo, radio: radioVisible + 250, radioVisible }); estadoMundo = mundo.procesar({ maxLotes: listo ? 2 : 4 }); }
-    actualizarObstaculos(); cierres.mostrar(estado.x, estado.z);
+    actualizarObstaculos();
     const h = piso(estado.x, estado.z, porValidar || primerSuelo ? null : y);
     const jugable = estadoMundo.listo || mundoJugable(estadoMundo);
     listo = jugable && h !== undefined;
@@ -557,8 +533,8 @@ export async function iniciar({ datos }) {
       estacionados: estacionados.map(e => ({ id: e.id, vehiculo: e.v.id, x: e.x, z: e.z, propio: e.propio })), cerca: cercaDe?.id || null,
       destino: destino ? { id: destino.id, nombre: destino.nombre } : null, gps: guia ? { restante: guia.restante, fuera: guia.fuera, flecha: hud.flecha } : null,
       camara: cam.estado(), cuadros, pasos: bucle.pasos, fallos: bucle.fallos || 0, calidad: calidad.valor, luz: luz.nivel, calidadFija, carga: estadoMundo,
-      obstaculos: obst.tamano, arboles: troncos.tamano, autos: autos.tamano, calles: { tramos: calles.tramos, segmentos: calles.segmentos }, zonas: zonas.length,
-      lagunas: lagunas.total, enLaguna: !!lagunas.en(estado.x, estado.z), cierres: CIERRES.length, cierre: cierreAvisado,
+      obstaculos: obst.tamano, arboles: troncos.tamano, autos: autos.tamano, calles: { tramos: calles.tramos, segmentos: calles.segmentos },
+      lagunas: lagunas.total, enLaguna: !!lagunas.en(estado.x, estado.z),
       lenguaje: lenguajeSuave() ? 'suave' : 'calle', sonido: sonido.activo, palanca: controles.tactil.vector(), ajustes: ajustes.valores,
       huida: huida.estado(), enCarrera: cam.enCarrera, trafico: trafico.estado(),
     }),

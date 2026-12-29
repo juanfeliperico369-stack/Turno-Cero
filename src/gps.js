@@ -5,7 +5,7 @@
    interfaz. Por ahora no mira el sentido de las vías: eso llega con el tránsito de un solo sentido (Eón). */
 import { tr } from './idiomas/mundo.js';
 export const CUADRA_M = 80;
-const PEATONAL_POR_DEFECTO = 3;   // en la red de Manhattan; la del valle lo dice en red.tipos
+const PEATONAL_POR_DEFECTO = 3;   // de respaldo: la red del valle lo dice en red.tipos
 
 /* un montículo binario de [prioridad, nodo], para el A* */
 class Monticulo {

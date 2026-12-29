@@ -1,5 +1,13 @@
 # Bitácora de Turno Cero
 
+## 29-dic-2026 · La 1.0.0: el dibujo nuevo y la auditoría aplicada · el Claude de Turno Cero
+- **Por qué:** el autor pidió sumar una lista de técnicas de render sin perder el arte, aplicar la auditoría y dejar el juego definitivo.
+- **El dibujo:** cielo con dispersión y nubes volumétricas que además alumbra y se refleja, día y noche que avanzan, pintura con rugosidad y metal, faros en la bruma, desenfoque de movimiento, etalonaje por hora y partículas. Todo pasa por la línea y la gubia (relevo § 0, «La luz»).
+- **Las reglas:** antes 28 noches se ganaban sin tocar nada con la ayuda media; ahora ninguna. Un buen piloto gana las cien; uno regular, 90. En la fuga los agentes se iban adelante y nunca alcanzaban: corregido.
+- **La auditoría:** 37 de 40 hallazgos aplicados (dos de ellos en parte); H‑035 y H‑036 no, y H‑016 depende del autor. Uno a uno, en `docs/auditoria/RESPUESTA-2026-12-26.md`.
+- **Sin comprobar:** teléfono real y sus fps, el sonido oído por alguien, y las traducciones leídas por hablantes.
+- **Firma:** — el Claude de Turno Cero
+
 ## 26-dic-2026 · La 0.9.1: el carro invisible, el logo y el video · el Claude de Turno Cero
 - **La falla:** al pisar el andén o la hierba, el carro del jugador se volvía invisible. `fuera` quería decir «eliminado» en los rivales y «fuera de la vía» en el jugador. Lo notó la sesión del PR #12 en dos capturas. `simular-campana.mjs` ahora lo comprueba en las cien noches; con la falla puesta marca 81.
 - **De esa sesión entraron** el logo dibujado letra por letra y el video de la repetición (hasta 20 s, para bajar o compartir; no sale en el APK).
