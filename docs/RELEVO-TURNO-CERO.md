@@ -4,6 +4,8 @@
 
 **El juego está completo y se juega de principio a fin** (1.0.1): cien noches, diez temporadas, diez modos, 20 vehículos, 130 cosméticos, historia en viñetas y diez idiomas. El autor autorizó publicarla. Falta que la juegue y la oiga. La rama es `claude/elegant-curie-mmmpfk`.
 
+**Cierre del 29‑dic:** la IA de apoyo entregó y paró. Lo hecho, cómo comprobarlo y lo que queda sin cerrar: `docs/ENTREGA-FINAL-2026-12-29.md`.
+
 ### El prompt para quien siga
 > Eres el Claude a cargo de **Turno Cero** (`juanfeliperico369-stack/Turno-Cero`). Lee `CLAUDE.md`, este § 0, `docs/PLAN-FASES.md` y `docs/LANZAMIENTO.md`. La campaña está completa: corrige lo que el autor diga al jugarla y sigue con lo que no esté **Completado** en la tabla. Comprueba con `node herramientas/revisar.mjs` y con las pruebas de abajo que toquen lo que cambies. Pocos mensajes, nada a medias, nadie sube directo a `main`.
 
