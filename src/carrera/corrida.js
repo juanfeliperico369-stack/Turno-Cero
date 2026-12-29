@@ -89,7 +89,7 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
 
   /* lo verde cambia con cada marcha y cada carro, y se angosta a lo largo de la campaña: la aguja se mira, no se cuenta */
   const verde = [0, 1, 2, 3, 4, 5, 6].map(g => { const q = azar('verde-' + auto.id + '-' + g + '-' + (nivel.n % 3))(), an = 0.125 - 0.045 * Math.min(1, nivel.n / 90), z = 0.985 - q * 0.13; return [z - an, z]; });
-  const C = {
+  const C = { get ayuda() { return ayuda; }, set ayuda(q) { ayuda = q; },
     p, nivel, auto, jugador: j, rivales, trafico, cosas, manejo: man, eventos, metas, vueltas, total, aros, limite,
     t: -3.2, tMax: modo === 'crono' ? metas[0] : null, fase: 'cuenta', estrellas: 0, gano: false, motivo: null, elim: modo === 'eliminacion' ? nivel.cadaElim || 18 : 0, captura: 0, posicion: nRiv + 1, casi: false,
     grabado: { hz: GRABA_HZ, n: 1 + nRiv, datos: [], eventos: [] }, paso, resultado: null, ideal: ideal.tiempo * vueltas, verde, A,

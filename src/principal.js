@@ -29,6 +29,7 @@ if (V) arrancar();
 
 function arrancar() {
   V.fijarClases(VEHICULOS); V.fijarCalidad(S.e.ajustes.calidad); V.camara = S.e.ajustes.camara;
+  J.calma = () => S.e.ajustes.calma ?? matchMedia('(prefers-reduced-motion: reduce)').matches; V.quietud = J.calma(); J.ponerAyuda = () => { if (J.C && J.modo !== 'demo') J.C.ayuda = AYUDA[S.e.ajustes.ayuda]; };
   const sonido = J.sonido = crearSonido(); sonido.volumen(S.e.ajustes.sonido, S.e.ajustes.musica);
   for (const q of ['pointerup', 'keydown']) addEventListener(q, () => sonido.prender(), { passive: true });
   const T = J.T = crearTablero($('hud'), { alPausar: pausar, alCamara: cambiarCamara, alPitar: pitar, ajustes: () => S.e.ajustes });
@@ -91,13 +92,14 @@ function arrancar() {
     sonido.rodar({ v: j.v, vmax: C.auto.vmax / 3.6, gas: c.freno ? 0 : 1, derrapa: Math.max(0, Math.abs(j.desliza || 0) - 0.1), nitro: C.manejo.nitroT > 0, rpm: C.modoPique ? Math.min(1.05, j.rpm || 0) : null, tierra: !!C.p.tierra });
     V.cuadro(dt, { giro: c.giro }); if (V.tumbo()) { sonido.efecto('toca'); vibra(12); }
     if (!corre) {
-      if (!finT) { gana = C.gano ? S.ganar(J.n, C.resultado) : null; J.fallos = C.gano ? 0 : S.perder(J.n); if (graba && gana && (gana.primera || gana.marca)) { S.e.fantasmas[J.n] = graba; S.guardar(); } T.mostrar(false); pantallaViva(false); if (V.apurada && S.e.ajustes.calidad > 0) { S.e.ajustes.calidad--; S.guardar(); V.fijarCalidad(S.e.ajustes.calidad); } }
+      if (!finT) { gana = C.gano ? S.ganar(J.n, C.resultado) : null; J.fallos = C.gano ? 0 : S.perder(J.n); if (graba && gana && (gana.primera || gana.marca)) { S.e.fantasmas[J.n] = graba; S.guardar(); } T.mostrar(false); pantallaViva(false); }
       finT += dt; if (finT > 1.7 && !finDatos) { finDatos = C.grabado.datos.length; sonido.apagar(); sonido.bajar(true); P.resultado(J.n, C.resultado, gana, J.fallos); J.modo = 'fin'; }
     }
   }
   function pausar() { if (J.modo !== 'carrera' || J.C.fase === 'fin') return; J.modo = 'pausa'; T.mostrar(false); sonido.apagar(); sonido.bajar(true); P.pausa(); }
   J.seguir = () => { P.limpiar(); T.mostrar(true); sonido.bajar(false); sonido.arrancar(J.C.auto.clase); antes = performance.now(); J.modo = 'carrera'; };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(); }); addEventListener('blur', pausar);
+  let avisoFalla = false; S.alCambiar(() => { if (S.falla && !avisoFalla) { avisoFalla = true; J.P.aviso(J.L.t('noGuarda'), 6000); } else if (!S.falla) avisoFalla = false; });
 
   /* ---- la repetición: se mira desde el aire y se mueve con la mano ---- */
   J.repetir = () => { const C = J.C; C.grabado.datos.length = finDatos; V.abrirGrabado(); rep = J.rep = { t: 0, vel: 1, corre: true, max: finDatos / (C.grabado.n * 7) / C.grabado.hz - 0.1, pixel: false }; J.modo = 'repite'; };

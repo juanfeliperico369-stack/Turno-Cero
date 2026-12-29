@@ -41,6 +41,8 @@ const $ = id => document.getElementById(id);
 const NOMBRE_ESQUEMA = { directo: 'directo', manubrio: 'manubrio', avanza: 'avanza solo' };
 const MAX_ESTACIONADOS = 8;
 
+/* menos movimiento: lo que se eligió en los ajustes de la campaña o, si no se tocó, lo que pida el aparato */
+const quiereCalma = () => { try { const a = JSON.parse(localStorage.getItem('turnocero.carrera.v1') || '{}').ajustes?.calma; if (typeof a === 'boolean') return a; } catch { /* sin partida */ } return matchMedia('(prefers-reduced-motion: reduce)').matches; };
 export async function iniciar({ datos }) {
   const base = datos instanceof URL ? datos : new URL(datos, location.href);
   const leer = async f => { const r = await fetch(new URL(f, base)); if (!r.ok) throw new Error('falta ' + f); return r.json(); };
@@ -141,7 +143,7 @@ export async function iniciar({ datos }) {
   /* con el celular parado la pantalla es angosta: la cámara se aleja para que el carro no la llene ni quede bajo los botones */
   const PARADO = Object.freeze({ ...PERFIL_CAMARA, cerca: Object.freeze({ ...PERFIL_CAMARA.cerca, distancia: 8 }), carrera: Object.freeze({ ...PERFIL_CAMARA.carrera, distancia: 19.6, altura: 0.7, inclinacion: 0.17, fov: 1.13 }) });
   const threeCam = new THREE.PerspectiveCamera(50, 1, 0.3, 2000);
-  const dibujo = crearDibujo({ renderer, escena, camara: threeCam, luz });
+  const dibujo = crearDibujo({ renderer, escena, camara: threeCam, luz, hora: (location.port && new URLSearchParams(location.search).get('hora')) || 'dia' }), quieto = quiereCalma(), frente = new THREE.Vector3();
   const obst = new Obstaculos(), troncos = new Obstaculos({ celda: 16 }), autos = new Obstaculos({ celda: 16 });
   const cam = new Camara({ colisiones: obst, terreno: (x, z) => mundo.altura(x, z), aspecto: innerWidth / innerHeight, norteCorrecto: true });
   const calles = new Calles(), barrios = crearBarrios(indice.barrios);
@@ -434,7 +436,7 @@ export async function iniciar({ datos }) {
     huida.dibujar(dt, estado, pA.y, avatar, threeCam); trafico.dibujar(alfa, bucle.t); huida.interfaz(!aPie(V), listo);
     oc.actualizar(marco.oclusion(pose.oclusion));
     luz.seguir(avatar.position.x, avatar.position.y, avatar.position.z, threeCam);
-    if (porMedir) { porMedir = false; if (nitidez) { renderer.setPixelRatio(nitidez); nitidez = 0; } medir(); } dibujo.dibujar(bucle.t); cuadros++;
+    if (porMedir) { porMedir = false; if (nitidez) { renderer.setPixelRatio(nitidez); nitidez = 0; } medir(); } avatar.getWorldDirection(frente); dibujo.dibujar(bucle.t, { x: avatar.position.x, y: avatar.position.y, z: avatar.position.z, h: Math.atan2(frente.x, frente.z), v: Math.abs(estado.velocidad), luces: !aPie(V) }, quieto); cuadros++;
     /* las medidas honestas de cada cuadro, para las pruebas: la cámara dentro de un edificio y el jugador fuera de la pantalla */
     if (listo) {
       if (obst.contiene(pose.ojo, 0) !== null) medidas.dentro++;
