@@ -46,8 +46,8 @@ vec3 tinta(vec3 c){ c=cine(c);
 /* el mapa de ruido, puesto sobre la cara que mire más de frente */
 vec4 mapa(vec3 n,float e){ vec3 a=abs(n); return texture2D(uMapa,(a.y>.6?gW.xz:a.x>a.z?gW.zy:gW.xy)*e); }
 vec3 relieve(vec3 n,vec4 m,float f){ vec2 q=(m.xy*2.-1.)*f; vec3 a=abs(n); return normalize(n+(a.y>.6?vec3(q.x,0.,q.y):a.x>a.z?vec3(0.,q.y,q.x):vec3(q.x,q.y,0.))); }
-/* la sombra del sol: cinco miradas alrededor; entre más regadas, más blando el borde */
-float solea(vec3 n){ if(uLujo<.5||gHay<.5||uSolP.y<=0.) return 1.; vec3 q=(uSolM*vec4(gW+n*uSolP.y*uSolP.x*3.2,1.)).xyz; vec2 b=abs(q.xy-.5); float bo=max(b.x,b.y); if(bo>.495||q.z>1.) return 1.; float g=azar2(floor(gl_FragCoord.xy))*6.283, s=step(q.z,texture2D(uSolT,q.xy).x); for(int i=0;i<4;i++){ float t=g+float(i)*1.571; s+=step(q.z,texture2D(uSolT,q.xy+vec2(cos(t),sin(t))*uSolP.x*1.9).x); } return mix(s*.2,1.,smoothstep(.4,.495,bo)); }
+/* la sombra del sol: de tres a cinco miradas alrededor; entre más regadas, más blando el borde */
+float solea(vec3 n){ if(uLujo<.5||gHay<.5||uSolP.y<=0.) return 1.; vec3 q=(uSolM*vec4(gW+n*uSolP.y*uSolP.x*3.2,1.)).xyz; vec2 b=abs(q.xy-.5); float bo=max(b.x,b.y); if(bo>.495||q.z>1.) return 1.; float g=azar2(floor(gl_FragCoord.xy))*6.283, s=step(q.z,texture2D(uSolT,q.xy).x), n1=3.; vec2 o=vec2(cos(g),sin(g))*uSolP.x*1.9; s+=step(q.z,texture2D(uSolT,q.xy+o).x)+step(q.z,texture2D(uSolT,q.xy-o).x); if(uLujo>1.5){ o=vec2(-o.y,o.x); s+=step(q.z,texture2D(uSolT,q.xy+o).x)+step(q.z,texture2D(uSolT,q.xy-o).x); n1=5.; } return mix(s/n1,1.,smoothstep(.4,.495,bo)); }
 /* el cielo de verdad como luz: se lee la panorámica en esa dirección, más borrosa mientras más áspero */
 vec2 enCielo(vec3 d){ return vec2(atan(d.x,-d.z)*.1591549+.5,sqrt(clamp(d.y,0.,1.))); }
 vec3 entorno(vec3 d,float asp){ vec3 c=textureLod(uCieloT,enCielo(d),1.+asp*6.).rgb; c*=c*4.; return mix(mix(uNiebla,uSombra,.6)*.5,c,smoothstep(-.16,.05,d.y)); }
@@ -55,27 +55,29 @@ vec3 entorno(vec3 d,float asp){ vec3 c=textureLod(uCieloT,enCielo(d),1.+asp*6.).
 float faro(vec3 w){ if(uFaro.w<=0.) return 0.; vec3 L=w-uFaro.xyz; float d=length(L); return uFaro.w*smoothstep(.87,.985,dot(L/max(d,.01),uFaroD))*exp(-d*.026)*smoothstep(.5,4.,d); }
 /* el brillo según lo áspero, la luz de borde y la hoja que deja pasar el sol */
 vec3 cuerpo(vec3 c,vec3 base,vec3 n,float asp,float so){ if(gHay<.5) return c; c+=base*vec3(1.,.9,.72)*faro(gW)*1.25*(.35+.65*max(0.,-dot(n,uFaroD)+n.y)); if(uLujo<.5) return c; vec3 V=cameraPosition-gW; float d=length(V); V/=d; float nv=max(dot(n,V),0.), ce=smoothstep(130.,24.,d);
+  if(ce>0.){   /* de lejos no se nota: no se calcula */
   /* el lóbulo del astro (GGX), que crece de refilón (Fresnel), y el cielo reflejado según lo áspero y lo metálico */
   vec3 H=normalize(V+uSol); float a=max(asp*asp,.02), nh=max(dot(n,H),0.), q=nh*nh*(a*a-1.)+1., D=min(a*a/(3.1416*q*q),9.), f0=mix(.04,.75,gMetal), F=f0+max(1.-asp-f0,0.)*pow(1.-nv,5.);
-  c+=mix(uLuz,uLuz*base*1.4,gMetal)*D*F*max(dot(n,uSol),0.)*so*ce*(1.-uNoche*.45); float re=clamp(F*(1.-asp*.82)+gMetal*.62,0.,.92)*ce; if(re>.03) c=mix(c,entorno(reflect(-V,n),asp)*mix(vec3(1.),base*1.35+.08,gMetal),re);   /* lo mate no refleja: no se busca */
+  c+=mix(uLuz,uLuz*base*1.4,gMetal)*D*F*max(dot(n,uSol),0.)*so*ce*(1.-uNoche*.45); float um=uLujo<1.5?.1:.05, re=max(clamp(F*(1.-asp*.82)+gMetal*.62,0.,.92)*ce-um,0.)*(1.+um); if(re>0.) c=mix(c,entorno(reflect(-V,n),asp)*mix(vec3(1.),base*1.35+.08,gMetal),re);   /* lo mate no refleja: no se busca */
   c+=mix(uNiebla,uLuz,.5)*pow(1.-nv,3.)*step(abs(n.y),.8)*(.08+.15*so)*ce*(1.-gLata*.6);
+  float gr=base.g/max(base.r,.01), bg=base.b/max(base.g,.01); if(gr>.56&&gr<.71&&bg>.64&&bg<.78&&base.r>.4){ float nl=dot(n,uSol); c+=base*vec3(.62,.2,.1)*smoothstep(-.6,.1,nl)*smoothstep(.75,.05,nl)*(.5+.5*so); } }
   /* lo que deja pasar la luz: la hoja se prende a contraluz, y en la piel el rojo se corre más allá del borde de la sombra */
   float hoja=smoothstep(.0,.09,base.g-max(base.r*1.06,base.b*1.04)); if(hoja>0.) c+=base*vec3(1.25,1.2,.35)*hoja*uLuz*pow(max(dot(-V,uSol),0.),2.)*(.35+.5*so)*(1.-uNoche*.6);
-  float gr=base.g/max(base.r,.01), bg=base.b/max(base.g,.01), piel=step(.56,gr)*step(gr,.71)*step(.64,bg)*step(bg,.78)*step(.4,base.r), nl=dot(n,uSol); c+=base*vec3(.62,.2,.1)*piel*smoothstep(-.6,.1,nl)*smoothstep(.75,.05,nl)*(.5+.5*so); return c; }
+  return c; }
 vec3 iluminar(vec3 base,vec3 n,float extra){
-  float asp=.7, so=1.; if(uLujo>.5&&gHay>.5){ float d=distance(gW,cameraPosition); vec4 m=mapa(n,.21); float ce=smoothstep(70.,14.,d); asp=mix(.7,m.b*.7+.3,ce); so=solea(n); ce*=1.-gLata; asp=mix(asp,gAsp,gLata); base*=1.+(m.a-.5)*.3*ce; n=relieve(n,m,.34*ce); }
+  float asp=.7, so=1.; if(uLujo>.5&&gHay>.5){ float d=distance(gW,cameraPosition); float ce=smoothstep(70.,14.,d)*(1.-gLata); so=solea(n); if(ce>0.){ vec4 m=mapa(n,.21); asp=mix(.7,m.b*.7+.3,ce); base*=1.+(m.a-.5)*.3*ce; n=relieve(n,m,.34*ce); } asp=mix(asp,gAsp,gLata); }
   float l=dot(n,uSol)*.5+.5+extra; float osc=clamp((.66-l)*2.4,0.,1.2); osc=max(osc,(1.-so)*.74);
   vec3 cla=base*uLuz*(1.+uDestello*.8), som=mix(base*uSombra*1.55,uSombra*lum(base),.28);
   return cuerpo(mix(cla,som,trama(osc,uTrama)*uFuerza+step(1.,osc)*(1.-uFuerza)*.6),base,n,asp,so);
 }
 /* el piso: la sombra pareja, con la gubia apenas insinuada, para que la vista se quede en la pista */
 vec3 iluminarPiso(vec3 base,vec3 n,float extra){
-  float asp=.75, so=1.; if(uLujo>.5&&gHay>.5){ float d=distance(gW,cameraPosition), ce=smoothstep(60.,8.,d); vec4 m=mapa(n,.33), g=mapa(n,1.7); asp=mix(.86,m.b*.3+.62,ce); so=solea(n); base*=1.+((m.a-.5)*.34+(g.a-.5)*.3*smoothstep(22.,5.,d))*ce; n=relieve(n,m,.26*ce); }
+  float asp=.75, so=1.; if(uLujo>.5&&gHay>.5){ float d=distance(gW,cameraPosition), ce=smoothstep(60.,8.,d); so=solea(n); if(ce>0.){ vec4 m=mapa(n,.33); asp=mix(.86,m.b*.3+.62,ce); base*=1.+((m.a-.5)*.34+(d<22.?(mapa(n,1.7).a-.5)*.3*smoothstep(22.,5.,d):0.))*ce; n=relieve(n,m,.26*ce); } else asp=.86; }
   float l=dot(n,uSol)*.5+.5+extra; float osc=clamp((.66-l)*2.4,0.,1.2); osc=max(osc,(1.-so)*.86); vec3 sp=mix(uSombra,vec3(lum(uSombra)),.42), cla=base*uLuz*(1.+uDestello*.8), som=mix(base*sp*1.6,sp*lum(base),.28);   /* la sombra del piso, menos morada que la de las paredes: el asfalto es gris */
   return cuerpo(mix(cla,som,min(1.,osc)*uFuerza*mix(.62,1.,trama(osc,uTrama*1.6)*.45)+step(1.,osc)*(1.-uFuerza)*.6),base,n,asp,so);
 }
 /* el aire: la distancia, y la bruma que se echa en lo bajo, se mueve despacio y se prende mirando al sol */
-vec3 aire(vec3 c,float d){ if(gHay>.5&&uBruma.x>0.){ vec3 V=(gW-cameraPosition)/max(d,1.); float h=exp(-max(gW.y-uBruma.y,0.)*.075), q=ruido(gW.xz*.012+vec2(uT*.05,uT*.02)); float b=uBruma.x*h*(.45+q)*(1.-exp(-max(d-14.,0.)*.0085)); c=mix(c,mix(uNiebla,uLuz,.12+.5*pow(max(dot(normalize(V),uSol),0.),5.)),min(b,.62)); }
+vec3 aire(vec3 c,float d){ if(gHay>.5&&uBruma.x>0.&&d>14.){ vec3 V=(gW-cameraPosition)/max(d,1.); float h=exp(-max(gW.y-uBruma.y,0.)*.075), q=ruido(gW.xz*.012+vec2(uT*.05,uT*.02)); float b=uBruma.x*h*(.45+q)*(1.-exp(-max(d-14.,0.)*.0085)); c=mix(c,mix(uNiebla,uLuz,.12+.5*pow(max(dot(normalize(V),uSol),0.),5.)),min(b,.62)); }
   /* el chorro de las luces dentro de la bruma: tres miradas a lo largo del rayo */
   if(gHay>.5&&uFaro.w>0.&&uLujo>1.5){ float f=0., g=azar2(floor(gl_FragCoord.xy)); vec3 V=gW-cameraPosition; float l=length(V), t=min(l,46.); V/=max(l,.01); for(int i=0;i<3;i++) f+=faro(cameraPosition+V*t*(float(i)+g)/3.); c+=vec3(1.,.84,.58)*f*(.05+uBruma.x*.2+uMojado*.1); }
   float k=smoothstep(uLejos*.28,uLejos,d); return mix(c,uNiebla,k*k*.96); }

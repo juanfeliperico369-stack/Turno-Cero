@@ -29,7 +29,7 @@ if (V) arrancar();
 
 function arrancar() {
   V.fijarClases(VEHICULOS); V.fijarCalidad(S.e.ajustes.calidad); V.camara = S.e.ajustes.camara;
-  J.calma = () => S.e.ajustes.calma ?? matchMedia('(prefers-reduced-motion: reduce)').matches; V.quietud = J.calma(); J.ponerAyuda = () => { if (J.C && J.modo !== 'demo') J.C.ayuda = AYUDA[S.e.ajustes.ayuda]; };
+  J.calma = () => S.e.ajustes.calma ?? matchMedia('(prefers-reduced-motion: reduce)').matches; V.quietud = J.calma(); J.ponerLetra = () => document.documentElement.toggleAttribute('data-letra', S.e.ajustes.letra); J.ponerLetra(); J.ponerAyuda = () => { if (J.C && J.modo !== 'demo') J.C.ayuda = AYUDA[S.e.ajustes.ayuda]; };
   const sonido = J.sonido = crearSonido(); sonido.volumen(S.e.ajustes.sonido, S.e.ajustes.musica);
   for (const q of ['pointerup', 'keydown']) addEventListener(q, () => sonido.prender(), { passive: true });
   const T = J.T = crearTablero($('hud'), { alPausar: pausar, alCamara: cambiarCamara, alPitar: pitar, ajustes: () => S.e.ajustes });

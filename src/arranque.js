@@ -6,6 +6,7 @@ import { pedirEntrada } from './textos.js';
 import { iniciar } from './escena.js';
 import { logo } from './juego/logo.js';
 document.getElementById('tituloPortada').innerHTML = logo(); traducirPagina();
+try { document.documentElement.toggleAttribute('data-letra', JSON.parse(localStorage.getItem('turnocero.carrera.v1') || '{}').ajustes?.letra === true); } catch { /* sin partida */ }
 
 const $ = id => document.getElementById(id);
 const POR_DEFECTO = new URL('./mundo/valle/', location.href);

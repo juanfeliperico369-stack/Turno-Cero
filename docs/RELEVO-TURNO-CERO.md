@@ -2,7 +2,7 @@
 
 ## 0. LO VIGENTE: la campaña de cien noches (léelo primero; manda sobre lo de abajo)
 
-**El juego está completo y se juega de principio a fin** (1.0.0): cien noches, diez temporadas, diez modos, 20 vehículos, 130 cosméticos, historia en viñetas y diez idiomas. El autor autorizó publicarla. Falta que la juegue y la oiga. La rama es `claude/elegant-curie-mmmpfk`.
+**El juego está completo y se juega de principio a fin** (1.0.1): cien noches, diez temporadas, diez modos, 20 vehículos, 130 cosméticos, historia en viñetas y diez idiomas. El autor autorizó publicarla. Falta que la juegue y la oiga. La rama es `claude/elegant-curie-mmmpfk`.
 
 ### El prompt para quien siga
 > Eres el Claude a cargo de **Turno Cero** (`juanfeliperico369-stack/Turno-Cero`). Lee `CLAUDE.md`, este § 0, `docs/PLAN-FASES.md` y `docs/LANZAMIENTO.md`. La campaña está completa: corrige lo que el autor diga al jugarla y sigue con lo que no esté **Completado** en la tabla. Comprueba con `node herramientas/revisar.mjs` y con las pruebas de abajo que toquen lo que cambies. Pocos mensajes, nada a medias, nadie sube directo a `main`.
@@ -26,7 +26,7 @@
 | Web, APK, Linux, Windows y macOS en `publicar.yml` | Completado: el ensayo del 25‑dic armó los cinco. El APK, Windows y macOS **no se han abierto en un aparato** |
 | Oírlo | Medido (nada mudo ni saturado); **nadie lo ha oído** |
 | 30 fps en un Android de gama media | **Sin medir en un teléfono.** El código gasta de 6 a 9 ms por cuadro con el procesador frenado 4 veces (`node herramientas/medir-cuadro.mjs 4 1 57`); falta la tarjeta gráfica. La nitidez y el detalle bajan solos, y la pausa muestra los fps |
-| Publicar | La 0.9.0 salió con el PR #11 (`v0.9.0-10`). La 0.9.1 arregla el carro invisible y suma el logo y el video. La 1.0.0 trae el dibujo nuevo y la auditoría. La web está en `gh-pages`, pero **falta que el autor active Pages** (Settings → Pages → rama `gh-pages`) |
+| Publicar | La 0.9.0 salió con el PR #11 (`v0.9.0-10`). La 0.9.1 arregla el carro invisible y suma el logo y el video. La 1.0.0 trae el dibujo nuevo y la auditoría; la 1.0.1 lo hace más liviano y suma «Letra grande». La web está en `gh-pages`, pero **falta que el autor active Pages** (Settings → Pages → rama `gh-pages`) |
 | El PR #12 (otra sesión, rama desde la 0.3.0) | Completado por piezas en la 0.9.1: entraron su logo dibujado y el video de la repetición. No entraron su elenco, letras, colores, ícono, final y mundo a tinta: son otro estilo y no se mezclan |
 | Pasar a un repositorio privado | En proceso: falta que el autor lo cree. El público queda con la web y las descargas |
 | La auditoría independiente (PR #14) | Completado: hallazgo por hallazgo en `docs/auditoria/RESPUESTA-2026-12-26.md`. Sus documentos entraron con esta rama |
@@ -83,7 +83,7 @@ Van todas al servicio de la tinta: la sombra se talla a gubia, no se difumina co
 | Etalonaje | `copia` en `ambiente.js`, aplicado en la hoja final | Por hora | Por hora |
 | Partículas | `flota` en `vista.js`: polvo, luciérnagas, hojas, arena, papelitos o chispas según el lugar | Sí | No |
 
-- **Cuánto se gasta** lo dice `lujo`: 0 nada · 1 relieve, sombra, bruma y borde · 2 además reflejo y resplandor · 3 además rincones y sombra fina. Calidad baja, normal y alta llegan hasta 0, 2 y 3; un teléfono arranca en 1 y sube si sobra tiempo. Si pasa de 27 ms por cuadro, `ajustar` baja el lujo antes que la nitidez, y al nivel que no aguantó no vuelve en esa sesión. Con «Menos movimiento» no hay barrido, sacudida, rayas ni relámpagos. En el nivel 2 la sombra y el espejo se turnan, uno por cuadro.
+- **Cuánto se gasta** lo dice `lujo`: 0 nada · 1 relieve, sombra, bruma y borde · 2 además reflejo y resplandor · 3 además rincones y sombra fina. Calidad baja, normal y alta llegan hasta 0, 2 y 3; un teléfono arranca en 1 y sube si sobra tiempo. Si pasa de 27 ms por cuadro, `ajustar` baja el lujo antes que la nitidez, y al nivel que no aguantó no vuelve en esa sesión. Con «Menos movimiento» no hay barrido, sacudida, rayas ni relámpagos. Contra la 0.9.1 cuesta lo mismo en el nivel 0, cerca de 8 % más en el 1 y 20 % más en el 2 (medido sin tarjeta gráfica). En el nivel 2 la sombra y el espejo se turnan, uno por cuadro.
 - **Para mirar un nivel fijo:** `node herramientas/ver-noches.mjs <carpeta> 33:0:5 --lujo 3`. Solo sirve en el servidor de pruebas.
 - **Lo que no debe pasar:** un material nuevo de la campaña que no llame `tapa(vW)` o `aqui(vW)` se queda sin sombra ni bruma.
 

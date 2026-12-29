@@ -1,12 +1,13 @@
 /* Turno Cero · herramientas/humo-pantallas.mjs — gira el teléfono: recorre los menús, el garaje, las carreras (carro, avión y piques),
    la pausa y el mundo abierto en vertical y en horizontal, en celular pequeño, celular, tableta y computador. Falla si algo se sale,
    se corta, se monta sobre otra cosa o queda en menos de 44 px, o si al girar se pierde la carrera.
-   Uso: node herramientas/humo-pantallas.mjs [menus|carreras|mundo] [carpeta para las capturas] */
+   Uso: node herramientas/humo-pantallas.mjs [menus|carreras|mundo] [carpeta para las capturas] [--grande] [--lengua=de]
+   --grande: con «Letra grande» en los ajustes */
 import { join } from 'node:path';
 import { abrir, medir } from './servir.mjs';
-const [parte = 'todo', dir] = process.argv.slice(2), T = [[412, 860], [860, 412], [360, 640], [640, 360], [768, 1024], [1280, 720]], mal = [], visto = { prologo: 1, epilogo: 1 }, niveles = {}; for (let i = 0; i < 10; i++) visto['t' + i] = 1; for (let n = 1; n <= 80; n++) niveles[n] = { e: 1 + n % 3, t: 60 };
+const grande = process.argv.includes('--grande'), lengua = (process.argv.find(q => q.startsWith('--lengua=')) || '--lengua=es').slice(9), [parte = 'todo', dir] = process.argv.slice(2).filter(q => !q.startsWith('--')), T = [[412, 860], [860, 412], [360, 640], [640, 360], [768, 1024], [1280, 720]], mal = [], visto = { prologo: 1, epilogo: 1 }, niveles = {}; for (let i = 0; i < 10; i++) visto['t' + i] = 1; for (let n = 1; n <= 80; n++) niveles[n] = { e: 1 + n % 3, t: 60 };
 const { p, errores, url, cierra } = await abrir({ width: 412, height: 860 }), espera = ms => p.waitForTimeout(ms), estado = () => p.evaluate(() => window.TURNO_CERO.estado());
-await p.addInitScript(([visto, niveles]) => { if (!localStorage.getItem('turnocero.carrera.v1')) localStorage.setItem('turnocero.carrera.v1', JSON.stringify({ v: 1, paso: 81, lucas: 50000, xp: 9000, visto, niveles, ajustes: { calidad: 0, idioma: 'es' } })); }, [visto, niveles]);
+await p.addInitScript(([visto, niveles, letra, idioma]) => { if (!localStorage.getItem('turnocero.carrera.v1')) localStorage.setItem('turnocero.carrera.v1', JSON.stringify({ v: 1, paso: 81, lucas: 50000, xp: 9000, visto, niveles, ajustes: { calidad: 0, idioma, letra } })); }, [visto, niveles, grande, lengua]);
 const cruces = raiz => p.evaluate(raiz => {   /* lo que flota encima del juego: nada afuera, nada encima de otra cosa */
   const o = [], L = [...document.querySelectorAll(raiz)].map(e => { let v = e; while (v && v !== document.body) { const s = getComputedStyle(v); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.1) return null; v = v.parentElement; } return [e, e.getBoundingClientRect()]; }).filter(q => q && q[1].width > 2 && q[1].height > 2), n = e => (e.id ? '#' + e.id : '.' + (e.className || e.tagName)) + ' «' + (e.textContent || '').trim().slice(0, 14) + '»';
   for (const [e, c] of L) if (c.left < -1 || c.top < -1 || c.right > innerWidth + 1 || c.bottom > innerHeight + 1) o.push('se sale ' + n(e));
