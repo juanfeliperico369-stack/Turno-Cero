@@ -1,0 +1,11 @@
+Turno Cero
+Copyright © 2026 el autor de Turno Cero (juanfeliperico369-stack). Todos los derechos reservados.
+
+El código, los textos, la música, los dibujos, los nombres y los demás materiales propios de este repositorio se pueden leer y jugar,
+pero no se pueden copiar, modificar, distribuir ni usar en otros productos sin permiso escrito del titular.
+
+No cubre lo que es de otros y conserva su licencia:
+- three.js (motor/vendor/): MIT, © 2010-2024 three.js authors. El texto completo está en src/juego/licencias.js.
+- Las letras Alegreya Sans, Dela Gothic One, Pixelify Sans y Ranchers (src/fuentes/): SIL Open Font License 1.1, con su texto al lado.
+- Los datos del mapa (mundo/): © colaboradores de OpenStreetMap (ODbL), vía Overture Maps Foundation; Catastro de Medellín (datos
+  abiertos); relieve SRTM (NASA).

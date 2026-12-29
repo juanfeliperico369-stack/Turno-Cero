@@ -3,36 +3,34 @@
      (parce, qué boleta, ¡uy!) o «suave», a gusto, en la portada y en las opciones. No hay groserías fuertes.
    - pedirEntrada(): la portada antes de jugar. No pregunta la edad ni recoge ningún dato personal.
    - texto(clave, datos): la frase según el gusto, con {campos} reemplazados.
-   - Junto a un lugar de respeto, las frases son siempre sobrias y dicen el nombre del lugar ({lugar}). */
+*/
+import { tr, enEspanol } from './idiomas/mundo.js';
 const CLAVE_LENGUAJE = 'turnocero.lenguaje';
 const leer = k => { try { return globalThis.localStorage?.getItem(k) ?? null; } catch { return null; } };
 const escribir = (k, v) => { try { globalThis.localStorage?.setItem(k, v); return true; } catch { return false; } };
 
 export const lenguajeSuave = () => leer(CLAVE_LENGUAJE) === 'suave';
 export const fijarLenguaje = suave => escribir(CLAVE_LENGUAJE, suave ? 'suave' : 'calle');
-export const nombreLenguaje = () => (lenguajeSuave() ? 'Lenguaje: suave' : 'Lenguaje: de calle');
+export const nombreLenguaje = () => tr(lenguajeSuave() ? 'Lenguaje: suave' : 'Lenguaje: de calle');
 
 const FRASES = {
   choque: { calle: '¡Uy, qué totazo! Ojo con las paredes, parce.', suave: '¡Uy, qué golpe! Ojo con las paredes.' },
   frenaParaBajar: { calle: 'Frena primero, que así no se baja nadie.', suave: 'Frena primero para bajarte.' },
-  sinEspacio: { calle: 'No hay por dónde bajarse aquí: busque un hueco.', suave: 'No hay espacio para bajarte aquí.' },
-  subir: { calle: 'Arranque, que la loma no espera.', suave: 'Listo para arrancar.' },
-  llegaste: { calle: 'Llegó a {destino}. ¡Bien manejado, parce!', suave: 'Llegaste a {destino}.' },
-  respeto: { calle: '{lugar}: aquí se camina despacio.', suave: '{lugar}: aquí se camina despacio.' },
-  respetoVehiculo: { calle: '{lugar}: aquí se entra a pie.', suave: '{lugar}: aquí se entra a pie.' },
+  sinEspacio: { calle: 'No hay por dónde bajarse aquí: busca un hueco.', suave: 'No hay espacio para bajarte aquí.' },
+  subir: { calle: 'Arranca, que la loma no espera.', suave: 'Todo listo para arrancar.' },
+  llegaste: { calle: 'Llegaste a {destino}. ¡Bien manejado, parce!', suave: 'Llegaste a {destino}.' },
   borde: { calle: 'Hasta aquí llega el mapa por ahora: El Poblado y Las Palmas.', suave: 'Hasta aquí llega el mapa por ahora.' },
-  puenteCerrado: { calle: '{puente}: el paso a {orilla} está cerrado por obras. Toca dar la vuelta.', suave: '{puente}: el paso a {orilla} está cerrado. Da la vuelta.' },
   guardado: { calle: 'Guardado ✓', suave: 'Guardado ✓' },
-  persecucion: { calle: '¡Tránsito lo tiene en la mira!', suave: '¡Los agentes de tránsito te siguen!' },
-  persecucionAyuda: { calle: 'Piérdalos: que ningún agente lo vea', suave: 'Que ningún agente te vea por un rato' },
-  multa: { calle: 'Lo pararon. La multa se paga trabajando en el taller…', suave: 'Te pararon: la multa se paga en el taller.' },
-  escapaste: { calle: '¡Se les voló! +{puntos}', suave: '¡Los perdiste! +{puntos}' },
+  persecucion: { calle: '¡Tránsito te tiene en la mira!', suave: '¡Los agentes de tránsito te siguen!' },
+  persecucionAyuda: { calle: 'Piérdelos: que ningún agente te vea', suave: 'Que ningún agente te vea por un rato' },
+  multa: { calle: 'Te pararon. La multa se paga trabajando en el taller…', suave: 'Te pararon: la multa se paga en el taller.' },
+  escapaste: { calle: '¡Te les volaste! +{puntos}', suave: '¡Los perdiste! +{puntos}' },
 };
 /** La frase según el gusto del jugador, con {campos} reemplazados. */
 export function texto(clave, datos = {}) {
   const f = FRASES[clave];
   if (!f) return '';
-  return (lenguajeSuave() ? f.suave : f.calle).replace(/\{(\w+)\}/g, (_, k) => String(datos[k] ?? ''));
+  return (enEspanol && !lenguajeSuave() ? f.calle : tr(f.suave)).replace(/\{(\w+)\}/g, (_, k) => String(datos[k] ?? ''));
 }
 
 /** Muestra la portada y resuelve cuando el jugador toca «Jugar». */
@@ -45,6 +43,6 @@ export function pedirEntrada(doc = globalThis.document) {
     pintar();
     suave.onclick = () => { fijarLenguaje(!lenguajeSuave()); pintar(); };
     jugar.onclick = () => { portada.hidden = true; resolver(); };
-    portada.hidden = false; jugar.focus?.();
+    suave.hidden = !enEspanol; portada.hidden = false; jugar.focus?.();
   });
 }
