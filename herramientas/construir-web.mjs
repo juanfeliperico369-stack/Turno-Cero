@@ -28,7 +28,9 @@ cambia('<link rel="icon" href="src/icono.svg">', `<link rel="icon" href="${icono
 html = html.replace('<!doctype html>', () => '<!doctype html>\n<!-- Turno Cero ' + version + ' © 2026. Lleva three.js (MIT, © 2010-2024 three.js authors) y las letras Ranchers, Alegreya Sans, Dela Gothic One y Pixelify Sans (SIL OFL 1.1). -->');
 writeFileSync(join(salida, 'index.html'), html); writeFileSync(join(salida, '.turno-cero-generado'), '');
 if (!solo) {
-  for (const f of ['mundo.html', 'privacidad.html', 'src', 'motor', 'mundo', 'VERSION.json']) cpSync(join(raiz, f), join(salida, f), { recursive: true });
+  /* del motor y de src/ solo va lo que el mundo abierto carga de verdad (y el trabajador que arma los sectores) */
+  const { metafile } = await build({ absWorkingDir: raiz, entryPoints: ['src/arranque.js', 'motor/src/mundo/trabajador-sectores.js'], bundle: true, write: false, metafile: true, outdir: 'x', format: 'esm', logLevel: 'error' }), usados = Object.keys(metafile.inputs);
+  for (const f of ['mundo.html', 'privacidad.html', 'mundo', 'VERSION.json', 'LICENSE', 'src/fuentes', 'src/icono.svg', 'src/web/icono-512.png', ...usados]) cpSync(join(raiz, f), join(salida, f), { recursive: true });
   if (edicion === 'web') { for (const f of ['app.webmanifest', 'icono-512.png']) cpSync(join(raiz, 'src/web', f), join(salida, f)); writeFileSync(join(salida, 'sw.js'), lee('src/web/sw.js').replace('VERSION', version + '-' + html.length)); writeFileSync(join(salida, '.nojekyll'), ''); }
 }
 console.log(`✓ Turno Cero ${version} (${edicion}${solo ? ', un solo archivo' : ''}) en ${salida}: la campaña pesa ${(html.length / 1024).toFixed(0)} KB`);

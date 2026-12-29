@@ -9,6 +9,7 @@
    - la primera vez se arranca en el carro propio, en el Parque El Poblado: manejar se siente bien desde el primer segundo;
    - la persecución con los agentes de tránsito (persecucion.js), de habilidad y sin armas.
    Este archivo no sabe nada de Run City: nada de Turno Cero entra a los juegos de la familia. */
+import { tr, enEspanol } from './idiomas/mundo.js';
 import * as THREE from '../motor/src/render/three.js';
 import { MundoSectores } from '../motor/src/mundo/sectores-3d.js';
 import { normalizarIndice } from '../motor/src/mundo/sector-formato.js';
@@ -284,7 +285,7 @@ export async function iniciar({ datos }) {
   /* ---- los controles ---- */
   const ajustes = ajustesControl({ clave: 'turno-cero.controles' });
   let frenoTactil = false, correrTactil = false;
-  const controles = new Controles({ superficie: $('cv'), camara: cam, ajustes, alRecomendar: (r, aplicar) => avisar(r.texto, aplicar), alPulsar: codigo => {
+  const controles = new Controles({ superficie: $('cv'), camara: cam, ajustes, alRecomendar: (r, aplicar) => avisar(tr(r.texto), aplicar), alPulsar: codigo => {
     if (codigo === 'KeyP' || codigo === 'Escape') pausar();
     else if (pausa) return;
     else if (codigo === 'KeyF') subirBajar();
@@ -377,8 +378,8 @@ export async function iniciar({ datos }) {
      llegó (sin red: se vuelve a pedir solo cada 8 s y al volver la conexión) o datos que no se pueden armar */
   function fallaCarga(e) {
     const c = e.carga;
-    if (c?.fatal) return { tipo: 'cargador', texto: 'No se pudo cargar El Poblado: el cargador se detuvo. Toca Reintentar.' };
-    if (c?.faltantes?.some(id => c.fallos.includes(id))) return { tipo: 'red', texto: 'No se pudo cargar esta parte de El Poblado. Se vuelve a intentar sola; también puedes tocar Reintentar.' };
+    if (c?.fatal) return { tipo: 'cargador', texto: tr('No se pudo cargar El Poblado: el cargador se detuvo. Toca Reintentar.') };
+    if (c?.faltantes?.some(id => c.fallos.includes(id))) return { tipo: 'red', texto: tr('No se pudo cargar esta parte de El Poblado. Se vuelve a intentar sola; también puedes tocar Reintentar.') };
     return null;
   }
   /* jugable: todo lo pedido llegó y se armó. Un edificio o un tramo con datos dañados (errores u omisiones del motor) no
@@ -451,8 +452,8 @@ export async function iniciar({ datos }) {
     poner('barrio', $('barrio'), fijarTexto, barrios.en(estado.x, estado.z) || 'El Poblado');
     if (cuadros - calleEn > 15) { calleEn = cuadros; cercaDe = aPie(V) && listo ? cercano() : null; poner('calle', $('calle'), fijarTexto, calles.cercana(estado.x, estado.z, 14)?.via.nombre || ''); }
     const falla = fallaCarga(estadoMundo);
-    poner('vel', $('vel'), fijarTexto, listo ? `${Math.round(estado.velocidad * 3.6)} km/h · ${V.nombre}` : falla ? 'El Poblado no cargó' : 'Cargando El Poblado…');
-    poner('subir', $('subir'), (el, v) => { el.hidden = v === 'no'; el.textContent = v === 'bajar' ? 'Bajar' : 'Subir'; el.setAttribute('aria-label', v === 'bajar' ? 'Bajarse del vehículo' : 'Subirse al vehículo'); },
+    poner('vel', $('vel'), fijarTexto, listo ? `${Math.round(estado.velocidad * 3.6)} km/h · ${tr(V.nombre)}` : falla ? tr('El Poblado no cargó') : tr('Cargando El Poblado…'));
+    poner('subir', $('subir'), (el, v) => { el.hidden = v === 'no'; el.textContent = tr(v === 'bajar' ? 'Bajar' : 'Subir'); el.setAttribute('aria-label', tr(v === 'bajar' ? 'Bajarse del vehículo' : 'Subirse al vehículo')); },
       !listo ? 'no' : !aPie(V) ? 'bajar' : cercaDe ? 'subir' : 'no');
     poner('correr', $('correr'), (el, v) => { el.hidden = !v; }, listo && aPie(V) && !enRespeto);
     poner('freno', $('freno'), (el, v) => { el.hidden = !v; }, listo && !aPie(V));
@@ -466,7 +467,7 @@ export async function iniciar({ datos }) {
       poner('gpsTexto', $('gpsTexto'), fijarTexto, `${destino.nombre} · ${enCuadras(guia.restante)}`);
     }
     $('carga').hidden = listo || pausa;
-    poner('carga', $('cargaTexto'), (el, v) => { el.textContent = v; $('reintentar').hidden = !falla; }, listo ? '' : falla?.texto || 'Cargando El Poblado…');
+    poner('carga', $('cargaTexto'), (el, v) => { el.textContent = v; $('reintentar').hidden = !falla; }, listo ? '' : falla?.texto || tr('Cargando El Poblado…'));
     if (falla?.tipo !== 'red') reintentoEn = 0;
     else if (!reintentoEn) reintentoEn = performance.now() + 8000;
     else if (performance.now() > reintentoEn) { reintentoEn = performance.now() + 8000; mundo.cargador.reintentar(); }
@@ -477,13 +478,13 @@ export async function iniciar({ datos }) {
   function pausar(si = !pausa) {
     pausa = si; if (pausa) { bucle.pausar(); sonido.actualizar(0, conMotor(V)); if (listo) escribirPartida(); } else bucle.reanudar();
     controles.pausar(pausa); frenoTactil = correrTactil = false; anterior = { ...estado }; yAnterior = y;
-    $('pausa').setAttribute('aria-pressed', String(pausa)); $('pausa').textContent = pausa ? '▶' : '❚❚'; $('pausa').setAttribute('aria-label', pausa ? 'Seguir' : 'Pausa'); $('velo').hidden = !pausa;
+    $('pausa').setAttribute('aria-pressed', String(pausa)); $('pausa').textContent = pausa ? '▶' : '❚❚'; $('pausa').setAttribute('aria-label', tr(pausa ? 'Seguir' : 'Pausa')); $('velo').hidden = !pausa;
   }
   const escribirPartida = () => guardado.escribir({ mundo: MUNDO, x: estado.x, z: estado.z, rumbo: estado.rumbo, vehiculo: V.id, color: pintura, destino: destino?.id || null, recorrido });
   function guardar() {
     if (!listo) return false;
     const ok = escribirPartida();
-    $('guardar').textContent = ok ? (guardado.persistente ? texto('guardado') : 'Guardado (solo esta vez)') : 'No se pudo guardar'; return ok;
+    $('guardar').textContent = ok ? (guardado.persistente ? texto('guardado') : tr('Guardado (solo esta vez)')) : tr('No se pudo guardar'); return ok;
   }
   /* Reintentar: sin red, vuelve a pedir lo que falta sin recargar; si el cargador se cayó o los datos fallan, guarda dónde
      iba (si ya jugaba) y recarga */
@@ -518,16 +519,16 @@ export async function iniciar({ datos }) {
   $('quitarDestino').onclick = () => { fijarDestino(null); cerrarPaneles(); };
   if (!DESTINOS.length) $('destinos').hidden = true;
   $('guardar').onclick = guardar;
-  $('sonido').onclick = async () => { const on = await sonido.alternar(); $('sonido').textContent = on ? 'Sonido: activo' : 'Sonido: apagado'; $('sonido').setAttribute('aria-pressed', String(on)); };
+  $('sonido').onclick = async () => { const on = await sonido.alternar(); $('sonido').textContent = tr(on ? 'Sonido: activo' : 'Sonido: apagado'); $('sonido').setAttribute('aria-pressed', String(on)); };
   const cambiar = p => { ajustes.cambiar(p); controles.aplicarAjustes(); pintarOpciones(); };
   const NOMBRE_CALIDAD = { alta: 'alta', media: 'media', baja: 'baja' };
   function pintarOpciones() {
     const v = ajustes.valores;
-    $('oModo').textContent = 'Palanca: ' + v.palanca.modo; $('oLado').textContent = 'Mano: ' + v.palanca.lado;
-    $('oEsquema').textContent = 'Vehículo: ' + (NOMBRE_ESQUEMA[v.esquemaVehiculo] || v.esquemaVehiculo);
+    $('oModo').textContent = tr('Palanca: ' + v.palanca.modo); $('oLado').textContent = tr('Mano: ' + v.palanca.lado);
+    $('oEsquema').textContent = tr('Vehículo: ' + (NOMBRE_ESQUEMA[v.esquemaVehiculo] || v.esquemaVehiculo));
     $('oSeguir').setAttribute('aria-pressed', String(v.camara.seguirRumbo)); $('oMovimiento').setAttribute('aria-pressed', String(v.camara.menosMovimiento));
-    $('oCalidad').textContent = 'Calidad: ' + (calidadFija ? NOMBRE_CALIDAD[calidadFija] : 'automática');
-    $('oLenguaje').textContent = nombreLenguaje(); $('oLenguaje').setAttribute('aria-pressed', String(lenguajeSuave()));
+    $('oCalidad').textContent = tr('Calidad: ' + (calidadFija ? NOMBRE_CALIDAD[calidadFija] : 'automática'));
+    $('oLenguaje').hidden = !enEspanol; $('oLenguaje').textContent = nombreLenguaje(); $('oLenguaje').setAttribute('aria-pressed', String(lenguajeSuave()));
   }
   $('oModo').onclick = () => cambiar({ palanca: { modo: ajustes.valores.palanca.modo === 'fija' ? 'flotante' : 'fija' } });
   $('oLado').onclick = () => cambiar({ palanca: { lado: ajustes.valores.palanca.lado === 'izquierda' ? 'derecha' : 'izquierda' } });
@@ -535,7 +536,7 @@ export async function iniciar({ datos }) {
   $('oMas').onclick = () => cambiar({ palanca: { tamano: ajustes.valores.palanca.tamano + 0.1 } });
   $('oEsquema').onclick = () => {
     const e = ESQUEMAS[(ESQUEMAS.indexOf(ajustes.valores.esquemaVehiculo) + 1) % ESQUEMAS.length]; cambiar({ esquemaVehiculo: e });
-    if (e === 'avanza') avisar('Avanza solo: toca la mitad izquierda o la derecha para girar, y las dos para frenar.');
+    if (e === 'avanza') avisar(tr('Avanza solo: toca la mitad izquierda o la derecha para girar, y las dos para frenar.'));
   };
   $('oSeguir').onclick = () => cambiar({ camara: { seguirRumbo: !ajustes.valores.camara.seguirRumbo } });
   $('oMovimiento').onclick = () => cambiar({ camara: { menosMovimiento: !ajustes.valores.camara.menosMovimiento } });

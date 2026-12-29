@@ -23,7 +23,7 @@ export default {
   tipos: { vehiculo: 'Mezzi', color: 'Colori', acabado: 'Finiture', patron: 'Disegni', rin: 'Cerchi', neon: 'Neon', estela: 'Scie', pito: 'Clacson', tinta: 'Inchiostri', traje: 'Tute', voz: 'Onomatopee', marco: 'Cruscotti', placa: 'Targhe' },
   cosas: {
     vehiculo: 'Tinto|Panela|Arepa|Relámpago 82|Guayacán|Cóndor|Nocturno|Campero Cafetero|Chiva Loca|Colibrí|Orquídea|La Cero|Mensajera|Tábano|Cabra|Luciérnaga|Óvalo 88|Andina F|Gallinazo|Barranquero',
-    color: 'Mattone|Lampione al sodio|Nebbia|Guava|Pannocchia|Ruscello|Rosso ardito|Caffè verde|Zucchero di canna|Mezzanotte|Calce|Orchidea|Lulo|Asfalto|Mango verde|Bel cielo|Mora|Anice|Eliconia|Menta|Petrolio|Salina|Oro vecchio|Inchiostro puro',
+    color: 'Mattone|Lampione al sodio|Nebbia|Guava|Pannocchia|Ruscello|Rosso ardito|Piantagione|Zucchero di canna|Mezzanotte|Calce|Orchidea|Lulo|Asfalto|Mango verde|Bel cielo|Mora|Anice|Eliconia|Menta|Petrolio|Salina|Oro vecchio|Inchiostro puro',
     acabado: 'Lucido|Opaco|Metallizzato|Perlato|Ruggine|Cromato|Cangiante|Inchiostro vivo', patron: 'Striscia|Doppia striscia|Quadri|Fiamme|Fulmine|Retino|Gerla di fiori|Curve di livello|Gradini|Metà|Artiglio|Mattoni|Onda radio|Schizzo|Rete|Arte chiva|Marea|Stellato|Scacchi|Cicatrice',
     rin: 'Coppe|Cinque razze|Stella|Turbina|Disco|Verricello|Fiore|Sega|Raggi|Cometa', neon: 'Ambra|Ciano|Fucsia|Lime|Rosso|Viola|Bianco|Arcobaleno', estela: 'Azzurro gas|Fuoco|Fumo|Petali|Scintille|Monete|Calamaio|Verde neon|Alba|Fantasma', pito: 'Classico|Da chiva|Da treno|Papera|Serenata|Laser',
     tinta: 'Noir|Fanzine|Progetto|Seppia|Neon noir|Acquerello|Incisione|Otto bit|Negativo|Dorata', traje: 'Tuta da officina|Cuoio vecchio|Il giubbotto di mamma|Impermeabile|Ruana|Da lega|Da formula|Aviatrice|Da festival|Notturna|Da campionato|Zero', voz: 'Di quartiere|Radio pirata|Da telenovela|Robotica|Silenziosa', marco: 'Manifesto|Tassista|Sala giochi|Cabina|Hangar|Festival|Minimo', placa: 'LOM 001|VDA 094|PAR 53|TAT 0|PAL 117|LLU 404|CAL 040|UNO 111|CIE 747|TC 000',
@@ -49,7 +49,7 @@ A Firmai il debito perché non demolissero la collina. Ho corso per loro dieci a
 C E perché non sei tornata?
 A Perché il contratto diceva che sarei stata libera solo se mi batteva qualcuno di casa mia. E doveva essere vero.
 L Questa… questa è una clausola simbolica.
-R È una clausola firmata, dottore. Il debito fa zero.
+R È una clausola firmata, dottore. Il debito di Abril e quello di questa officina erano lo stesso. Fa zero.
 T Qui Radio Turno, per tutta la collina: FA ZERO!
 K Da quella notte l’officina apre a mezzanotte. Turno uno.
 A Ancora una?
@@ -126,7 +126,7 @@ Progetti rubati|R Entra, prendi la cartella ed esci. Tre guardie e molte telecam
 Il turbo|L Máximo, se perde la sostituiamo.|X Tua madre lasciò questo nel mio armadietto. Diceva: “Per il giorno in cui vorrai correre per piacere”.|X Oggi ho corso per piacere. Mi dimetto.
 Primo volo|N Piedi fermi, mani morbide. Gli anelli sono per non farti annoiare.|C E il freno?|N Il freno, dice! Oh, che tenerezza.
 Sopra le nuvole|N Quassù è sempre giorno, se sali abbastanza.|T Non vi sento bene, credo di aver finito l’antenna.|N L’atterraggio è tuo. L’aereo ha aiutato.
-Palloni di dicembre|N La valle lancia mille palloni la stessa notte. Belli. E testardi.|C Li schivo o li saluto?|N Tutte e due le cose. Molto bene.
+Aquiloni d’agosto|N La valle lancia mille aquiloni lo stesso pomeriggio. Belli. E testardi.|C Li schivo o li saluto?|N Tutte e due le cose. Molto bene.
 Auto contro aereo|N Tu per la strada, io sopra. Il primo alla testata della pista.|I Scommetto sull’auto.|N A mia difesa, c’era vento.
 Tra le pareti|N Il canyon è largo esattamente quanto un errore.|F Salutate la telecamera! C’è una telecamera!|N Neanche un rametto sulle ali. Mi fai paura.
 Ago e filo|N Tua madre lo faceva a occhi chiusi. È una bugia, ma la raccontava così bene.|C Io li lascio aperti.|N Ridete uguale. Alla fine, tutti e due.
@@ -139,7 +139,7 @@ Porte chiuse|P Stavolta non sono io. Sono dei loro. Corra.|C Mi sta aiutando?|P 
 Senza frequenza|C Perché, Tato?|T Mi hanno promesso il palco grande… Corri contro di me. Se vinco, mi perdono da solo.|T Ho perso. So dove tengono i pezzi.
 Segnale pirata|T Dirò la verità su tutte le radio insieme. Mi serve che sposti l’antenna.|G Noi portiamo il cavo!|T Collina, qui Tato. Sono stato io. Mai più.
 Risalire|I Dalla collina nessuno scende da solo. E nessuno sale da solo.|C Pensavo fossimo rivali.|I Lo siamo. Per questo sono venuta.
-Il magazzino|K Sei guardie, sette rampe, nove pezzi.|R L’inventario dice che sono nostri.|R Inventario aggiornato.
+Il magazzino|K Sei guardie, sette rampe, otto pezzi.|R L’inventario dice che sono nostri.|R Inventario aggiornato.
 Cortina di fumo|F Qualcuno ha chiesto DRAMMA?|B Ho portato i fiori, per ogni evenienza.|F Nessuno ha visto uscire il camion! Nessuno ha visto NIENTE!
 Tutta l’autorità|P Quattro pattuglie a noleggio. Quella non è polizia, non è niente.|T Per la trasversale, con la pioggia e a luci spente, come ai vecchi tempi!|P Signori del noleggio: documenti, prego.
 Nessuno dorme|K Quella notte tutta la collina scese in autostrada.|Z Perfino la chiva, tesoro! Perfino la chiva!|K I camion fecero inversione. Restavano dieci notti.

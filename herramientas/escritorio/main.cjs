@@ -11,7 +11,7 @@ app.whenReady().then(() => {
     return f.startsWith(RAIZ + path.sep) && u.host === 'turnocero' ? net.fetch(pathToFileURL(f).href) : new Response('', { status: 404 });
   });
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'windowMenu' }]) : null);
-  const v = new BrowserWindow({ width: 1280, height: 760, minWidth: 412, minHeight: 412, backgroundColor: '#17131c', title: 'Turno Cero', icon: path.join(RAIZ, "src/web/icono-512.png"), webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
+  const v = new BrowserWindow({ width: 1280, height: 760, minWidth: 412, minHeight: 412, backgroundColor: '#17131c', title: 'Turno Cero', icon: path.join(RAIZ, "src/web/icono-512.png"), webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } });
   v.webContents.on('before-input-event', (_, e) => { if (e.type === 'keyDown' && (e.key === 'F11' || (e.alt && e.key === 'Enter'))) v.setFullScreen(!v.isFullScreen()); });
   v.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   v.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(BASE)) e.preventDefault(); });

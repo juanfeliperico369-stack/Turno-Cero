@@ -23,7 +23,7 @@ export default {
   tipos: { vehiculo: 'Fahrzeuge', color: 'Farben', acabado: 'Lacke', patron: 'Muster', rin: 'Felgen', neon: 'Neon', estela: 'Spuren', pito: 'Hupen', tinta: 'Tuschen', traje: 'Anzüge', voz: 'Lautworte', marco: 'Anzeigen', placa: 'Kennzeichen' },
   cosas: {
     vehiculo: 'Tinto|Panela|Arepa|Relámpago 82|Guayacán|Cóndor|Nocturno|Campero Cafetero|Chiva Loca|Colibrí|Orquídea|La Cero|Mensajera|Tábano|Cabra|Luciérnaga|Óvalo 88|Andina F|Gallinazo|Barranquero',
-    color: 'Ziegel|Natriumlampe|Nebel|Guave|Maiskolben|Bach|Mutiges Rot|Kaffeefeld|Rohrzucker|Mitternacht|Kalk|Orchidee|Lulo|Asphalt|Grüne Mango|Heller Himmel|Brombeere|Anis|Helikonie|Minze|Erdöl|Saline|Altgold|Reine Tusche',
+    color: 'Ziegel|Natriumlampe|Nebel|Guave|Maiskolben|Bach|Knallrot|Kaffeefeld|Rohrzucker|Mitternacht|Kalk|Orchidee|Lulo|Asphalt|Grüne Mango|Heller Himmel|Brombeere|Anis|Helikonie|Minze|Petrol|Saline|Altgold|Reine Tusche',
     acabado: 'Glanz|Matt|Metallic|Perlmutt|Rost|Chrom|Schillernd|Lebende Tusche', patron: 'Streifen|Doppelstreifen|Karos|Flammen|Blitz|Raster|Blumenkiepe|Höhenlinien|Stufen|Hälften|Kralle|Ziegelwand|Funkwelle|Spritzer|Gitter|Chiva-Kunst|Gezeiten|Sterne|Schachbrett|Narbe',
     rin: 'Radkappen|Fünfspeichen|Stern|Turbine|Scheibe|Winde|Blume|Säge|Speichen|Komet', neon: 'Bernstein|Cyan|Fuchsia|Limette|Rot|Violett|Weiß|Regenbogen', estela: 'Gasblau|Feuer|Rauch|Blüten|Funken|Münzen|Tintenfass|Neongrün|Morgenrot|Phantom', pito: 'Klassisch|Chiva|Zug|Ente|Serenade|Laser',
     tinta: 'Noir|Fanzine|Blaupause|Sepia|Neon-Noir|Aquarell|Holzschnitt|Acht Bit|Negativ|Golden', traje: 'Blaumann|Altes Leder|Mamas Jacke|Regenmantel|Ruana|Liga|Formel|Fliegerin|Festival|Nacht|Meisterschaft|Null', voz: 'Aus dem Viertel|Piratenradio|Seifenoper|Roboter|Leise', marco: 'Plakat|Taxi|Spielhalle|Cockpit|Hangar|Festival|Minimal', placa: 'LOM 001|VDA 094|PAR 53|TAT 0|PAL 117|LLU 404|CAL 040|UNO 111|CIE 747|TC 000',
@@ -49,7 +49,7 @@ A Ich habe die Schuld unterschrieben, damit sie den Hügel nicht abreißen. Zehn
 C Und warum bist du nicht zurückgekommen?
 A Weil im Vertrag stand, dass ich erst frei bin, wenn mich jemand aus meinem Haus schlägt. Und zwar wirklich.
 L Das… das ist eine symbolische Klausel.
-R Es ist eine unterschriebene Klausel, Doktor. Die Schuld ist null.
+R Es ist eine unterschriebene Klausel, Doktor. Abrils Schuld und die dieser Werkstatt waren dieselbe. Sie ist null.
 T Hier ist Radio Turno, für den ganzen Hügel: NULL! ES SIND NULL!
 K Seit jener Nacht öffnet die Werkstatt um zwölf. Schicht eins.
 A Noch eine?
@@ -126,7 +126,7 @@ Gestohlene Pläne|R Rein, Mappe holen, raus. Drei Wachen und viele Kameras.|P Ic
 Der Turbo|L Máximo, wenn Sie verlieren, werden Sie ersetzt.|X Deine Mutter hat mir das in den Spind gelegt. „Für den Tag, an dem du aus Freude fahren willst“.|X Heute bin ich aus Freude gefahren. Ich kündige.
 Erster Flug|N Füße fest, Hände locker. Die Ringe sind da, damit dir nicht langweilig wird.|C Und die Bremse?|N Die Bremse, höre ich! Ach, wie niedlich.
 Über den Wolken|N Hier oben ist immer Tag, wenn man hoch genug steigt.|T Ich höre euch schlecht, mir ist wohl die Antenne ausgegangen.|N Gelandet bist du. Das Flugzeug hat geholfen.
-Dezemberballons|N Das Tal lässt in einer Nacht tausend Ballons steigen. Schön. Und stur.|C Weiche ich aus oder grüße ich?|N Beides. Gut gemacht.
+Augustdrachen|N Das Tal lässt an einem Nachmittag tausend Drachen steigen. Schön. Und stur.|C Weiche ich aus oder grüße ich?|N Beides. Gut gemacht.
 Wagen gegen Flugzeug|N Du auf der Straße, ich darüber. Wer zuerst am Pistenkopf ist.|I Ich setze auf den Wagen.|N Zu meiner Verteidigung: Es war windig.
 Zwischen Wänden|N Der Canyon ist genau so breit wie ein Fehler.|F Winkt in die Kamera! Da ist eine Kamera!|N Kein Zweig an den Flügeln. Du machst mir Angst.
 Nadel und Faden|N Deine Mutter hat das mit geschlossenen Augen gemacht. Stimmt nicht, aber sie hat es so schön erzählt.|C Ich lasse sie offen.|N Ihr lacht gleich. Am Schluss, alle beide.
@@ -139,7 +139,7 @@ Geschlossene Türen|P Diesmal bin ich es nicht. Die gehören zu denen. Fahren Si
 Ohne Frequenz|C Warum, Tato?|T Sie haben mir die große Bühne versprochen… Fahr gegen mich. Wenn ich gewinne, verzeih ich mir selbst.|T Verloren. Ich weiß, wo sie die Teile haben.
 Piratensignal|T Ich sage die Wahrheit auf allen Sendern gleichzeitig. Du musst die Antenne bewegen.|G Wir tragen das Kabel!|T Hügel, hier ist Tato. Ich war es. Nie wieder.
 Wieder hinauf|I Vom Hügel fährt keiner allein runter. Und auch keiner allein rauf.|C Ich dachte, wir wären Rivalen.|I Sind wir. Darum bin ich da.
-Das Lager|K Sechs Wachen, sieben Rampen, neun Teile.|R Laut Inventar gehören sie uns.|R Inventar aktualisiert.
+Das Lager|K Sechs Wachen, sieben Rampen, acht Teile.|R Laut Inventar gehören sie uns.|R Inventar aktualisiert.
 Rauchvorhang|F Hat jemand DRAMA bestellt?|B Ich habe Blumen dabei, für alle Fälle.|F Niemand hat den Lastwagen gesehen! Niemand hat IRGENDWAS gesehen!
 Die ganze Staatsgewalt|P Vier gemietete Streifen. Das ist keine Polizei, das ist gar nichts.|T Über die Querstraße, im Regen und ohne Licht, wie früher!|P Meine Herren von der Vermietung: die Papiere, bitte.
 Niemand schläft|K In jener Nacht kam der ganze Hügel auf die Autobahn herunter.|Z Sogar die Chiva, Schätzchen! Sogar die Chiva!|K Die Lastwagen kehrten um. Zehn Nächte blieben.

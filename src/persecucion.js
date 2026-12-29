@@ -9,6 +9,7 @@
      humo, y gira más cerrado; los golpes sacuden la cámara.
    Nada se pinta en el suelo: el derrape deja humo, no marcas. Sin insignias reales: los carros de los agentes son blancos,
    con una franja verde y una barra de luces ámbar, sin letreros. */
+import { tr, cifra } from './idiomas/mundo.js';
 import { moverArcade, perfilMovimiento } from '../motor/src/fisica/arcade.js';
 import { texto } from './textos.js';
 
@@ -41,7 +42,7 @@ color:#fff;text-shadow:0 3px 0 #000a,0 0 18px #000c;letter-spacing:.02em;width:m
   const hudB = document.createElement('div'); hudB.id = 'buscado'; hudB.hidden = true; hudB.setAttribute('role', 'status'); hudB.innerHTML = '<b></b><small></small>';
   const cartel = document.createElement('div'); cartel.id = 'cartel'; cartel.hidden = true; cartel.setAttribute('aria-live', 'assertive');
   document.body.append(hudB, cartel);
-  const bHuida = document.createElement('button'); bHuida.id = 'huida'; bHuida.hidden = true; bHuida.textContent = 'Persecución'; bHuida.setAttribute('aria-label', 'Empezar la persecución: los agentes de tránsito te siguen');
+  const bHuida = document.createElement('button'); bHuida.id = 'huida'; bHuida.hidden = true; bHuida.textContent = tr('Persecución'); bHuida.setAttribute('aria-label', tr('Empezar la persecución: los agentes de tránsito te siguen'));
   const bNitro = document.createElement('button'); bNitro.id = 'nitro'; bNitro.hidden = true; bNitro.innerHTML = 'Nitro<i></i>'; bNitro.setAttribute('aria-label', 'Nitro'); bNitro.setAttribute('aria-pressed', 'false');
   const acciones = document.querySelector('.acciones'); acciones?.prepend(bHuida, bNitro);
   let pedirHuida = false, pedirNitro = false;
@@ -158,11 +159,11 @@ color:#fff;text-shadow:0 3px 0 #000a,0 0 18px #000c;letter-spacing:.02em;width:m
     if (escapando >= meta) {
       const bono = Math.round(250 * nivel + tiempo * 4); puntos += bono; const total = Math.round(puntos);
       if (total > mejor) { mejor = total; try { localStorage.setItem(GUARDADO, String(mejor)); } catch { /* sin almacenamiento */ } }
-      mostrarCartel(texto('escapaste', { puntos: bono }), `puntos ${total.toLocaleString('es-CO')} · récord ${mejor.toLocaleString('es-CO')}`, 3.4); terminar(); return empuje;
+      mostrarCartel(texto('escapaste', { puntos: bono }), tr('{p} puntos · récord {r}', { p: cifra(total), r: cifra(mejor) }), 3.4); terminar(); return empuje;
     }
     /* te agarran: casi quieto con una patrulla a menos de 7 m durante 2,5 s */
     if (J.velocidad < 2 && dCerca < 7) atrapando += dt; else atrapando = Math.max(0, atrapando - dt);
-    if (atrapando > 2.5) { mostrarCartel(texto('multa'), `Aguantaste ${Math.round(tiempo)} s · récord ${mejor.toLocaleString('es-CO')}`, 3.4); terminar(); }
+    if (atrapando > 2.5) { mostrarCartel(texto('multa'), tr('Aguantaste {s} s · récord {r}', { s: Math.round(tiempo), r: cifra(mejor) }), 3.4); terminar(); }
     return empuje;
   }
 
@@ -222,7 +223,7 @@ color:#fff;text-shadow:0 3px 0 #000a,0 0 18px #000c;letter-spacing:.02em;width:m
       hudB.firstChild.textContent = '▲'.repeat(nivel) + '△'.repeat(5 - nivel);
       const meta = 6 + nivel * 1.2;
       hudB.lastChild.className = escapando > 0.5 ? 'huyendo' : '';
-      hudB.lastChild.textContent = escapando > 0.5 ? `Perdiéndolos… ${Math.max(0, Math.ceil(meta - escapando))} s` : `Persecución ${Math.floor(tiempo / 60)}:${String(Math.floor(tiempo % 60)).padStart(2, '0')} · ${Math.round(puntos).toLocaleString('es-CO')}`;
+      hudB.lastChild.textContent = escapando > 0.5 ? tr('Perdiéndolos… {s} s', { s: Math.max(0, Math.ceil(meta - escapando)) }) : `${tr('Persecución')} ${Math.floor(tiempo / 60)}:${String(Math.floor(tiempo % 60)).padStart(2, '0')} · ${cifra(puntos)}`;
     }
   }
   function interfaz(enVehiculo, listo) {

@@ -1,5 +1,6 @@
 /* Turno Cero · src/juego/pantallas.js — todo lo que se lee y se toca fuera de la carrera: portada, historia, antes de correr,
    resultado, las noches, garaje, tienda, ajustes, pausa, repetición y el anuncio de la casa. Los estilos: src/estilo.css. */
+import { LICENCIAS } from './licencias.js';
 import { NIVELES, TEMPORADAS, nivel } from './niveles.js';
 import { VEHICULOS, COSMETICOS, TIPOS, MEJORAS, NIVEL_MEJORA, APOYOS, cosa, claveDe, vehiculo, costoMejora } from './catalogo.js';
 import { TINTES } from './jefes.js';
@@ -208,7 +209,7 @@ export function crearPantallas(el, J) {
       son: v => { A.sonido = v / 100; J.sonido.volumen(A.sonido, A.musica); S.guardar(); }, mus: v => { A.musica = v / 100; J.sonido.volumen(A.sonido, A.musica); S.guardar(); },
       idioma: v => { A.idioma = v; S.guardar(); J.L = crearLengua(v); document.documentElement.lang = v; otra(); }, apodo: v => { S.e.apodo = v.replace(/[<>&"]/g, '').trim().slice(0, 12) || 'Cero'; S.guardar(); otra(); },
       saca: () => copia(true), trae: () => copia(false), borra: () => pregunta(t('borrarTxt'), () => { S.borrar(); P.portada(); }, otra),
-      creditos: () => pinta('creditos', `${cab(t('creditos'))}<div class="rol"><div class="lectura"><div class="caja"><h3>Turno Cero ${globalThis.TC_VERSION || ''}</h3><p>© 2026 Turno Cero. ${t('ficcion')}</p></div><div class="caja nota"><p>Motor City 6 · three.js (MIT) · Ranchers, Alegreya Sans, Dela Gothic One, Pixelify Sans (SIL OFL 1.1)</p><p>© OpenStreetMap contributors (ODbL), Overture Maps Foundation · SRTM (NASA)</p></div></div></div>`, { volver: otra2 }, otra2) }, fin);
+      creditos: () => pinta('creditos', `${cab(t('creditos'))}<div class="rol"><div class="lectura"><div class="caja"><h3>Turno Cero ${globalThis.TC_VERSION || ''}</h3><p>© 2026 Turno Cero. ${t('ficcion')}</p></div><div class="caja nota"><p>Motor City 6 · three.js (MIT) · Ranchers, Alegreya Sans, Dela Gothic One, Pixelify Sans (SIL OFL 1.1)</p><p>© OpenStreetMap contributors (ODbL), Overture Maps Foundation · Catastro de Medellín · SRTM (NASA)</p><details><summary>MIT · SIL OFL 1.1</summary><pre class="licencias">${esc(LICENCIAS)}</pre></details></div></div></div>`, { volver: otra2 }, otra2) }, fin);
     const otra2 = () => P.ajustes(fin);
     function copia(saca) {
       pinta('copia', `${cab(t(saca ? 'exportar' : 'importar'))}<div class="lectura"><p class="nota">${t('partidaTxt')}</p><textarea rows="9" ${saca ? 'readonly' : `placeholder="${t('pegar')}"`} aria-label="${t('partida')}" style="margin:10px 0">${saca ? esc(S.exportar()) : ''}</textarea>${saca ? `<div class="fila"><button class="fuerte" data-a="copia">${t('copiar')}</button>${nativo() ? '' : `<button data-a="baja">${t('archivo').replace(/^.*$/, '⭳ .json')}</button>`}</div>` : `<div class="fila"><button data-a="abre">${t('archivo')}</button><button class="fuerte" data-a="carga">${t('listo')}</button></div><input type="file" accept=".json,application/json" hidden data-c="arch">`}</div>`, {

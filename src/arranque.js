@@ -1,10 +1,11 @@
 /* Turno Cero · src/arranque.js — la entrada: primero la portada y después El Poblado.
    Los datos llegan por ?datos= (por defecto, el mundo de la T1 de este juego: turno-cero/mundo/valle/). Solo se aceptan
    del mismo sitio que la página. */
+import { traducirPagina } from './idiomas/mundo.js';
 import { pedirEntrada } from './textos.js';
 import { iniciar } from './escena.js';
 import { logo } from './juego/logo.js';
-document.getElementById('tituloPortada').innerHTML = logo();
+document.getElementById('tituloPortada').innerHTML = logo(); traducirPagina();
 
 const $ = id => document.getElementById(id);
 const POR_DEFECTO = new URL('./mundo/valle/', location.href);
