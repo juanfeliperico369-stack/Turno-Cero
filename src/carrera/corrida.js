@@ -68,16 +68,17 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
     }
   }
   if (modo === 'aros') for (let s = 260, q = 0; s < p.largo - 120; s += 150 + r() * 60, q++) cosas.push({ tipo: 'aro', s, d: (r() * 2 - 1) * p.medio * 0.55, alt: 8 + r() * 24, hecho: 0 });
-  if (modo === 'esquivar') for (let s = 220; s < p.largo - 60; s += nivel.cada || 42) cosas.push({ tipo: r() < 0.45 ? 'globo' : r() < 0.6 ? 'dron' : 'fuego', s, d: (r() * 2 - 1) * p.medio * 0.7, alt: 6 + r() * 26, hecho: 0, fase: r() * 6.28 });
+  /* uno de cada tres va en el centro del corredor, a la altura de crucero: volar derecho sin tocar nada no gana */
+  if (modo === 'esquivar') for (let s = 220, q = 0; s < p.largo - 60; s += nivel.cada || 42, q++) cosas.push({ tipo: r() < 0.45 ? 'cometa' : r() < 0.6 ? 'dron' : 'fuego', s, d: q % 3 === 1 ? (r() * 2 - 1) * 1.2 : (r() * 2 - 1) * p.medio * 0.7, alt: q % 3 === 1 ? 12.5 + r() * 3 : 6 + r() * 26, hecho: 0, fase: r() * 6.28 });
   /* las carreras del aire también tienen qué esquivar, y aros que cargan el nitro: volar derecho no gana */
-  if (vuela && modo !== 'aros' && modo !== 'esquivar') for (let s = 240, q = 0; s < p.largo - 80; s += 62 + r() * 24, q++) cosas.push(q % 4 === 3 ? { tipo: 'aro', s, d: (r() * 2 - 1) * p.medio * 0.5, alt: 8 + r() * 22, hecho: 0 } : { tipo: r() < 0.7 ? 'globo' : 'dron', s, d: (r() * 2 - 1) * p.medio * 0.24, alt: 11 + r() * 7, hecho: 0, fase: r() * 6.28 });
+  if (vuela && modo !== 'aros' && modo !== 'esquivar') for (let s = 240, q = 0; s < p.largo - 80; s += 62 + r() * 24, q++) cosas.push(q % 4 === 3 ? { tipo: 'aro', s, d: (r() * 2 - 1) * p.medio * 0.5, alt: 8 + r() * 22, hecho: 0 } : { tipo: r() < 0.7 ? 'cometa' : 'dron', s, d: q % 4 === 1 ? (r() * 2 - 1) * 1.2 : (r() * 2 - 1) * p.medio * 0.24, alt: q % 4 === 1 ? 12.5 + r() * 3 : 11 + r() * 7, hecho: 0, fase: r() * 6.28 });
   const aros = cosas.filter(q => q.tipo === 'aro').length;
 
   /* ---- las metas (1, 2 y 3 estrellas) ---- */
   let giroTotal = 0; for (let i = 0; i < p.n; i++) giroTotal += Math.abs(p.k[i]) * p.paso;   /* cuánto se dobla la pista, en radianes */
   const metas = nivel.metas || (() => {
     const t = ideal.tiempo * vueltas;
-    if (modo === 'crono') return [1.42, 1.27, 1.15].map(f => Math.round(t * f));
+    if (modo === 'crono') return [1.34, 1.22, 1.12].map(f => Math.round(t * f));
     if (modo === 'derrape') return [26, 75, 160].map(f => Math.max(1, Math.round(giroTotal * vueltas * f * (nivel.exige || 1) / 100)) * 100);
     if (modo === 'aros') return [0.5, 0.72, 0.92].map(f => Math.max(1, Math.round(aros * f)));
     if (modo === 'trafico') return [0, 4, 9];
@@ -136,7 +137,9 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
     const wmax = Math.min(A.giro * v / (v + 7), agarre * Math.max(0.6, m.agarre) / Math.max(v, 7)) * m.giro;
     let w = -j.giro * wmax;
     const err = angulo(enPista(p, L.s + v * 0.35, 0, mira).h - j.h), libre = man.derrapando ? 0.25 : 1;
-    w += ayuda * libre * (limitar(L.k * v, -wmax, wmax) * 0.55 + err * (1 - Math.abs(j.giro)) * 1.5);
+    /* la ayuda acompaña a quien maneja, no maneja sola: si el volante lleva 1,5 s sin tocarse se va apagando, y a los 3 s ya no está */
+    j.sinManos = Math.abs(giro) > 0.05 ? 0 : (j.sinManos || 0) + dt; const manos = limitar(1 - (j.sinManos - 1.5) / 1.5, 0, 1);
+    w += ayuda * libre * manos * (limitar(L.k * v, -wmax, wmax) * 0.55 + err * (1 - Math.abs(j.giro)) * 1.5);
     j.w = w; j.h = angulo(j.h + w * dt);
     const cede = (man.derrapando ? 2.1 : mezcla(5, 11, limitar(suelo * agarre / 20 - 0.2, 0, 1))) * (fuera ? 0.7 : 1);
     j.c = angulo(j.c + limitar(angulo(j.h - j.c), -1, 1) * Math.min(1, cede * dt));
@@ -148,8 +151,8 @@ export function crearCorrida({ nivel, auto, mejoras = {}, ayuda = 1, semilla = n
       const sg = Math.sign(L.d), rel = angulo(j.c - L.h), vn = Math.abs(Math.sin(rel)) * j.v;
       const q = enPista(p, L.s, sg * limite, mira); j.x = q.x; j.z = q.z; L.d = sg * limite;
       if (-Math.sin(rel) * sg > 0) {   /* iba hacia el muro (la derecha es rumbo que baja) */
-        if (vn > 5 && j.inmune <= 0) { j.golpes++; j.inmune = 0.7; ev('choque', vn); perderCombo(); j.v *= 0.74; }
-        j.v *= 1 - Math.min(0.5, vn / 30); const al = L.h - sg * -0.03; j.c = al; j.h = al + angulo(j.h - al) * 0.3;
+        if (vn > 4 && j.inmune <= 0) { j.golpes++; j.inmune = 0.7; ev('choque', vn); perderCombo(); j.v *= 0.66; }
+        j.v *= 1 - Math.min(0.55, vn / 24); const al = L.h - sg * -0.03; j.c = al; j.h = al + angulo(j.h - al) * 0.3;
       }
     }
     j.i = L.i; j.d = L.d; j.k = L.k; j.y = L.y; j.pend = L.pendiente; avanzar(j, L.s);
