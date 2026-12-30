@@ -3,8 +3,9 @@
    jugador avanza y se rehace si se sale. Dice la distancia en cuadras: en Medellín una cuadra mide unos
    80 m. Nada se pinta en el suelo (pedido del autor): la ruta se muestra con una flecha en la
    interfaz. Por ahora no mira el sentido de las vías: eso llega con el tránsito de un solo sentido (Eón). */
+import { tr } from './idiomas/mundo.js';
 export const CUADRA_M = 80;
-const PEATONAL_POR_DEFECTO = 3;   // en la red de Manhattan; la del valle lo dice en red.tipos
+const PEATONAL_POR_DEFECTO = 3;   // de respaldo: la red del valle lo dice en red.tipos
 
 /* un montículo binario de [prioridad, nodo], para el A* */
 class Monticulo {
@@ -113,5 +114,5 @@ export function enCuadras(m) {
   if (!Number.isFinite(m)) return '';
   if (m < CUADRA_M * 0.75) return `a ${Math.max(5, Math.round(m / 5) * 5)} m`;
   const c = Math.max(1, Math.round(m / CUADRA_M));
-  return c === 1 ? 'a 1 cuadra' : `a ${c} cuadras`;
+  return c === 1 ? tr('a 1 cuadra') : tr('a {n} cuadras', { n: c });
 }

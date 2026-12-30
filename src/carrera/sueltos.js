@@ -4,9 +4,9 @@
 import { THREE, color as C } from './comic.js';
 import { enPista, ubicar, azar, limitar } from './pista.js';
 
-const G = 19, TIPOS = { conito: { alto: 0.33, r: 0.4, rebote: 0.45, liviano: 1 }, caneca: { alto: 0.45, r: 0.5, rebote: 0.3, liviano: 0.8 }, guacal: { alto: 0.28, r: 0.55, rebote: 0.25, liviano: 0.85 }, rimax: { alto: 0.45, r: 0.5, rebote: 0.4, liviano: 1.05 } };
-const POR = { ladera: ['guacal', 'rimax', 'caneca', 'rimax'], ciudad: ['caneca', 'conito', 'guacal'], viaducto: ['conito'], monte: ['conito', 'guacal'], flores: ['guacal', 'rimax'], tunel: ['conito'], canon: ['conito', 'caneca'], festival: ['rimax', 'caneca', 'conito'], estadio: ['conito'], desierto: ['conito', 'caneca'], granfestival: ['rimax', 'conito', 'caneca'] };
-const COLOR = { conito: ['#ff6a1f'], caneca: ['#2f6f5a', '#3a5a8a', '#4a4658'], guacal: ['#d0a060', '#b98a4a'], rimax: ['#f4f1e8', '#c4312d', '#2f6fae', '#2f8f5a'] };
+const G = 19, TIPOS = { conito: { alto: 0.33, r: 0.4, rebote: 0.45, liviano: 1 }, caneca: { alto: 0.45, r: 0.5, rebote: 0.3, liviano: 0.8 }, guacal: { alto: 0.28, r: 0.55, rebote: 0.25, liviano: 0.85 }, silla: { alto: 0.45, r: 0.5, rebote: 0.4, liviano: 1.05 } };
+const POR = { ladera: ['guacal', 'silla', 'caneca', 'silla'], ciudad: ['caneca', 'conito', 'guacal'], viaducto: ['conito'], monte: ['conito', 'guacal'], flores: ['guacal', 'silla'], tunel: ['conito'], canon: ['conito', 'caneca'], festival: ['silla', 'caneca', 'conito'], estadio: ['conito'], desierto: ['conito', 'caneca'], granfestival: ['silla', 'conito', 'caneca'] };
+const COLOR = { conito: ['#ff6a1f'], caneca: ['#2f6f5a', '#3a5a8a', '#4a4658'], guacal: ['#d0a060', '#b98a4a'], silla: ['#f4f1e8', '#c4312d', '#2f6fae', '#2f8f5a'] };
 
 export function crearSueltos(p, { limite, pieza, piso, solido, linea, calidad = 1 }) {
   const tipos = POR[p.bioma], grupo = new THREE.Group(), L = [], r = azar('sueltos-' + p.id); if (!tipos) return { grupo, paso: () => 0, reinicia() {}, libera() {} };
@@ -15,7 +15,7 @@ export function crearSueltos(p, { limite, pieza, piso, solido, linea, calidad = 
   /* van en montoncitos en la orilla, nunca en la línea de carrera, y más por fuera de las curvas */
   for (let s = 60; s < p.largo - 60; s += (34 + r() * 50) / [0.5, 1, 1.3][calidad]) {
     const q = enPista(p, s, 0, {}), l = Math.abs(q.k) > 0.006 ? Math.sign(q.k) : r() < 0.5 ? -1 : 1, t = tipos[Math.floor(r() * tipos.length)], n = 1 + Math.floor(r() * 3.4);
-    for (let i = 0; i < n; i++) { const a = enPista(p, s + i * (t === 'conito' ? 3.2 : 0.95), l * (limite - 0.15 - (t === 'conito' ? 0.2 : r() * 0.5)), {}); L.push({ t, x: a.x, y: a.y + TIPOS[t].alto, z: a.z, s: a.s, i: Math.round(s / p.paso), vx: 0, vy: 0, vz: 0, giro: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a.h + (t === 'rimax' ? l * -1.57 : 0) + (r() - 0.5) * 0.7), ex: 0, ey: 0, ez: 0, vivo: 0, c: COLOR[t][Math.floor(r() * COLOR[t].length)] }); }
+    for (let i = 0; i < n; i++) { const a = enPista(p, s + i * (t === 'conito' ? 3.2 : 0.95), l * (limite - 0.15 - (t === 'conito' ? 0.2 : r() * 0.5)), {}); L.push({ t, x: a.x, y: a.y + TIPOS[t].alto, z: a.z, s: a.s, i: Math.round(s / p.paso), vx: 0, vy: 0, vz: 0, giro: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a.h + (t === 'silla' ? l * -1.57 : 0) + (r() - 0.5) * 0.7), ex: 0, ey: 0, ez: 0, vivo: 0, c: COLOR[t][Math.floor(r() * COLOR[t].length)] }); }
   }
   const mallas = {}, mt = new THREE.Matrix4(), v = new THREE.Vector3(), uno = new THREE.Vector3(1, 1, 1), q = new THREE.Quaternion(), eje = new THREE.Vector3(), pone = o => mallas[o.t].m.setMatrixAt(o.n, mt.compose(v.set(o.x, o.y, o.z), o.giro, uno));
   for (const t of new Set(L.map(o => o.t))) { const l = L.filter(o => o.t === t), g = pieza(t), m = new THREE.InstancedMesh(g, solido, l.length), k = new THREE.InstancedMesh(g, linea, l.length); k.instanceMatrix = m.instanceMatrix; m.frustumCulled = k.frustumCulled = false; mallas[t] = { m, k }; l.forEach((o, n) => { o.n = n; m.setColorAt(n, C(o.c)); pone(o); }); grupo.add(m); if (calidad) grupo.add(k); }
@@ -27,7 +27,7 @@ export function crearSueltos(p, { limite, pieza, piso, solido, linea, calidad = 
   /** Un paso. autos: [jugador, …rivales]. Devuelve la fuerza del golpe del jugador (0 si no le pegó a nada). */
   function paso(dt, autos) {
     let g = 0; dt = Math.min(dt, 0.05);
-    for (let w = 0; w < autos.length; w++) { const a = autos[w]; if (!(a.v > 2) || a.fuera) continue; const sh = Math.sin(a.h), ch = Math.cos(a.h); for (const o of L) { const dx = o.x - a.x, dz = o.z - a.z; if (dx > 5 || dx < -5 || dz > 5 || dz < -5 || o.vivo > 5.6 || Math.abs(o.y - a.y) > 2) continue; const al = dx * sh + dz * ch, la = -dx * ch + dz * sh, T = TIPOS[o.t]; if (Math.abs(al) < 2.2 + T.r && Math.abs(la) < 0.95 + T.r) { golpear(o, a, limitar(la, -1, 1), 1); if (!w) g = Math.max(g, a.v); } } }
+    for (let w = 0; w < autos.length; w++) { const a = autos[w]; if (!(a.v > 2) || a.eliminado) continue; const sh = Math.sin(a.h), ch = Math.cos(a.h); for (const o of L) { const dx = o.x - a.x, dz = o.z - a.z; if (dx > 5 || dx < -5 || dz > 5 || dz < -5 || o.vivo > 5.6 || Math.abs(o.y - a.y) > 2) continue; const al = dx * sh + dz * ch, la = -dx * ch + dz * sh, T = TIPOS[o.t]; if (Math.abs(al) < 2.2 + T.r && Math.abs(la) < 0.95 + T.r) { golpear(o, a, limitar(la, -1, 1), 1); if (!w) g = Math.max(g, a.v); } } }
     for (const o of vivos) {
       const T = TIPOS[o.t]; o.vivo -= dt; o.vy -= G * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; ubicar(p, o.x, o.z, o.i, aqui); o.i = aqui.i; if (Math.abs(aqui.d) > pared) { const l = Math.sign(aqui.d), h = aqui.h, e = enPista(p, aqui.s, l * pared, {}), w = (-o.vx * Math.cos(h) + o.vz * Math.sin(h)) * l; o.x = e.x; o.z = e.z; if (w > 0) { o.vx += Math.cos(h) * l * w * 1.35; o.vz -= Math.sin(h) * l * w * 1.35; o.ey *= -1; } }
       const suelo = (Math.abs(aqui.d) < limite + 1.8 ? aqui.y + 0.04 : piso(o.x, o.z)) + T.alto * 0.72;

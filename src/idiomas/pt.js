@@ -5,7 +5,7 @@ export default {
     lema: 'Cem noites. Uma dívida. Dez peças.', jugar: 'Jogar', continuar: 'Continuar', garaje: 'Garagem', tienda: 'Loja', noches: 'As noites', ajustes: 'Ajustes', apoyar: 'Apoiar', mundo: 'Medellín livre', mundoTxt: 'Passeie por El Poblado sem pressa',
     volver: 'Voltar', seguir: 'Seguir', saltar: 'Pular', correr: 'Bora correr!', otra: 'De novo', salir: 'Sair', pausa: 'Pausa', listo: 'Pronto', si: 'Sim', no: 'Não', grabado: 'Ver o replay', noche: 'Noite {n} de 100', temporada: 'Temporada {n}', presta: 'Carro desta noite', usar: 'Usar outro', premio: 'Prêmio', gratis: 'Grátis',
     m_carrera: 'Corrida', m_duelo: 'Duelo', m_eliminacion: 'Eliminação', m_crono: 'Contra o relógio', m_derrape: 'Derrapagem', m_huida: 'Fuga', m_trafico: 'No meio do trânsito', m_pique: 'Arrancada', m_aros: 'Aros', m_esquivar: 'Desviar',
-    o_carrera: 'Chegue entre os {n} primeiros', o_gana: 'Chegue em primeiro', o_duelo: 'Chegue antes do seu rival', o_eliminacion: 'A cada {n} s sai o último: que não seja você', o_crono: 'Chegue antes de {n}', o_derrape: 'Some {n} pontos derrapando', o_huida: 'Chegue sem que a Fiscalização alcance você', o_trafico: 'Chegue inteiro: três batidas e acabou', o_pique: 'Troque no verde e chegue primeiro', o_aros: 'Passe por {n} aros', o_esquivar: 'Chegue sem bater três vezes',
+    o_carrera: 'Chegue entre os {n} primeiros', o_gana: 'Chegue em primeiro', o_duelo: 'Chegue antes do seu rival', o_eliminacion: 'A cada {n} s sai o último: que não seja você', o_crono: 'Chegue antes de {n}', o_derrape: 'Some {n} pontos derrapando', o_huida: 'Chegue sem que o guarda de trânsito alcance você', o_trafico: 'Chegue inteiro: três batidas e acabou', o_pique: 'Troque no verde e chegue primeiro', o_aros: 'Passe por {n} aros', o_esquivar: 'Chegue sem bater três vezes',
     puesto: 'Posição', vuelta: 'Volta', tiempo: 'Tempo', puntos: 'Pontos', ultimo: 'O último sai em', cerca: 'Estão alcançando!', pits: 'Boxes', aros: 'Aros', cambio: 'Marcha', gas: 'Acelera', freno: 'Freio', derrape: 'Drift', nitro: 'Nitro', sube: 'Sobe', baja: 'Desce', camara: 'Câmera', ya: 'JÁ!',
     c_tercera: 'Terceira pessoa', c_general: 'Geral', c_cenital: 'De cima', c_panoramica: 'Panorâmica',
     gano: 'Você venceu!', perdio: 'Hoje não deu', p_puesto: 'Você chegou em {n}.', p_puntos: 'Faltaram pontos de derrapagem.', p_vidas: 'Batidas demais.', p_tiempo: 'O tempo acabou.', p_eliminado: 'Você ficou em último.', p_multa: 'Pararam você: a multa sai do caixa da oficina.', p_aros: 'Faltaram aros.', p_tarde: 'Todo mundo já foi dormir.', saltarNivel: 'Pular esta noite', saltarTxt: 'A história continua, sem prêmio nem estrelas. Volte quando quiser.',
@@ -14,7 +14,7 @@ export default {
     todo: 'Tudo desbloqueado', todoTxt: 'Os 20 veículos, os 130 cosméticos, as 10 temporadas e zero anúncios. Um só pagamento, para sempre.', todoNota: 'Tudo pode ser ganho jogando. Isto é para quem quer agora ou quer apoiar.', todoYa: 'Você já tem tudo desbloqueado. Obrigado!', restaurar: 'Restaurar compras', apoyarTxt: 'O jogo é grátis. Se você gostou, pode ajudar a fazê-lo crescer. Não dá vantagem: dá orgulho.', a_tinto: 'Um cafezinho', a_empanadas: 'Umas empanadas', a_repuestos: 'As peças', gracias: 'Obrigado, de coração!', tiendaCerrada: 'A loja não está disponível agora. Nada foi cobrado.', sinCompra: 'Nenhuma compra foi feita.',
     webLibre: 'Tudo aberto', webLibreTxt: 'Na página oficial você pode abrir tudo de graça. Desligue quando quiser jogar a história do zero.', activar: 'Ligar', desactivar: 'Desligar', descargar: 'Baixar grátis', descargarTxt: 'O jogo completo para o seu computador, sem internet.', donde: 'Onde jogar e apoiar', pronto: 'Em breve', donar: 'Doar',
     anuncio: 'Anúncio', anuncioTxt: 'Um por noite vencida. Nunca no meio de uma corrida.', anuncioSigue: 'Segue em {n}', quitarAnuncios: 'Tirar os anúncios',
-    idioma: 'Idioma', control: 'Controles', k_botones: 'Botões', k_deslizar: 'Deslizar', k_inclinar: 'Inclinar', ayuda: 'Ajuda nas curvas', alta: 'Alta', media: 'Média', baja_: 'Baixa', sonido: 'Som', musica: 'Música', vibracion: 'Vibração', calidad: 'Desenho', cal0: 'Leve', cal1: 'Normal', cal2: 'Alto', acelera: 'Acelerar sozinho', partida: 'Seu jogo é seu', partidaTxt: 'Tudo fica salvo neste aparelho. Leve uma cópia ou traga de outro.', exportar: 'Salvar cópia', importar: 'Trazer cópia', borrar: 'Começar do zero', borrarTxt: 'Apagar todo o progresso? Não dá para desfazer. O que você comprou não se perde.', importada: 'Jogo carregado', malCopia: 'Esse arquivo não é um jogo salvo do Turno Cero.', privacidad: 'Privacidade', creditos: 'Créditos',
+    idioma: 'Idioma', control: 'Controles', k_botones: 'Botões', k_deslizar: 'Deslizar', k_inclinar: 'Inclinar', ayuda: 'Ajuda nas curvas', alta: 'Alta', media: 'Média', baja_: 'Baixa', sonido: 'Som', musica: 'Música', calma: 'Menos movimento', letra: 'Letra grande', noGuarda: 'Este aparelho não está salvando o jogo. Leve uma cópia em Ajustes.', danada: 'O jogo anterior não pôde ser lido. Ficou guardado à parte neste aparelho e um novo começou.', vibracion: 'Vibração', calidad: 'Desenho', cal0: 'Leve', cal1: 'Normal', cal2: 'Alto', acelera: 'Acelerar sozinho', partida: 'Seu jogo é seu', partidaTxt: 'Tudo fica salvo neste aparelho. Leve uma cópia ou traga de outro.', exportar: 'Salvar cópia', importar: 'Trazer cópia', borrar: 'Começar do zero', borrarTxt: 'Apagar todo o progresso? Não dá para desfazer. O que você comprou não se perde.', importada: 'Jogo carregado', malCopia: 'Esse arquivo não é um jogo salvo do Turno Cero.', privacidad: 'Privacidade', creditos: 'Créditos',
     t1: 'Toque nos lados para virar. O carro acelera sozinho.', t2: 'Segure DRIFT nas curvas: enche o nitro.', t3: 'Com o nitro cheio, solte na reta.', t4: 'Troque de câmera quando quiser.', t1k: 'Setas ou A e D para virar. O carro acelera sozinho.', t2k: 'Espaço para derrapar: enche o nitro.', t3k: 'Shift para o nitro. C troca a câmera.', tp: 'Segure ACELERA até o verde e solte no «JÁ!».', tv: 'Deslize ou use as setas: o avião sobe, desce e vira.',
     casa: 'Café Dona Flor: acorda até o relógio.|Borracharia O Milagre: se roda, tem cura.|Lava-rápido A Neblina: seu carro sai mais limpo que a sua consciência.|Empanadas La Loma: dez minutos ou quem corre são elas.|Rádio Turno: a única que pega em todas as descidas.|Seguros Ay Ombe: você bate, a gente suspira.',
     copiar: 'Copiar', copiado: 'Copiado', pegar: 'Cole aqui o seu jogo', archivo: 'Abrir arquivo', cargando: 'Ligando os motores…', sinMotor: 'Este aparelho não conseguiu desenhar o jogo em 3D. Tente em outro navegador.', caballito: 'Empinou!', rival: 'Rival', rendirse: 'Largar a corrida',
@@ -49,7 +49,7 @@ A Assinei a dívida para não derrubarem o morro. Corri para eles dez anos, sem 
 C E por que você não voltou?
 A Porque o contrato dizia que eu só ficava livre se alguém da minha casa me vencesse. E tinha que ser de verdade.
 L Isso… isso é uma cláusula simbólica.
-R É uma cláusula assinada, doutor. A dívida dá zero.
+R É uma cláusula assinada, doutor. A conta de Abril e a desta oficina eram a mesma. Dá zero.
 T Aqui é a Rádio Turno, para o morro inteiro: DÁ ZERO!
 K Desde aquela noite a oficina abre à meia-noite. Turno um.
 A Mais uma?
@@ -61,7 +61,7 @@ Os da quadra|K Três carros, uma descida e meia quadra de vantagem que ninguém 
 O quarteirão|T Duas voltas no quarteirão e quem ganhar escolhe a música.|M E quem perder varre a oficina.|T Põe a que você quiser… menos essa.
 Escola de derrapagem|M Se o carro sair de lado, não brigue com ele. Dance.|C Onde você aprendeu isso?|M Com a dona deste carro.
 A primeira sirene|P Ei! O do Tinto! Encosta!|T Pelo morro, pelo morro, que ele não conhece o morro!|P Alguém ensinou essa pessoa a descer assim… Já lembrei quem.
-O Cata-vento avisa|I Me chamam de Cata-vento porque eu sempre sei para onde vai o vento.|I E o vento diz que hoje você perde.|I O vento se engana. Às vezes.
+A Cata-vento avisa|I Me chamam de Cata-vento porque eu sempre sei para onde vai o vento.|I E o vento diz que hoje você perde.|I O vento se engana. Às vezes.
 O último paga|T A cada dezoito segundos sai o último. O último paga as empanadas.|Z Cinco para cada um, que tem fome!|Z As suas são por conta da casa.
 O volante|I Procurando isto? A Abril deixou comigo quando eu tinha oito anos. “Entregue a quem vencer você limpo”.|C Então vamos dirigir limpo.|I Limpo foi. Toma… E quando encontrar ela, me avisa.
 Avenida abaixo|T A cidade, cara. Aqui ninguém conhece você.|G Nós sim. O pessoal do morro cheira a gasolina.|G Tá bom. Cheira a gasolina e corre.
@@ -90,7 +90,7 @@ Poças|K No Centro cada poça tem um buraco dentro. Ou ao contrário.|I A tercei
 Lá vai água|Z A panela do ensopado, pela autopista e sem tampa.|C Dona Flor, por que a senhora faz isso comigo?|Z Faltou coentro, mas chegou!
 O elegante|M O dono do Nocturno mandou revisar. Teste no viaduto.|C Esse carro de novo?|M Sem riscos. Milagre.
 Raio na reta|T Vai cair um raio na reta do rio.|G Vamos ser nós.|T O raio caiu… e chegou em segundo.
-A dança da chuva|G Ninguém derrapa no molhado e sai penteado.|C Eu nunca estive penteado.|G É oficial: você é maluquice pura.
+A dança da chuva|G Ninguém derrapa no molhado e sai penteado.|C Eu nunca tive penteado.|G É oficial: você não bate bem.
 Três sirenes|P Liguei para meu primo. E para o primo do meu primo.|T Desce por El Poblado, que eles freiam nas lombadas!|P O que mais me dá raiva é que dirige bem.
 O ralo|K A água leva o último. A cada dezoito segundos.|I Eu não pretendo me molhar.|I Me molhei.
 Os faróis|P Olhe. Eu a persegui nove anos. Na noite em que se foi, deixou os faróis acesos na minha porta.|P Para eu não ficar no escuro, dizia o bilhete. Corra comigo uma vez, sem sirene.|P Amanhã volto a perseguir você. Hoje eu não vi ninguém.
@@ -126,7 +126,7 @@ Plantas roubadas|R Entre, pegue a pasta e saia. Três guardas e muitas câmeras.
 O turbo|L Máximo, se perder, trocamos você.|X Sua mãe deixou isto no meu armário. Dizia: “Para quando quiser correr por gosto”.|X Hoje corri por gosto. Peço demissão.
 Primeiro voo|N Pés firmes, mãos leves. Os aros são para você não se entediar.|C E o freio?|N Freio, diz! Ai, que fofura.
 Sobre as nuvens|N Aqui em cima sempre é dia, se você subir o bastante.|T Não ouço vocês bem, acho que acabou minha antena.|N Quem pousou foi você. O avião ajudou.
-Balões de dezembro|N O vale solta mil balões na mesma noite. Bonitos. E teimosos.|C Desvio ou cumprimento?|N As duas coisas. Muito bem.
+Pipas de agosto|N O vale solta mil pipas na mesma tarde. Bonitas. E teimosas.|C Desvio ou cumprimento?|N As duas coisas. Muito bem.
 Carro contra avião|N Você pela estrada, eu por cima. O primeiro na cabeceira da pista.|I Aposto no carro.|N Em minha defesa, estava ventando.
 Entre paredes|N O cânion tem a largura exata de um erro.|F Acenem para a câmera! Tem câmera!|N Nem um galho nas asas. Você me assusta.
 Linha e agulha|N Sua mãe fazia isso de olhos fechados. É mentira, mas ela contava tão bem.|C Eu deixo os meus abertos.|N Vocês riem igual. No final, os dois.
@@ -139,7 +139,7 @@ Portas fechadas|P Desta vez não sou eu. São deles. Corra.|C O senhor está me 
 Fora do ar|C Por quê, Tato?|T Me prometeram o palco grande… Corra contra mim. Se eu ganhar, me perdoo sozinho.|T Perdi. Sei onde guardam as peças.
 Sinal pirata|T Vou dizer a verdade em todas as rádios ao mesmo tempo. Preciso que você mova a antena.|G Nós levamos o cabo!|T Morro, aqui é o Tato. Fui eu. Nunca mais.
 Subir de novo|I Ninguém do morro desce sozinho. Também não sobe sozinho.|C Achei que a gente era rival.|I E é. Por isso eu vim.
-O depósito|K Seis guardas, sete rampas, nove peças.|R O inventário diz que são nossas.|R Inventário atualizado.
+O depósito|K Seis guardas, sete rampas, oito peças.|R O inventário diz que são nossas.|R Inventário atualizado.
 Cortina de fumaça|F Alguém pediu DRAMA?|B Eu trouxe as flores, por via das dúvidas.|F Ninguém viu o caminhão sair! Ninguém viu NADA!
 Toda a autoridade|P Quatro viaturas alugadas. Isso não é polícia nem é nada.|T Pela transversal, com chuva e sem luzes, como nos velhos tempos!|P Senhores, os do aluguel: documentos, por favor.
 Ninguém dorme|K Naquela noite o morro inteiro desceu para a autopista.|Z Até a chiva, meu bem! Até a chiva!|K Os caminhões deram meia-volta. Restavam dez noites.

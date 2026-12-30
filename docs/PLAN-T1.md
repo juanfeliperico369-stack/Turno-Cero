@@ -1,5 +1,7 @@
 # Turno Cero · el plan vivo de la T1 (la rebanada vertical) · desde el 20‑dic‑2026
 
+> **Historia.** Este documento quedó atrás: lo vigente está en `docs/RELEVO-TURNO-CERO.md` § 0 (la campaña de cien noches). Los «No completado» de abajo son del plan viejo del mundo abierto y no están pendientes: las vistas, las carreras, el grabado, el taller y la cara ya existen en la campaña.
+
 > **Es un plan cambiante, no una línea recta** (el autor, 20‑dic): se vuelve atrás a pulir lo que quede flojo y se suman las ideas nuevas. Cada fila lleva su estado: **Completado**, **En proceso**, **No completado** o **Espera al autor**. Quien avance, cambia el estado y deja una línea en la bitácora.
 >
 > **Los tres propósitos de cada versión:** (1) profesional y completa, nunca una demo a medias; (2) un diseño gráfico original (las referencias inspiran; ningún material ajeno entra al juego); (3) divertida, atractiva, intuitiva y profunda.

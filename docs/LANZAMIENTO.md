@@ -1,4 +1,4 @@
-# Turno Cero · el lanzamiento escalonado (25‑dic‑2026)
+# Turno Cero · el lanzamiento escalonado (al día: 29‑dic‑2026)
 
 > Cada escalón se abre cuando el anterior cumple su **puerta**. Las fechas son una propuesta; las puertas, no: si algo no cumple, se arregla antes de seguir. El detalle del dinero: `NEGOCIO.md`. La gente: `COMUNIDAD.md`.
 
@@ -32,6 +32,7 @@
 |---|---|---|
 | Activar Pages: Settings → Pages → rama `gh-pages` | Que abra la página oficial | Gratis |
 | Verificar tu identidad de desarrollador de Android | Que la APK se siga instalando en 2027 | Gratis |
+| La llave de firma en *Secrets* (`FIRMA_LLAVE`, `FIRMA_CLAVE`, `FIRMA_ALIAS`) | Que el flujo arme el paquete de Google Play | Gratis |
 | Cuenta de Google Play | Escalón 2 | US$ 25, una vez |
 | Cuenta de AdMob y sus dos identificadores | Que los anuncios paguen | Gratis |
 | Enlace de donación | El botón «Donar» de la web | Según el servicio |

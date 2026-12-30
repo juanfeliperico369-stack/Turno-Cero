@@ -1,6 +1,6 @@
 /* Turno Cero · src/carrera/autos.js — los 20 vehículos, dibujados por secciones (nunca copian un modelo real), y su pintura:
    color, segundo color, acabado, patrón, rines y neón. Todo miran hacia +z con el origen en el suelo. */
-import { THREE, U, GLSL, Pieza, contorno, material, color as C } from './comic.js';
+import { THREE, U, GLSL, Pieza, contorno, material, jubilar, color as C } from './comic.js';
 import { vehiculo, cosa } from '../juego/catalogo.js';
 
 const NEGRO = '#17151c', CAUCHO = '#1d1b22', METAL = '#9aa0ab', CREMA = '#efe5cf', LUZ = '#ffeeb8', STOP = '#ff3b2e', VID = '#1b2740';
@@ -120,12 +120,14 @@ float patron(vec3 p){ float x=p.x,y=p.y,z=p.z,u=z/uLargo+.5; bool lado=abs(vNL.x
  if(uPatron==16){ float b=floor((lado?y*7.:a*7.)); return mod(b,2.)*step(.2,fract(z*2.+b*.3)); } if(uPatron==17) return step(.0,sin(z*3.+sin((lado?y:x)*5.)*1.2)); 
  if(uPatron==18){ vec2 q=fract(vec2(z,lado?y:x)*2.2)-.5; float an=atan(q.y,q.x); return step(length(q),.16+.12*abs(cos(an*2.5))); } if(uPatron==19) return mod(floor(z*3.4)+floor((lado?y:x)*3.4+9.),2.); 
  if(uPatron==20){ float s=(lado?y-.6:x)+sin(z*2.)*.12; return max(step(abs(s),.035),step(abs(s),.16)*step(.72,fract(z*3.2))*step(abs(z),1.7)); } return 0.; }
-void main(){ aqui(vW); gLata=1.; vec3 n=normalize(vN); vec3 b=vC; float lz=0.,ex=0.; vec3 ojo=normalize(cameraPosition-vW);
- if(vZ>.5&&vZ<2.5){ b=vZ<1.5?mix(uC1,uC2,patron(vL)):uC2; vec3 r=reflect(-ojo,n); float br=max(0.,dot(r,uSol)), fr=1.-max(0.,dot(n,ojo));
+/* cada acabado, en números: lo áspero y lo metálico */
+vec2 acabado(int a){ return a==1?vec2(.07,.08):a==2?vec2(.88,0.):a==3?vec2(.3,.5):a==4?vec2(.2,.22):a==5?vec2(.95,0.):a==6?vec2(.05,.95):a==7?vec2(.16,.35):a==8?vec2(.4,0.):vec2(.3,.04); }
+void main(){ aqui(vW); gLata=1.; gAsp=.6; vec3 n=normalize(vN); vec3 b=vC; float lz=0.,ex=0.; vec3 ojo=normalize(cameraPosition-vW);
+ if(vZ>.5&&vZ<2.5){ vec2 pb=acabado(uAcabado); gAsp=pb.x; gMetal=pb.y; b=vZ<1.5?mix(uC1,uC2,patron(vL)):uC2; vec3 r=reflect(-ojo,n); float br=max(0.,dot(r,uSol)), fr=1.-max(0.,dot(n,ojo));
   if(uAcabado==0||uAcabado==1) ex=step(uAcabado==1?.86:.95,br)*(uAcabado==1?1.:.5); else if(uAcabado==3){ ex=step(.9,br)*.8+step(.9,azar2(floor(vL.zx*38.)+floor(vL.y*38.)))*.35; } else if(uAcabado==4) b=mix(b,b.gbr*1.1+.08,smoothstep(.25,.75,fr)*.7),ex=step(.93,br)*.6;
-  else if(uAcabado==5){ float o=ruido(vL.zy*4.+vL.x*3.); b=mix(b,mix(vec3(.45,.2,.09),vec3(.72,.38,.16),ruido(vL.zx*11.)),smoothstep(.46,.54,o)); } else if(uAcabado==6){ float h=r.y*2.2+ruido(vW.xz*.05)*.6; b=mix(b*.35,vec3(.95,.97,1.),smoothstep(-.1,.0,h)*(1.-smoothstep(.5,.55,h)*.45)); }
+  else if(uAcabado==5){ float o=ruido(vL.zy*4.+vL.x*3.); b=mix(b,mix(vec3(.45,.2,.09),vec3(.72,.38,.16),ruido(vL.zx*11.)),smoothstep(.46,.54,o)); } else if(uAcabado==6){ float h=r.y*2.2+ruido(vW.xz*.05)*.6; b=mix(b*.5,vec3(.95,.97,1.),uLujo>.5?.62:smoothstep(-.1,.0,h)*(1.-smoothstep(.5,.55,h)*.45)); }
   else if(uAcabado==7) b=mix(b,.55+.45*cos(6.28*(fr*1.4+vL.z*.12+vec3(0.,.33,.67))),.75); else if(uAcabado==8){ float o=ruido(vL.zy*2.6+vec2(uT*.5,vL.x*2.-uT*.3)); b=mix(b,uTinta,smoothstep(.5,.53,o)); }
- } else if(vZ>4.5) b=vZ<5.5?uChaqueta:uCasco; else if(vZ>3.5){ vec3 r=reflect(-ojo,n); b=mix(vC,uNiebla*1.7,step(.35,r.y)*.32)+step(.95,dot(r,uSol))*.4; } else if(vZ>2.5){ lz=1.; b=vC.g<.5?vC*(.55+uFreno*.6):vC; }
+ } else if(vZ>4.5) b=vZ<5.5?uChaqueta:uCasco; else if(vZ>3.5){ gAsp=.04; gMetal=.12; vec3 r=reflect(-ojo,n); b=mix(vC,uNiebla*1.7,step(.35,r.y)*.32)+step(.95,dot(r,uSol))*.4; } else if(vZ>2.5){ lz=1.; b=vC.g<.5?vC*(.55+uFreno*.6):vC; }
  /* las puertas, la manija y el filete: lo que a mano se dibuja en la lata */
  if(uPuerta>0.&&vZ>.5&&vZ<2.5&&abs(vNL.x)>.55){ float z=vL.z/uLargo, y=vL.y/uPuerta, ce=smoothstep(34.,12.,vD), g=.0032+.00012*vD; float cu=z-.02*sin(y*3.); float r=step(.3,y)*step(y,.98)*(step(abs(cu-.175),g)+step(abs(cu+.05),g)+step(abs(cu+.2),g)*step(3.9,uLargo)); r+=step(abs(y-.3),.012)*step(abs(z+.012),.19); r+=step(abs(y-.8),.022)*(step(abs(z+.012),.024)+step(abs(z+.165),.02)); b=mix(b,uTinta,min(1.,r)*ce); }
  vec3 c=mix(iluminar(b,n,.05),b,lz)+ex*uLuz*.7; float abajo=smoothstep(.55,.1,vL.y)*step(vZ,2.5); c=mix(c,uNeon,abajo*step(.01,dot(uNeon,uNeon))*.55);
@@ -135,10 +137,10 @@ void main(){ aqui(vW); gLata=1.; vec3 n=normalize(vN); vec3 b=vC; float lz=0.,ex
 /* las ruedas de todos: una sola malla repetida; el rin se dibuja en la cara */
 export function crearRuedas(max) {
   const g = new Pieza().cilindro(1, 1, 0, 0, 0, 'x', '#ffffff', 0, 16).geometria(), n = max; g.setAttribute('aRin', new THREE.InstancedBufferAttribute(new Float32Array(n), 1)); g.setAttribute('aColor', new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(0.7), 3));
-  const m = material({ vert: `attribute vec3 aColor; attribute float aRin; varying vec3 vC,vN,vL,vNL; varying float vD,vR; void main(){ vC=aColor; vR=aRin; vL=position; vNL=normal; vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vN=normalize(mat3(instanceMatrix)*normal); vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }`,
-    frag: GLSL + `varying vec3 vC,vN,vL,vNL; varying float vD,vR; void main(){ vec3 b=vec3(.1,.095,.12); if(abs(vNL.x)>.5){ float r=length(vL.yz),a=atan(vL.y,vL.z)/6.28318+.5; float k=0.; int R=int(vR+.5);
+  const m = material({ vert: `attribute vec3 aColor; attribute float aRin; varying vec3 vC,vN,vL,vNL,vW; varying float vD,vR; void main(){ vC=aColor; vR=aRin; vL=position; vNL=normal; vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(instanceMatrix)*normal); vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }`,
+    frag: GLSL + `varying vec3 vC,vN,vL,vNL,vW; varying float vD,vR; void main(){ aqui(vW); gLata=1.; gAsp=.8; vec3 b=vec3(.1,.095,.12); if(abs(vNL.x)>.5){ float r=length(vL.yz),a=atan(vL.y,vL.z)/6.28318+.5; float k=0.; int R=int(vR+.5);
  if(R==0) k=step(.2,r); else if(R==1) k=1.; else if(R==2) k=step(abs(fract(a*5.)-.5),.2); else if(R==3) k=step(abs(fract(a*5.)-.5),.42-r*.45); else if(R==4) k=step(.45,fract(a*12.+r*1.2)); else if(R==5) k=step(.42,r); else if(R==6) k=step(abs(fract(a*8.)-.5),.28)*step(.25,r)+step(r,.25); else if(R==7) k=step(r,.44+.2*cos(a*37.7)); else if(R==8) k=step(r,.55+.1*fract(a*14.)); else if(R==9) k=step(abs(fract(a*16.)-.5),.13)+step(r,.18); else k=step(.5,fract(a*3.-r*1.6));
- b=mix(b,vC,step(r,.68)*clamp(k,0.,1.)); b=mix(b,uTinta,step(abs(r-.7),.035)); b=mix(b,vC*.5,step(r,.12)); } gl_FragColor=vec4(tinta(aire(iluminar(b,normalize(vN),.1),vD)),1.); }` });
+ float lata=step(r,.68)*clamp(k,0.,1.); gAsp=mix(.8,.22,lata); gMetal=lata*.6; b=mix(b,vC,lata); b=mix(b,uTinta,step(abs(r-.7),.035)); b=mix(b,vC*.5,step(r,.12)); } gl_FragColor=vec4(tinta(aire(iluminar(b,normalize(vN),.1),vD)),1.); }` });
   const M = new THREE.InstancedMesh(g, m, n), K = new THREE.InstancedMesh(g, contorno(), n); M.frustumCulled = K.frustumCulled = false; K.instanceMatrix = M.instanceMatrix; return { malla: M, linea: K, rin: g.attributes.aRin, color: g.attributes.aColor };
 }
 
@@ -177,7 +179,7 @@ function lamina(...E) { const g = new THREE.BufferGeometry(), p = E.map(q => [0,
 function ponerLetreros(cuerpo, id, v, F, placa) {
   const mallas = [], pon = (g, t) => { const m = new THREE.Mesh(g, matLetra(t)); cuerpo.add(m); mallas.push(m); };
   if (v.clase === 'avion') return mallas; const moto = v.clase === 'moto', w = moto ? 0.12 : 0.27, h = w / 2, y = moto ? 0.68 : id === 'ovalo' ? 0.4 : 0.5, z0 = F.caja.min.z - 0.03, z1 = F.caja.max.z + 0.03, lado = (z, s) => [[-s * w, y - h, z], [s * w, y - h, z], [s * w, y + h, z], [-s * w, y + h, z]];
-  if (v.forma.tipo !== 'formula') pon(moto ? lamina(lado(z0 + 0.02, -1)) : lamina(lado(z0, -1), lado(z1, 1)), letrero(placa || 'TC ' + String(suma(id) % 900 + 100), true));
+  if (v.forma.tipo !== 'formula') pon(moto ? lamina(lado(z0 + 0.02, -1)) : lamina(lado(z0, -1), lado(z1, 1)), letrero(placa, true));
   if (F.luneta) { const [a, b, c, d] = F.luneta.map(q => new THREE.Vector3(...q)), n = b.clone().sub(a).cross(d.clone().sub(a)).normalize().multiplyScalar(0.02), m = (p, q, k) => p.clone().lerp(q, k), fila = k => [m(a, d, k), m(b, c, k)], alto = d.distanceTo(a), ancho = a.distanceTo(b) * 0.9, k = Math.min(0.42, ancho / 4 / alto / 2), [i0, i1] = fila(0.5 - k), [s0, s1] = fila(0.5 + k), en = (p, q) => [m(p, q, 0.06), m(p, q, 0.94)], [p0, p1] = en(i0, i1), [p3, p2] = en(s0, s1); pon(lamina([p0, p1, p2, p3].map(q => q.add(n).toArray())), letrero(FRASES[id] || OTRAS[suma(id) % OTRAS.length], false)); }
   return mallas;
 }
@@ -186,9 +188,9 @@ export function crearAuto(id, ap = APARIENCIA) {
   const v = vehiculo(id), F = forma(v.forma.tipo), neon = ap.neon && ap.neon !== 'arcoiris' ? C(ap.neon) : new THREE.Color(0, 0, 0);
   const u = { uC1: { value: C(ap.color) }, uC2: { value: C(ap.color2 || APARIENCIA.color2) }, uNeon: { value: neon }, uAcabado: { value: ap.acabado | 0 }, uPatron: { value: ap.patron | 0 }, uLargo: { value: v.forma.largo }, uNitro: { value: 0 }, uFantasma: { value: 0 }, uFreno: { value: 0 }, uPuerta: { value: v.clase === 'moto' || v.clase === 'avion' || ['formula', 'chiva', 'ovalo'].includes(v.forma.tipo) ? 0 : PUERTA[v.forma.tipo] || 0.92 }, uChaqueta: { value: C(ap.chaqueta || APARIENCIA.chaqueta) }, uCasco: { value: C(ap.casco || APARIENCIA.casco) } };
   const cuerpo = new THREE.Group(), grupo = new THREE.Group(), m = new THREE.Mesh(F.g, material({ uniforms: u, vert: VERT, frag: FRAG })), l = new THREE.Mesh(F.g, contorno(1.15));
-  cuerpo.add(m, l); grupo.add(cuerpo); const letras = ponerLetreros(cuerpo, id, v, F, ap.placa); let helice = null;
+  cuerpo.add(m, l); grupo.add(cuerpo); const letras = ponerLetreros(cuerpo, id, v, F, ap.placa || 'TC ' + String(suma(id + ap.color + ap.color2 + ap.patron) % 900 + 100)); let helice = null;
   if (v.clase === 'avion') { helice = new THREE.Mesh(new Pieza().caja(2.5, 0.16, 0.05, 0, 0, 0, '#2a2733').caja(0.16, 2.5, 0.05, 0, 0, 0, '#2a2733').geometria(), material()); helice.position.set(0, 0.04, 2.62); cuerpo.add(helice); }
-  return { id, v, grupo, cuerpo, u, ruedas: F.ruedas, helice, rin: ap.rin | 0, rinC: C(ap.rin ? '#d9dbe0' : '#a39c92'), gira: 0, arcoiris: ap.neon === 'arcoiris', letras, libera() { m.material.dispose(); l.material.dispose(); for (const q of letras) { q.geometry.dispose(); q.material.dispose(); } } };
+  return { id, v, grupo, cuerpo, u, ruedas: F.ruedas, helice, rin: ap.rin | 0, rinC: C(ap.rin ? '#d9dbe0' : '#a39c92'), gira: 0, arcoiris: ap.neon === 'arcoiris', letras, libera() { jubilar(m.material); jubilar(l.material); for (const q of letras) { q.geometry.dispose(); q.material.dispose(); } } };
 }
 /* el tráfico: cuatro formas baratas, repetidas */
 export function formasTrafico() {
